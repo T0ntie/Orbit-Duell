@@ -49,7 +49,8 @@ Der Schild hält bei Granaten den Schaden ab, aber nicht den Stoß. Granaten in 
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
 ### Lenkraketen
-- Aus Kapseln (2 Stück pro Kapsel, Vorrat höchstens 4), Zünden mit E bzw. Strg rechts, nicht mit Schild
+- Aus Kapseln (2 Stück pro Kapsel, Vorrat höchstens 4). Werden wie Munition mit Q bzw. Enter angewählt
+  und mit der Feuertaste gezündet, nicht mit Schild
 - 3 s eigener Antrieb: lenkt auf den Abfangpunkt des Gegners und gleicht dabei die Schwerkraft aus,
   danach ballistischer Flug (Lebensdauer 9 s). Treffer: 25 Schaden plus Impuls
 - Gestrichelte Ziellinie mit Markierung am Abfangpunkt, Warnton beim Verfolgten (schneller, je näher)
@@ -97,8 +98,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 | Drehen | A / D | ← / → |
 | Feuer | Shift links | Shift rechts |
 | Schild | S | ↓ |
-| Munition wechseln | Q | Enter |
-| Lenkrakete | E | Strg rechts |
+| Munition / Raketen wählen | Q | Enter |
 
 Pause mit Esc oder P. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
 dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werden erkannt (nicht getestet).

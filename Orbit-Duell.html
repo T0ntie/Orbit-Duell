@@ -118,7 +118,7 @@ h1 span{color:var(--sun)}
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
     <div><h2>Munition</h2><p>Standardmunition ist unbegrenzt, Nadeln und Granaten gibt es aus Kapseln. Mit Q bzw. Enter wechselt ihr zwischen dem, was ihr habt. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten explodieren bei Kontakt oder nach 4 Sekunden: Die Druckwelle stößt alles im Umkreis weg, auch euch selbst. Der Schild hält den Schaden ab, aber nicht den Stoß. Der Rückstoß beim Abschuss ist heftig.</p></div>
     <div><h2>Punkte</h2><p>Wer den Gegner abschießt oder rammt, bekommt einen Punkt, wer zuerst 5 hat, gewinnt. Wer sich selbst zerstört, in der Sonne, mit dem eigenen Geschoss oder am Frachter, verliert einen Punkt. Nach 3 Sekunden kehrt man frisch ausgerüstet mit eingeschaltetem Schild zurück. Das Wrack wirft eine Kapsel aus dem Vorrat ab.</p></div>
-    <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Gezündet wird mit E bzw. Strg rechts. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
+    <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab: Nadeln, Granaten, Raketen, Reparatur, Treibstoff oder Schildbatterie. Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
@@ -137,7 +137,9 @@ const SHIP_MASS=1;              // alle Massen relativ zur Schiffsmasse; Schub i
 const AMMO=[
   {id:'nadel',  name:'Nadeln',  m:1/200,v:360,cd:.06, life:10,dmg:4.5,r:1.5,max:70,mag:200,cap:400,spread:.05},
   {id:'std',    name:'Standard',m:1/54, v:270,cd:.32, life:6, dmg:16, r:2,  max:40},
-  {id:'granate',name:'Granate', m:1/9,  v:220,cd:1.1, life:4, dmg:0,  r:4,  max:6, mag:6,  cap:12,blast:{R:70,push:120,dmg:12}}];
+  {id:'granate',name:'Granate', m:1/9,  v:220,cd:1.1, life:4, dmg:0,  r:4,  max:6, mag:6,  cap:12,blast:{R:70,push:120,dmg:12}},
+  {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:9, dmg:25, r:4,  max:4, mag:2,  cap:4, missile:true}];
+// missile = Lenkrakete (eigene Physik, siehe MISSILE)
 // spread = Streuwinkel in rad; blast = explodiert bei Kontakt oder Lebensende: Radius, Stoß (px/s im Zentrum), Flächenschaden
 // mag = Schuss pro Kapsel, cap = Obergrenze im Vorrat; Typen ohne mag sind unbegrenzt
 const AMMO_DEFAULT=1;
@@ -148,9 +150,9 @@ const FUEL_RESTART=.2;          // leerer Tank: ab diesem Stand geht der Antrieb
 const FUEL_BASE=.015,FUEL_SOLAR=.35,SOLAR_R=130; // Aufladung pro Sekunde: Grundwert + Sonnenenergie (näher = schneller)
 const fuelRate=r=>FUEL_BASE+FUEL_SOLAR*(SOLAR_R/Math.max(r,SUN_R+SHIP_R))**2;
 const COL=[[63,216,255],[255,138,61]];
-const ACTIONS=['thrust','left','right','fire','shield','ammo','missile'];
-const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild',ammo:'Munition',missile:'Rakete'};
-const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS',ammo:'KeyQ',missile:'KeyE'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown',ammo:'Enter',missile:'ControlRight'}];
+const ACTIONS=['thrust','left','right','fire','shield','ammo'];
+const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild',ammo:'Munition'};
+const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS',ammo:'KeyQ'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown',ammo:'Enter'}];
 const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -289,7 +291,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0},mcd:0,missilePrev:false,warnT:0,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
+const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0},warnT:0,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
 const ships=[mkShip(0),mkShip(1)];
 let bullets=[],parts=[],ripples=[],wins=[0,0],state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
 
@@ -358,12 +360,10 @@ function step(){
     if(c.ammo&&!s.ammoPrev){let n=s.ammo;for(let q=1;q<=AMMO.length;q++){const j=(s.ammo+q)%AMMO.length;if(hasAmmo(s,j)){n=j;break}}
       if(n!==s.ammo){s.ammo=n;s.lab={text:AMMO[n].name,t:1.3};s.cd=Math.max(s.cd,.25);sfx.empty(s.x)}}
     s.ammoPrev=!!c.ammo;
-    // Lenkrakete zünden (nur beim Drücken, nicht mit Schild)
-    s.mcd-=DT;
-    if(c.missile&&!s.missilePrev&&!s.sh&&s.mcd<=0&&(opts.free||s.inv.rakete>0)){s.mcd=MISSILE.cd;if(!opts.free)s.inv.rakete--;launchMissile(s)}
-    s.missilePrev=!!c.missile;
     const A=AMMO[s.ammo];
-    if(c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
+    if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);
+      if(!opts.free){s.inv.rakete--;if(s.inv.rakete<=0){s.inv.rakete=0;s.ammo=AMMO_DEFAULT;s.lab={text:'Raketen leer',t:1.5}}}}
+    else if(!A.missile&&c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
       const fa=s.a+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
       s.cd=A.cd;bullets.push({x:s.x+ca*17,y:s.y+sa*17,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
       const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;sfx.shot(s.x,A.id);
@@ -854,8 +854,10 @@ function pickCapsule(s,D){
 // Munitionswahl je nach Lage (nur was vorhanden ist)
 function chooseAmmo(s,e,D){
   if(!D.smart)return AMMO_DEFAULT;
-  if(D.smart==='last'){if(hasAmmo(s,2))return 2;if(hasAmmo(s,0))return 0;return AMMO_DEFAULT}
   const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
+  // Lenkrakete auf mittlere bis große Distanz, mit Pause zwischen zwei Raketen
+  if(hasAmmo(s,3)&&e.alive&&dist>200&&dist<700&&simT>(bot.mT||0))return 3;
+  if(D.smart==='last'){if(hasAmmo(s,2))return 2;if(hasAmmo(s,0))return 0;return AMMO_DEFAULT}
   // Granate: Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz – aber nie zu nah (eigene Druckwelle)
   if(hasAmmo(s,2)&&dist>130&&(er<190||e.sh||dist<320))return 2;
   // Nadeln: auf Distanz oder um einen angeschlagenen Gegner fertig zu machen
@@ -870,7 +872,7 @@ function aimAt(s,ep){
   return{a:bA,m:bM};
 }
 function botInput(s,e){
-  const D=DIFF[opts.diff],c={thrust:false,left:false,right:false,fire:false,shield:false,ammo:false,missile:false};
+  const D=DIFF[opts.diff],c={thrust:false,left:false,right:false,fire:false,shield:false,ammo:false};
   if(!s.alive)return c;
   if(simT>=bot.next){
     bot.next=simT+D.react*rnd(.7,1.3);
@@ -911,9 +913,10 @@ function botInput(s,e){
   const A=AMMO[s.ammo],dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999;
   const tol=A.blast?D.miss+40:D.miss;   // Granaten wirken auch knapp daneben
   const tooClose=A.blast&&dist<130&&!bot.atFr;
-  if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&!tooClose&&bot.miss<tol&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
-  // Lenkrakete: auf mittlere bis große Distanz, mit Pause dazwischen (Rookie nutzt keine)
-  if(D.smart&&!bot.danger&&!c.shield&&e.alive&&(opts.free||s.inv.rakete>0)&&dist>200&&dist<700&&simT>(bot.mT||0)){c.missile=true;bot.mT=simT+rnd(2.5,4.5)}
+  if(A.missile){
+    // Rakete lenkt selbst: grob in Richtung Gegner reicht
+    if(!bot.danger&&!c.shield&&e.alive&&dist>200&&simT>(bot.mT||0)&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<1.2){c.fire=true;bot.mT=simT+rnd(2.5,4.5)}
+  }else if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&!tooClose&&bot.miss<tol&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
   return c;
 }
 
@@ -923,7 +926,6 @@ let lastWins='';
 function hud(pl){
   ships.forEach((s,k)=>{const cnt=j=>AMMO[j].mag&&!opts.free?' '+s.inv[AMMO[j].id]:'';
     let t=AMMO[s.ammo].name+cnt(s.ammo);AMMO.forEach((A,j)=>{if(j!==s.ammo&&A.mag&&!opts.free&&s.inv[A.id]>0)t+=' · '+A.name+cnt(j)});
-    if(opts.free)t+=' · Raketen';else if(s.inv.rakete>0)t+=' · Raketen '+s.inv.rakete;
     if(amEl[k].textContent!==t)amEl[k].textContent=t});
   const w=wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=`${wins[0]} : ${wins[1]}`}
   for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
