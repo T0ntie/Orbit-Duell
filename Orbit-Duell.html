@@ -135,7 +135,7 @@ const SHIP_MASS=1;              // alle Massen relativ zur Schiffsmasse; Schub i
    dmg = Schaden bei voller Aufprallgeschwindigkeit, r = Trefferradius, max = gleichzeitig pro Spieler.
    Rückstoß und Stoß beim Treffer ergeben sich aus dem Impuls m*v. Neue Typen: einfach eine Zeile ergänzen. */
 const AMMO=[
-  {id:'nadel',  name:'Nadeln',  m:1/200,v:400,cd:.06, life:10,dmg:4.5,r:1.5,max:70,mag:200,cap:400,spread:.05,drag:500,bounce:.3},
+  {id:'nadel',  name:'Nadeln',  m:1/200,v:400,cd:.06, life:10,dmg:4.5,r:1.5,max:70,mag:200,cap:400,spread:.05,drag:200,bounce:.3},
   {id:'std',    name:'Standard',m:1/54, v:270,cd:.32, life:6, dmg:16, r:2,  max:40},
   {id:'granate',name:'Granate', m:1/9,  v:220,cd:1.1, life:4, dmg:0,  r:4,  max:6, mag:6,  cap:12,blast:{R:70,push:120,dmg:12}},
   {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:9, dmg:25, r:4,  max:4, mag:2,  cap:4, missile:true}];
@@ -392,8 +392,8 @@ function step(){
     b.age+=DT;b.life-=DT;if(b.t.blast&&b.life<=0&&!b.boom){explode(b);continue}
     const g=grav(b.x,b.y);b.vx+=g[0]*DT;b.vy+=g[1]*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;
     if(stepN%3===0){b.tr.push(b.x,b.y);if(b.tr.length>16)b.tr.splice(0,2)}
-    // Bremsung bei Übergeschwindigkeit: nur solange schneller als ~1,05-fache Kreisbahngeschwindigkeit, dann freie Umlaufbahn
-    if(b.t.drag){const r=Math.hypot(b.x-CX,b.y-CY),sp=Math.hypot(b.vx,b.vy),vmax=1.05*Math.sqrt(GM/Math.max(r,SUN_R));
+    // Bremsung bei Übergeschwindigkeit: nur solange schneller als ~1,12-fache Kreisbahngeschwindigkeit, dann freie Umlaufbahn
+    if(b.t.drag){const r=Math.hypot(b.x-CX,b.y-CY),sp=Math.hypot(b.vx,b.vy),vmax=1.12*Math.sqrt(GM/Math.max(r,SUN_R));
       if(sp>vmax){const k=Math.max(vmax,sp-b.t.drag*DT)/sp;b.vx*=k;b.vy*=k}}
     edge(b,b.t.r,b.t.bounce||.9);
     if(b.t.id==='granate'&&Math.random()<.25)parts.push({x:b.x,y:b.y,vx:b.vx*.2+rnd(-20,20),vy:b.vy*.2+rnd(-20,20),life:.35,max:.35,size:2.5,type:'fire',c:[255,170,80]});

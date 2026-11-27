@@ -46,7 +46,7 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 
 Nadeln und Granaten gibt es nur aus Kapseln (200 Nadeln bzw. 6 Granaten pro Kapsel, höchstens zwei Kapseln Vorrat).
 Der Schild hält bei Granaten den Schaden ab, aber nicht den Stoß. Granaten in der Nähe einer Explosion zünden mit.
-Nadeln starten schnell (400 px/s) und werden gebremst, solange sie schneller als etwa die Kreisbahngeschwindigkeit sind.
+Nadeln starten schnell (400 px/s) und werden sanft gebremst, solange sie mehr als ca. 12 % schneller als die Kreisbahngeschwindigkeit sind.
 So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nadelgürtel um die Sonne.
 Am Rand verlieren sie 70 % ihrer Geschwindigkeit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
