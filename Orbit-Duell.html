@@ -161,10 +161,11 @@ if(!Array.isArray(binds)||binds.length!==2)binds=JSON.parse(JSON.stringify(DEF))
 binds=binds.map((b,k)=>{const o=Object.assign({},b);for(const a of ACTIONS)if(!o[a]){const d=DEF[k][a];if(!binds.some(x=>Object.values(x).includes(d)))o[a]=d}return o});
 const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0},store.get('od-opts')||{});
 const DIFF={
-  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22},
-  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45},
-  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9},
-  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1}};
+  // collect = Reichweite für gezieltes Einsammeln (0 = nur zufällig), smart = Munitionswahl, fr = schießt auch auf den Frachter
+  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:0},
+  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45,collect:0,smart:'last'},
+  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9,collect:180,smart:1},
+  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1}};
 if(!DIFF[opts.diff])opts.diff='pilot';
 if(opts.human!==0&&opts.human!==1)opts.human=0;
 const isBot=k=>opts.mode==='bot'&&k!==opts.human;
@@ -268,7 +269,10 @@ const sfx={
   boom(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,1.6,'lowpass',2200,.9,x);f.frequency.exponentialRampToValueAtTime(70,t+1.4);tone(t,'sine',75,28,1,.7,x);noise(t+.05,.5,'bandpass',500,.4,x,.7)},
   sizzle(x){if(!AC)return;const t=AC.currentTime;noise(t,1.1,'highpass',2500,.35,x)},
   patter(x){if(!AC)return;const t=AC.currentTime;noise(t,.03,'bandpass',rnd(3500,5000),.14,x,3);tone(t,'square',rnd(2600,3200),1800,.025,.03,x)},
-  blast(x){if(!AC)return;const t=AC.currentTime;noise(t,.04,'highpass',3000,.5,x);const f=noise(t,1,'lowpass',3500,.85,x);f.frequency.exponentialRampToValueAtTime(90,t+.9);tone(t,'sine',110,32,.55,.75,x)},
+  blast(x){if(!AC)return;const t=AC.currentTime;
+    // tiefer Wumms: dumpfer Stoß, Sub-Bass und gedämpftes Rauschen, keine Höhen
+    tone(t,'sine',150,45,.18,.9,x);tone(t,'sine',70,24,1.1,.85,x);tone(t+.02,'triangle',55,30,.6,.25,x);
+    const f=noise(t,1.2,'lowpass',700,.9,x);f.frequency.exponentialRampToValueAtTime(60,t+1.1);noise(t,.08,'lowpass',1200,.35,x)},
   ding(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',880,0,.35,.09);tone(t+.18,'triangle',660,0,.5,.09)},
   drop(x){if(!AC)return;const t=AC.currentTime;tone(t,'sine',420,900,.09,.12,x);noise(t,.05,'bandpass',2000,.08,x,2)},
   pickup(x){if(!AC)return;const t=AC.currentTime;[660,880,1320].forEach((f,i)=>tone(t+i*.055,'triangle',f,0,.14,.12,x))},
@@ -728,21 +732,70 @@ function incoming(s,D){
     if(rv2>80*80){const t=-(dx*rvx+dy*rvy)/rv2;if(t>0&&t<.6){const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my<(2*SHIP_R+6)**2&&Math.random()<D.shield)tmin=Math.min(tmin,t)}}}
   return tmin;
 }
+// Wie viel ist eine Kapsel dem Bot gerade wert? (0 = uninteressant)
+function capValue(s,k){
+  switch(k.kind){
+    case 'repair': return s.hp<60?3:s.hp<90?1:0;
+    case 'fuel':   return s.fuel<.4?2.5:s.fuel<.8?.6:0;
+    case 'battery':return s.lock||s.bat<.5?2:.4;
+    case 'nadel':  return s.inv.nadel<AMMO[0].cap?2:0;
+    case 'granate':return s.inv.granate<AMMO[2].cap?2.5:0;
+  }return 0;
+}
+// Lohnende Kapsel suchen: beide Bahnen 2 s vorausrechnen, nächste Annäherung bestimmen,
+// Kurskorrektur Richtung des Abstands im Moment der größten Annäherung
+function pickCapsule(s,D){
+  const own=path(s.x,s.y,s.vx,s.vy,120,1/30);let best=null;
+  for(const k of caps){
+    const v=capValue(s,k);if(!v||k.life<2)continue;
+    const kp=path(k.x,k.y,k.vx,k.vy,120,1/30),n=Math.min(own.length,kp.length)/2;let dmin=1e9,ti=0;
+    for(let i=0;i<n;i++){const d=Math.hypot(own[2*i]-kp[2*i],own[2*i+1]-kp[2*i+1]);if(d<dmin){dmin=d;ti=i}}
+    if(dmin>D.collect)continue;
+    const sc=v/(1+dmin/60+ti/60);
+    if(!best||sc>best.sc)best={sc,dmin,dx:kp[2*ti]-own[2*ti],dy:kp[2*ti+1]-own[2*ti+1]};
+  }
+  if(!best||best.dmin<=SHIP_R+CAP_R-4)return null;
+  // Sicherheitscheck: führt die Kurskorrektur in die Sonne oder zu nah an sie heran? Dann lieber nicht.
+  const ang=Math.atan2(best.dy,best.dx),tp=path(s.x,s.y,s.vx+Math.cos(ang)*50,s.vy+Math.sin(ang)*50,105,1/30);
+  if(tp.dead||Math.hypot(s.x-CX,s.y-CY)<160)return null;
+  for(let i=0;i<tp.length;i+=2)if(Math.hypot(tp[i]-CX,tp[i+1]-CY)<SUN_R+60)return null;
+  return{ang,dmin:best.dmin};
+}
+// Munitionswahl je nach Lage (nur was vorhanden ist)
+function chooseAmmo(s,e,D){
+  if(!D.smart)return AMMO_DEFAULT;
+  if(D.smart==='last'){if(hasAmmo(s,2))return 2;if(hasAmmo(s,0))return 0;return AMMO_DEFAULT}
+  const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
+  // Granate: Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz – aber nie zu nah (eigene Druckwelle)
+  if(hasAmmo(s,2)&&dist>130&&(er<190||e.sh||dist<320))return 2;
+  // Nadeln: auf Distanz oder um einen angeschlagenen Gegner fertig zu machen
+  if(hasAmmo(s,0)&&(dist>220||e.hp<35))return 0;
+  return AMMO_DEFAULT;
+}
+function aimAt(s,ep){
+  let bA=s.a,bM=1e9,bS=1e9;
+  const test=a=>{const m=shotMiss(s,a,ep),sc=m+Math.abs(angDiff(a,s.a))*12;if(sc<bS){bS=sc;bM=m;bA=a}};
+  for(let i=0;i<40;i++)test(i/40*2*Math.PI);
+  const a0=bA;for(let i=-4;i<=4;i++)if(i)test(a0+i*.025);
+  return{a:bA,m:bM};
+}
 function botInput(s,e){
-  const D=DIFF[opts.diff],c={thrust:false,left:false,right:false,fire:false,shield:false};
+  const D=DIFF[opts.diff],c={thrust:false,left:false,right:false,fire:false,shield:false,ammo:false};
   if(!s.alive)return c;
   if(simT>=bot.next){
     bot.next=simT+D.react*rnd(.7,1.3);
-    const own=path(s.x,s.y,s.vx,s.vy,105,1/30),r=Math.hypot(s.x-CX,s.y-CY);
-    bot.danger=own.dead||r<115;
+    // Gefahr: Bahn der nächsten 6 s führt in die Sonne oder sehr nah an ihr vorbei
+    const own=path(s.x,s.y,s.vx,s.vy,180,1/30),r=Math.hypot(s.x-CX,s.y-CY);let minR=r;
+    for(let i=0;i<own.length;i+=2)minR=Math.min(minR,Math.hypot(own[i]-CX,own[i+1]-CY));
+    bot.danger=own.dead||minR<SUN_R+45||r<115;
     bot.fireOK=Math.random()<D.fireP;
-    if(e.alive){
-      const ep=path(e.x,e.y,e.vx,e.vy,150,1/60);let bA=s.a,bM=1e9,bS=1e9;
-      const test=a=>{const m=shotMiss(s,a,ep),sc=m+Math.abs(angDiff(a,s.a))*12;if(sc<bS){bS=sc;bM=m;bA=a}};
-      for(let i=0;i<40;i++)test(i/40*2*Math.PI);
-      const a0=bA;for(let i=-4;i<=4;i++)if(i)test(a0+i*.025);
-      bot.aim=bA+rnd(-1,1)*D.err;bot.miss=bM;
-    }else bot.aim=null;
+    bot.want=chooseAmmo(s,e,D);
+    bot.aim=null;bot.miss=1e9;
+    if(e.alive){const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));bot.aim=A.a+rnd(-1,1)*D.err;bot.miss=A.m;bot.atFr=false}
+    // Ass: ohne gute Schusslinie auf den Gegner nimmt er den Frachter ins Visier
+    if(D.fr&&fr&&bot.miss>D.miss){const ep=[];for(let i=1;i<=150;i++)ep.push(fr.x+fr.vx*i/60,fr.y+fr.vy*i/60);
+      const A=aimAt(s,ep);if(A.m<FR_R){bot.aim=A.a+rnd(-1,1)*D.err;bot.miss=A.m;bot.atFr=true}}
+    bot.goal=D.collect&&!bot.danger?pickCapsule(s,D):null;
   }
   let target=bot.aim;
   const t=incoming(s,D),canShield=!s.lock&&s.bat>0;
@@ -750,16 +803,25 @@ function botInput(s,e){
   if(canShield&&(t<.3||(bot.shieldOn&&t<.5)))c.shield=true;
   bot.shieldOn=c.shield;
   if(bot.danger){
-    // Notmanöver: Schub in Flugrichtung und leicht nach außen hebt die Bahn
-    const r=Math.hypot(s.x-CX,s.y-CY)||1,sp=Math.hypot(s.vx,s.vy)||1;
-    target=Math.atan2(s.vy/sp+(s.y-CY)/r*.8,s.vx/sp+(s.x-CX)/r*.8);
+    // Notmanöver: Schub quer zur Sonne (im bisherigen Drehsinn) und etwas nach außen hebt den sonnennächsten Punkt der Bahn
+    const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1;
+    target=Math.atan2(rx*sg+ry*.5,-ry*sg+rx*.5);
     if(Math.abs(angDiff(target,s.a))<.45)c.thrust=true;
   }else if(t<.5&&!canShield&&s.fuel>.35){
     // kein Schild verfügbar: quer zur Bedrohung ausweichen
     c.thrust=true;
+  }else if(bot.goal&&t>=.5){
+    // Kapsel holen: in Richtung der Bahnabweichung drehen und kurz Schub geben
+    target=bot.goal.ang;if(Math.abs(angDiff(target,s.a))<.35&&s.fuel>.3&&Math.hypot(s.x-CX,s.y-CY)>150)c.thrust=true;
   }else if(target==null)target=Math.atan2(s.vy,s.vx);
   if(target!=null){const d=angDiff(target,s.a);if(d>.03)c.right=true;else if(d<-.03)c.left=true}
-  if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&bot.miss<D.miss&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
+  // Munition wechseln: Taste antippen (drücken/loslassen), bis die gewünschte Sorte aktiv ist
+  if(bot.want!=null&&bot.want!==s.ammo&&hasAmmo(s,bot.want)&&!bot.ammoHeld)c.ammo=true;
+  bot.ammoHeld=c.ammo;
+  const A=AMMO[s.ammo],dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999;
+  const tol=A.blast?D.miss+40:D.miss;   // Granaten wirken auch knapp daneben
+  const tooClose=A.blast&&dist<130&&!bot.atFr;
+  if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&!tooClose&&bot.miss<tol&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
   return c;
 }
 

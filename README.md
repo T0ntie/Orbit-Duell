@@ -64,6 +64,14 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Zielt mit vorausberechneten Flugbahnen unter Schwerkraft, schaltet den Schild vor Einschlägen ein,
   weicht der Sonne aus und hält eine Treibstoffreserve für Notmanöver
 - Stufen unterscheiden sich in Reaktionszeit, Zielgenauigkeit, Feuerbereitschaft und Aufmerksamkeit
+- Kapseln: Rookie und Kadett sammeln nur zufällig ein, Pilot und Ass rechnen Bahnen 4 s voraus und holen
+  lohnende Kapseln mit kurzen Kurskorrekturen (nur wenn die neue Bahn nicht zu nah an die Sonne führt).
+  Was lohnt, hängt vom Zustand ab: Reparatur bei wenig Hülle, Treibstoff bei leerem Tank usw.
+- Munition: Rookie bleibt bei Standard, Kadett nimmt immer die Spezialmunition, die er hat. Pilot und Ass wählen nach Lage:
+  Granate bei Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz (nie zu nah), Nadeln auf Distanz oder
+  gegen einen angeschlagenen Gegner, sonst Standard.
+- Das Ass schießt ohne gute Schusslinie auf den Gegner auch auf den Frachter.
+- Gefahrenvorschau 6 s: Führt die Bahn zu nah an die Sonne, gibt er Schub quer zur Sonne und nach außen.
 
 ### Optik und Sound
 - Sternenhimmel, glühende Sonne mit Korona, Partikel für Antrieb, Funken, Rauch und Explosionen
@@ -93,7 +101,6 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 ## Nächste Schritte
 
-1. Computer-Gegner: wechselt klug die Munition und sammelt gezielt Kapseln
-2. Lenkraketen mit eigenem Antrieb und Zielanzeige
-3. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+1. Lenkraketen mit eigenem Antrieb und Zielanzeige
+2. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
    Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
