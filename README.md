@@ -40,15 +40,16 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 ### Munition
 | Typ | Stärke | Schwäche |
 |---|---|---|
-| Nadeln | schnell, hohe Feuerrate, lange Lebensdauer | wenig Schaden, kaum Impuls |
-| Standard | Allrounder, unbegrenzt | – |
-| Granate | starker Impuls, heftiger Rückstoß | langsam, wenig Schaden |
+| Nadeln | höchster Dauerschaden, sehr hohe Feuerrate, lange Lebensdauer, leichte Streuung (Hagel) | wenig Schaden pro Treffer, kaum Impuls |
+| Standard | Allrounder, unbegrenzt | geringerer Dauerschaden |
+| Granate | explodiert bei Kontakt oder nach 4 s, Druckwelle stößt alles im Umkreis weg (auch den Schützen), wirkt auch durch den Schild | wenig Schaden, langsame Feuerrate, heftiger Rückstoß |
 
-Nadeln und Granaten gibt es nur aus Kapseln (150 Nadeln bzw. 6 Granaten pro Kapsel, höchstens zwei Kapseln Vorrat).
+Nadeln und Granaten gibt es nur aus Kapseln (200 Nadeln bzw. 6 Granaten pro Kapsel, höchstens zwei Kapseln Vorrat).
+Der Schild hält bei Granaten den Schaden ab, aber nicht den Stoß. Granaten in der Nähe einer Explosion zünden mit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
 ### Versorgung
-- Ein Frachtschiff fliegt alle 20–30 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
+- Ein Frachtschiff fliegt alle 15–25 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
 - Kapseln: Nadeln, Granaten, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
