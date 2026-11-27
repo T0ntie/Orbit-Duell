@@ -48,9 +48,17 @@ Nadeln und Granaten gibt es nur aus Kapseln (200 Nadeln bzw. 6 Granaten pro Kaps
 Der Schild hält bei Granaten den Schaden ab, aber nicht den Stoß. Granaten in der Nähe einer Explosion zünden mit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
+### Lenkraketen
+- Aus Kapseln (2 Stück pro Kapsel, Vorrat höchstens 4), Zünden mit E bzw. Strg rechts, nicht mit Schild
+- 3 s eigener Antrieb: lenkt auf den Abfangpunkt des Gegners und gleicht dabei die Schwerkraft aus,
+  danach ballistischer Flug (Lebensdauer 9 s). Treffer: 25 Schaden plus Impuls
+- Gestrichelte Ziellinie mit Markierung am Abfangpunkt, Warnton beim Verfolgten (schneller, je näher)
+- Prallt am Schild ab und lenkt danach weiter, solange Treibstoff da ist. Schüsse und Granaten zerstören sie,
+  in der Sonne verglüht sie, am Frachter explodiert sie
+
 ### Versorgung
 - Ein Frachtschiff fliegt alle 15–25 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
-- Kapseln: Nadeln, Granaten, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
+- Kapseln: Nadeln, Granaten, Raketen, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
 - Der Frachter ist ein modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk, Solarflügel).
@@ -71,6 +79,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
   Granate bei Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz (nie zu nah), Nadeln auf Distanz oder
   gegen einen angeschlagenen Gegner, sonst Standard.
 - Das Ass schießt ohne gute Schusslinie auf den Gegner auch auf den Frachter.
+- Kadett, Pilot und Ass feuern Lenkraketen auf 200–700 px Distanz und wehren anfliegende Raketen mit dem Schild ab.
 - Gefahrenvorschau 6 s: Führt die Bahn zu nah an die Sonne, gibt er Schub quer zur Sonne und nach außen.
 
 ### Optik und Sound
@@ -89,6 +98,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 | Feuer | Shift links | Shift rechts |
 | Schild | S | ↓ |
 | Munition wechseln | Q | Enter |
+| Lenkrakete | E | Strg rechts |
 
 Pause mit Esc oder P. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
 dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werden erkannt (nicht getestet).
@@ -101,6 +111,7 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 ## Nächste Schritte
 
-1. Lenkraketen mit eigenem Antrieb und Zielanzeige
-2. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+1. Alien-UFO, das beide Spieler beschießt
+2. Doppelstern als Prototyp ausprobieren
+3. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
    Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
