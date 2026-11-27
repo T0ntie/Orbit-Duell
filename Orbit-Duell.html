@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit-Duell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade night, two rivals, one star
+   IDEA: a cockpit console: HUD above, viewport, key panel below
+   PICTURE: the live arena with glowing sun, orbiting ships, shields
+   COLOUR and TYPE: deep space #05060d, cyan vs orange, sun gold; Chakra Petch
+   LAYOUT: modest title, HUD row, 3:2 arena, key test strip, short rules */
+:root{color-scheme:dark;--bg:#05060d;--panel:#0b0e1c;--line:#1b2142;--ink:#e8ecff;--mute:#8d96bd;--p1:#3fd8ff;--p2:#ff8a3d;--sun:#ffc14d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1480px;margin:0 auto;padding:clamp(16px,3vw,32px) max(3vw,12px) 48px}
+h1,h2,.hud,.chip,kbd,.msg{font-family:"Chakra Petch",system-ui,sans-serif}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;font-weight:700;letter-spacing:.01em}
+h1 span{color:var(--sun)}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:6px 16px}
+.pl{display:grid;gap:5px}
+.pl.p2{text-align:right}
+.nm{font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center}
+.p2 .nm{justify-content:flex-end}
+.p1 .nm{color:var(--p1)}.p2 .nm{color:var(--p2)}
+.wins{display:inline-flex;gap:4px}
+.wins i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
+.wins i.on{background:currentColor;opacity:1}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--mute)}
+.p2 .bar{grid-template-columns:minmax(0,1fr) 52px}
+.p2 .bar b{order:2;text-align:left}
+.bar b{font-weight:500}
+.track{height:8px;border-radius:4px;background:#161a33;overflow:hidden;display:flex}
+.p2 .track{justify-content:flex-end}
+.track i{display:block;height:100%;border-radius:4px;transition:width .08s linear}
+.p1 .hp i{background:var(--p1)}.p2 .hp i{background:var(--p2)}
+.sh i{background:#cfe9ff}.sh i.lock{background:#5a6288}
+.mid{text-align:center;color:var(--mute);font-size:13px;line-height:1.3}
+.mid strong{color:var(--ink);font-size:20px;font-weight:600;margin-right:4px}
+.arena{position:relative;aspect-ratio:3/2;border:1px solid var(--line);background:#000;overflow:hidden}
+.arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,4,10,.62);backdrop-filter:blur(3px);padding:16px}
+.ov[hidden]{display:none}
+.card{background:rgba(11,14,28,.94);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:440px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h2{font-size:32px;line-height:1.05;margin:0 0 8px}
+.card p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.btn{font:600 16px "Chakra Petch",sans-serif;min-height:44px;padding:0 22px;border-radius:10px;border:1px solid #2b3366;background:#161b3a;color:var(--ink);cursor:pointer}
+.btn.go{background:var(--sun);border-color:var(--sun);color:#1a1000}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--sun)}
+.opts input[type=range]{width:110px;accent-color:var(--sun)}
+.opts select{font:500 15px "Chakra Petch",sans-serif;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid #2b3366;background:#161b3a;color:var(--ink)}
+.keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
+.kg{background:var(--panel);padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kg>b{font:600 14px "Chakra Petch",sans-serif;width:100%;display:flex;justify-content:space-between;gap:8px}
+.kg>b small{font:400 12px system-ui,sans-serif;color:var(--mute)}
+.kg.p1>b{color:var(--p1)}.kg.p2>b{color:var(--p2)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 10px;border-radius:9px;border:1px solid #262d55;background:#10142a;color:var(--mute);font-size:13px;cursor:pointer;transition:background .05s}
+.chip kbd{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.p1 .chip.on{background:rgba(63,216,255,.22);border-color:var(--p1);color:var(--ink)}
+.p2 .chip.on{background:rgba(255,138,61,.22);border-color:var(--p2);color:var(--ink)}
+.chip.wait kbd{background:var(--sun);color:#1a1000}
+.hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:28px}
+.rules h2{font-size:18px;margin:0 0 4px;color:var(--sun)}
+.rules p{margin:0;color:#bfc6e6;font-size:15px}
+@media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:44px minmax(0,1fr)}.p2 .bar{grid-template-columns:minmax(0,1fr) 44px}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Orbit<span>-</span>Duell</h1>
+  <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Runden holt, gewinnt. Braucht eine Tastatur oder zwei Gamepads.</p>
+
+  <div class="hud">
+    <div class="pl p1"><div class="nm"><span id="nm0">Spieler 1</span> <span class="wins" id="w0"></span></div></div>
+    <div class="mid"><strong id="score">0 : 0</strong> bis 5</div>
+    <div class="pl p2"><div class="nm"><span class="wins" id="w1"></span> <span id="nm1">Spieler 2</span></div></div>
+  </div>
+
+  <div class="arena" id="arena">
+    <canvas id="cv"></canvas>
+    <div class="ov" id="ov">
+      <div class="card">
+        <h2 id="ovT">Orbit-Duell</h2>
+        <p id="ovP">Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.</p>
+        <div class="btns" id="ovB"></div>
+        <div class="opts">
+          <label><input type="checkbox" id="opPrev"> Bahnvorschau (B)</label>
+          <label>Du fliegst <select id="opSide"><option value="0">Spieler 1 (W A S D)</option><option value="1">Spieler 2 (Pfeiltasten)</option></select></label>
+          <label>Computer <select id="opDiff"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
+          <label>Lautstärke <input type="range" id="opVol" min="0" max="1" step="0.05" value="0.7"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="keys" id="keys"></div>
+  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Klickt ein Feld an, um die Taste neu zu belegen. Pause mit Esc oder P.</p>
+
+  <div class="rules">
+    <div><h2>Schwerkraft</h2><p>Die Sonne zieht alles an, Schiffe wie Geschosse. Schub in Flugrichtung hebt die Bahn, Schub gegen die Flugrichtung senkt sie. Wer in die Sonne stürzt, verglüht.</p></div>
+    <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
+    <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
+  </div>
+</div>
+
+<script>
+{
+const W=1200,H=800,CX=W/2,CY=H/2,SUN_R=30,GM=3.6e6,SHIP_R=12,SHIELD_R=25,DT=1/120;
+const ROT=3.8,THRUST=150,BULLET_V=270,BULLET_LIFE=6,FIRE_CD=0.24,WIN=5;
+const RECOIL=5;                 // Rückstoß pro Schuss in px/s
+const MASS_RATIO=RECOIL/BULLET_V; // Geschossmasse / Schiffsmasse, gilt auch beim Abprallen am Schild
+const SPIN_KICK=1.5;            // max. Drehimpuls bei Treffer in rad/s (ergibt ~15° Wegdrehen)
+const SPIN_DAMP=Math.exp(-6/120); // wie schnell das Taumeln abklingt
+const COL=[[63,216,255],[255,138,61]];
+const ACTIONS=['thrust','left','right','fire','shield'];
+const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild'};
+const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown'}];
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let binds=store.get('od-binds');
+if(!Array.isArray(binds)||binds.length!==2)binds=JSON.parse(JSON.stringify(DEF));
+const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0},store.get('od-opts')||{});
+const DIFF={
+  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22},
+  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45},
+  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9},
+  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1}};
+if(!DIFF[opts.diff])opts.diff='pilot';
+if(opts.human!==0&&opts.human!==1)opts.human=0;
+const isBot=k=>opts.mode==='bot'&&k!==opts.human;
+const pname=k=>isBot(k)?`Computer (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovP=document.getElementById('ovP'),ovB=document.getElementById('ovB');
+const opPrev=document.getElementById('opPrev'),opVol=document.getElementById('opVol');
+opPrev.checked=opts.prev;opVol.value=opts.vol;
+let scale=1;
+function resize(){const r=cv.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));scale=cv.width/W}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+/* ---------- Sternenhimmel ---------- */
+const stars=document.createElement('canvas');stars.width=2400;stars.height=1600;
+{const s=stars.getContext('2d');s.fillStyle='#03040b';s.fillRect(0,0,2400,1600);
+ [[500,400,700,'rgba(30,60,140,.16)'],[1900,1250,800,'rgba(120,40,30,.12)'],[1700,300,500,'rgba(20,90,110,.10)']].forEach(([x,y,r,c])=>{const g=s.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=g;s.fillRect(0,0,2400,1600)});
+ for(let i=0;i<900;i++){const a=Math.random();const sz=a>.97?2.4:a>.85?1.5:1;s.fillStyle=`rgba(${200+rnd(0,55)|0},${210+rnd(0,45)|0},255,${rnd(.15,.9)})`;s.beginPath();s.arc(rnd(0,2400),rnd(0,1600),sz,0,7);s.fill()}
+ s.strokeStyle='rgba(255,193,77,.06)';s.setLineDash([4,14]);[150,260,380].forEach(r=>{s.beginPath();s.arc(1200,800,r*2,0,7);s.stroke()});}
+
+/* ---------- Eingabe ---------- */
+const held=new Set();let rebinding=null;
+const boundCodes=()=>new Set(binds.flatMap(b=>ACTIONS.map(a=>b[a])));
+addEventListener('keydown',e=>{
+  if(rebinding){e.preventDefault();if(e.code!=='Escape'){const {k,a}=rebinding,old=binds[k][a];for(const b of binds)for(const x of ACTIONS)if(b[x]===e.code)b[x]=old;binds[k][a]=e.code;store.set('od-binds',binds)}rebinding=null;renderKeys();return}
+  held.add(e.code);
+  const bc=boundCodes();
+  if(bc.has(e.code)||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
+  if(e.repeat||bc.has(e.code))return;
+  if(e.code==='Escape'||e.code==='KeyP'){if(state==='play'||state==='roundEnd')pause();else if(state==='pause')resume()}
+  if(e.code==='KeyB'){opts.prev=!opts.prev;opPrev.checked=opts.prev;store.set('od-opts',opts)}
+  if(e.code==='Enter'&&!ov.hidden){const b=ovB.querySelector('.go');if(b)b.click()}
+});
+addEventListener('keyup',e=>{held.delete(e.code);if(boundCodes().has(e.code))e.preventDefault()});
+addEventListener('blur',()=>{held.clear();if(state==='play'||state==='roundEnd')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='play'||state==='roundEnd'))pause()});
+
+function pads(){try{const ps=navigator.getGamepads?navigator.getGamepads():[];return Array.from(ps||[]).filter(Boolean)}catch(e){return[]}}
+function input(k,pl,pi=k){
+  const b=binds[k],c={};ACTIONS.forEach(a=>c[a]=held.has(b[a]));
+  const p=pl[pi];
+  if(p){const bt=n=>!!(p.buttons[n]&&p.buttons[n].pressed),ax=p.axes[0]||0,ay=p.axes[1]||0;
+    c.left=c.left||ax<-.4||bt(14);c.right=c.right||ax>.4||bt(15);
+    c.thrust=c.thrust||bt(0)||bt(7)||bt(12)||ay<-.6;c.fire=c.fire||bt(2)||bt(5);c.shield=c.shield||bt(1)||bt(4)||bt(6)||bt(13)}
+  return c;
+}
+function keyName(c){
+  const m={ShiftLeft:'Shift links',ShiftRight:'Shift rechts',ControlLeft:'Strg links',ControlRight:'Strg rechts',AltLeft:'Alt',AltRight:'Alt Gr',Space:'Leertaste',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Tab:'Tab',CapsLock:'Feststell',Backspace:'Rücktaste',NumpadEnter:'Num Enter'};
+  if(m[c])return m[c];if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);if(/^Numpad/.test(c))return 'Num '+c.slice(6);return c;
+}
+const keysEl=document.getElementById('keys');let chips=[];
+function renderKeys(){
+  keysEl.innerHTML=[0,1].map(k=>`<div class="kg p${k+1}"><b>${esc(pname(k))} <small id="pad${k}"></small></b>${ACTIONS.map(a=>{const w=rebinding&&rebinding.k===k&&rebinding.a===a;return `<button class="chip${w?' wait':''}" data-k="${k}" data-a="${a}">${LABEL[a]} <kbd>${w?'Taste drücken…':esc(keyName(binds[k][a]))}</kbd></button>`}).join('')}</div>`).join('');
+  chips=[...keysEl.querySelectorAll('.chip')];
+}
+keysEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;rebinding={k:+b.dataset.k,a:b.dataset.a};renderKeys();if(state==='play'||state==='roundEnd')pause()});
+renderKeys();
+
+/* ---------- Sound ---------- */
+let AC=null,master=null,noiseBuf=null;const loops=[];
+function initAudio(){
+  if(AC){if(AC.state==='suspended')AC.resume();return}
+  try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=opts.vol;master.connect(AC.destination);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    for(let k=0;k<2;k++){const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const g=AC.createGain();g.gain.value=0;const p=AC.createStereoPanner?AC.createStereoPanner():null;
+      n.connect(f);f.connect(g);if(p){g.connect(p);p.connect(master)}else g.connect(master);n.start();
+      const o1=AC.createOscillator(),o2=AC.createOscillator(),hg=AC.createGain();o1.type='triangle';o2.type='sine';o1.frequency.value=k?150:180;o2.frequency.value=(k?150:180)*1.51;hg.gain.value=0;o1.connect(hg);o2.connect(hg);if(p)hg.connect(p);else hg.connect(master);o1.start();o2.start();
+      loops.push({f,g,p,hg})}
+  }catch(e){AC=null}
+}
+function out(node,x){if(AC.createStereoPanner&&x!=null){const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,(x/W)*1.6-.8));node.connect(p);p.connect(master)}else node.connect(master)}
+function env(g,t,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(a,.0002),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
+function noise(t,d,type,freq,a,x,q){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=AC.createGain();env(g,t,a,d);s.connect(f);f.connect(g);out(g,x);s.start(t,Math.random()*1.2);s.stop(t+d+.05);return f}
+function tone(t,type,f0,f1,d,a,x){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);const g=AC.createGain();env(g,t,a,d);o.connect(g);out(g,x);o.start(t);o.stop(t+d+.05)}
+const sfx={
+  clink(x,int){if(!AC)return;const t=AC.currentTime,base=rnd(1150,1650),v=Math.min(1,.4+int/500);
+    [1,2.76,5.4,8.93].forEach((m,i)=>tone(t,'sine',base*m*rnd(.995,1.005),0,[.42,.26,.14,.08][i],.2*v/(i+1),x));
+    noise(t,.025,'highpass',5000,.25*v,x)},
+  shot(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',1100,240,.11,.045,x);tone(t,'sine',600,120,.08,.06,x)},
+  hit(x){if(!AC)return;const t=AC.currentTime;noise(t,.2,'bandpass',900,.55,x,1.2);tone(t,'sine',170,48,.22,.45,x)},
+  fizzle(x){if(!AC)return;noise(AC.currentTime,.05,'bandpass',3200,.08,x,2)},
+  thud(x,int){if(!AC)return;tone(AC.currentTime,'sine',95,40,.14,Math.min(.4,int/400),x)},
+  crunch(x){if(!AC)return;const t=AC.currentTime;noise(t,.3,'lowpass',1400,.6,x);tone(t,'sawtooth',120,40,.25,.12,x)},
+  boom(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,1.6,'lowpass',2200,.9,x);f.frequency.exponentialRampToValueAtTime(70,t+1.4);tone(t,'sine',75,28,1,.7,x);noise(t+.05,.5,'bandpass',500,.4,x,.7)},
+  sizzle(x){if(!AC)return;const t=AC.currentTime;noise(t,1.1,'highpass',2500,.35,x)},
+  start(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',660,0,.14,.15);tone(t+.16,'triangle',990,0,.25,.15)}
+};
+function updateLoops(){
+  if(!AC||!loops.length)return;const t=AC.currentTime,run=state==='play'||state==='roundEnd';
+  ships.forEach((s,k)=>{const L=loops[k];L.g.gain.setTargetAtTime(run&&s.alive&&s.thr?.16:0,t,.03);L.f.frequency.setTargetAtTime(420+Math.random()*200,t,.05);
+    L.hg.gain.setTargetAtTime(run&&s.alive&&s.sh?.016:0,t,.04);
+    if(run&&s.alive&&s.sh&&Math.random()<.3)noise(t,rnd(.008,.025),'highpass',rnd(2500,5000),rnd(.02,.07),s.x);if(L.p)L.p.pan.setTargetAtTime((s.x/W)*1.6-.8,t,.05)});
+}
+
+/* ---------- Spielzustand ---------- */
+const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0});
+const ships=[mkShip(0),mkShip(1)];
+let bullets=[],parts=[],ripples=[],wins=[0,0],round=1,state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
+
+function placeShips(){
+  const r=260,v=Math.sqrt(GM/r);
+  ships.forEach((s,k)=>{Object.assign(s,mkShip(k));const dx=k?r:-r;s.x=CX+dx;s.y=CY;s.vx=0;s.vy=(k?1:-1)*v;s.a=Math.atan2(s.vy,s.vx)});
+}
+function newRound(){placeShips();bullets=[];parts=[];ripples=[];msg={text:`Runde ${round}`,t:1.6};sfx.start()}
+function newMatch(){wins=[0,0];round=1;newRound();state='play'}
+function grav(x,y){const dx=CX-x,dy=CY-y,r2=dx*dx+dy*dy+100,f=GM/(r2*Math.sqrt(r2));return[dx*f,dy*f]}
+function edge(o,r,e){let b=0;
+  if(o.x<r){o.x=r;if(o.vx<0){b=-o.vx;o.vx=-o.vx*e}}if(o.x>W-r){o.x=W-r;if(o.vx>0){b=o.vx;o.vx=-o.vx*e}}
+  if(o.y<r){o.y=r;if(o.vy<0){b=Math.max(b,-o.vy);o.vy=-o.vy*e}}if(o.y>H-r){o.y=H-r;if(o.vy>0){b=Math.max(b,o.vy);o.vy=-o.vy*e}}
+  return b}
+function damage(s,d){if(d<=0||!s.alive)return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false)}}
+function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:rnd(.5,1)*life,max:life,size,type,c,rot:rnd(0,6),vr:rnd(-8,8)})}}
+function destroy(s,sun){
+  if(!s.alive)return;s.alive=false;s.hp=0;shake=sun?8:14;
+  const c=COL[s.i];burst(s.x,s.y,60,'spark',c,320,.7,1);burst(s.x,s.y,30,'fire',c,140,.9,7,s.vx*.3,s.vy*.3);burst(s.x,s.y,16,'debris',c,110,2.6,6,s.vx*.6,s.vy*.6);burst(s.x,s.y,12,'smoke',c,50,1.8,10);
+  sfx.boom(s.x);if(sun)sfx.sizzle(s.x);
+  if(state==='play'){state='roundEnd';endT=2.8}
+}
+
+function step(){
+  simT+=DT;stepN++;
+  for(const s of ships){
+    if(!s.alive)continue;const c=inp[s.i];
+    s.a+=((c.right?1:0)-(c.left?1:0))*ROT*DT+s.w*DT;s.w*=SPIN_DAMP;
+    s.thr=!!c.thrust;const ca=Math.cos(s.a),sa=Math.sin(s.a);
+    if(s.thr){s.vx+=ca*THRUST*DT;s.vy+=sa*THRUST*DT;
+      if(Math.random()<.55)parts.push({x:s.x-ca*10,y:s.y-sa*10,vx:s.vx-ca*rnd(110,200)+rnd(-25,25),vy:s.vy-sa*rnd(110,200)+rnd(-25,25),life:rnd(.2,.38),max:.38,size:4,type:'fire',c:COL[s.i]})}
+    const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;
+    const sp=Math.hypot(s.vx,s.vy);if(sp>700){s.vx*=700/sp;s.vy*=700/sp}
+    s.x+=s.vx*DT;s.y+=s.vy*DT;
+    if(c.shield&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
+    else{s.sh=false;s.bat=Math.min(1,s.bat+DT/6);if(s.lock&&s.bat>=1)s.lock=false}
+    s.cd-=DT;
+    if(c.fire&&!s.sh&&s.cd<=0){s.cd=FIRE_CD;bullets.push({x:s.x+ca*17,y:s.y+sa*17,vx:s.vx+ca*BULLET_V,vy:s.vy+sa*BULLET_V,o:s.i,age:0,life:BULLET_LIFE,tr:[]});s.vx-=ca*RECOIL;s.vy-=sa*RECOIL;sfx.shot(s.x)}
+    const b=edge(s,SHIP_R,.7);if(b>40)sfx.thud(s.x,b);
+    s.hitT=Math.max(0,s.hitT-DT);s.collT=Math.max(0,s.collT-DT);
+    if(Math.hypot(s.x-CX,s.y-CY)<SUN_R+SHIP_R-4)destroy(s,true);
+  }
+  // Schiff gegen Schiff
+  const [A,B]=ships;
+  if(A.alive&&B.alive){
+    const ra=A.sh?SHIELD_R:SHIP_R,rb=B.sh?SHIELD_R:SHIP_R,dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;
+    if(d<ra+rb){const nx=dx/d,ny=dy/d,vn=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny,ov2=(ra+rb-d)/2;
+      A.x-=nx*ov2;A.y-=ny*ov2;B.x+=nx*ov2;B.y+=ny*ov2;
+      if(vn<0){const j=-(1.8)*vn/2;A.vx-=j*nx;A.vy-=j*ny;B.vx+=j*nx;B.vy+=j*ny;
+        if(A.collT<=0){const dm=Math.max(0,(-vn-50)*.12),mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+          if(!A.sh)damage(A,dm);if(!B.sh)damage(B,dm);
+          if(A.sh||B.sh)sfx.clink(mx,-vn);else sfx.crunch(mx);
+          burst(mx,my,14,'spark',[255,230,190],180,.4,1);A.collT=B.collT=.15;
+          if(A.sh)ripples.push({s:A,ang:Math.atan2(ny,nx),t:0});if(B.sh)ripples.push({s:B,ang:Math.atan2(-ny,-nx),t:0})}}}
+  }
+  // Geschosse
+  for(const b of bullets){
+    b.age+=DT;b.life-=DT;const g=grav(b.x,b.y);b.vx+=g[0]*DT;b.vy+=g[1]*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;
+    if(stepN%3===0){b.tr.push(b.x,b.y);if(b.tr.length>16)b.tr.splice(0,2)}
+    edge(b,2,.9);
+    if(Math.hypot(b.x-CX,b.y-CY)<SUN_R){b.life=0;burst(b.x,b.y,5,'fire',[255,200,90],60,.3,3);continue}
+    for(const s of ships){
+      if(!s.alive||b.life<=0)continue;if(b.o===s.i&&b.age<.35)continue;
+      const dx=b.x-s.x,dy=b.y-s.y,d=Math.hypot(dx,dy)||1;
+      if(s.sh&&d<SHIELD_R){const nx=dx/d,ny=dy/d;let rx=b.vx-s.vx,ry=b.vy-s.vy;const vn=rx*nx+ry*ny;
+        if(vn<0){s.vx+=2*vn*nx*MASS_RATIO;s.vy+=2*vn*ny*MASS_RATIO;rx-=2*vn*nx;ry-=2*vn*ny;b.vx=s.vx+rx;b.vy=s.vy+ry;sfx.clink(b.x,-vn);ripples.push({s,ang:Math.atan2(ny,nx),t:0});burst(b.x,b.y,8,'spark',[220,240,255],140,.25,1)}
+        b.x=s.x+nx*(SHIELD_R+1);b.y=s.y+ny*(SHIELD_R+1)}
+      else if(!s.sh&&d<SHIP_R+2){const rv=Math.hypot(b.vx-s.vx,b.vy-s.vy),dm=Math.min(35,Math.max(0,(rv-70)*.09));b.life=0;
+        // Ablenkung: Geschoss bleibt stecken und gibt seinen Impuls ab, außermittige Treffer drehen das Schiff
+        const rx=b.vx-s.vx,ry=b.vy-s.vy;s.vx+=rx*MASS_RATIO;s.vy+=ry*MASS_RATIO;
+        s.w+=Math.max(-1,Math.min(1,(dx*ry-dy*rx)/(SHIP_R*BULLET_V)))*SPIN_KICK;
+        if(dm>0){damage(s,dm);sfx.hit(b.x);burst(b.x,b.y,16,'spark',COL[s.i],200,.4,1,s.vx,s.vy)}else{sfx.fizzle(b.x);burst(b.x,b.y,4,'fire',[200,200,220],30,.3,2,s.vx,s.vy)}}
+    }
+  }
+  bullets=bullets.filter(b=>b.life>0);
+}
+
+function updateParts(dt){
+  for(const p of parts){p.life-=dt;
+    if(p.type==='debris'){const g=grav(p.x,p.y);p.vx+=g[0]*dt;p.vy+=g[1]*dt;p.rot+=p.vr*dt;if(Math.hypot(p.x-CX,p.y-CY)<SUN_R)p.life=0}
+    else if(p.type!=='spark'){p.vx*=.97;p.vy*=.97}
+    p.x+=p.vx*dt;p.y+=p.vy*dt}
+  parts=parts.filter(p=>p.life>0);
+  for(const r of ripples)r.t+=dt;ripples=ripples.filter(r=>r.t<.35);
+  for(const s of ships){
+    // Anzeige-Ringe: dezent, hell bei Treffer, Schild, Sperre oder wenig Hülle
+    const tg=(s.sh||s.hp<30)?.45:s.lock?.3:.15;s.gl=s.gl>tg?Math.max(tg,s.gl-dt*.5):tg;
+    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=rnd(.15,.6);burst(s.x+rnd(-6,6),s.y+rnd(-6,6),rnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
+  for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+rnd(-4,4),y:s.y+rnd(-4,4),vx:s.vx*.4+rnd(-15,15),vy:s.vy*.4+rnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
+  if(msg&&(msg.t-=dt)<=0)msg=null;
+}
+
+/* ---------- Zeichnen ---------- */
+function drawSun(T){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  let g=ctx.createRadialGradient(CX,CY,SUN_R*.5,CX,CY,SUN_R*6);g.addColorStop(0,'rgba(255,170,60,.5)');g.addColorStop(.25,'rgba(255,110,30,.14)');g.addColorStop(1,'rgba(255,80,20,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,SUN_R*6,0,7);ctx.fill();
+  for(let L=0;L<2;L++){ctx.beginPath();for(let k=0;k<=72;k++){const an=k/72*6.2832,r=SUN_R*(1.28+L*.22+.1*Math.sin(an*7+T*(2+L))+.07*Math.sin(an*13-T*3.1)+.05*Math.sin(an*3+T*.7));const x=CX+Math.cos(an)*r,y=CY+Math.sin(an)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.fillStyle=L?'rgba(255,90,20,.18)':'rgba(255,150,40,.35)';ctx.fill()}
+  ctx.restore();
+  g=ctx.createRadialGradient(CX-6,CY-6,2,CX,CY,SUN_R);g.addColorStop(0,'#fffbe8');g.addColorStop(.45,'#ffd86b');g.addColorStop(1,'#ff8a1f');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,SUN_R,0,7);ctx.fill();
+}
+const HULL=[[17,0],[5,-4],[-5,-11],[-11,-11],[-7,-4],[-9,0],[-7,4],[-11,11],[-5,11],[5,4]];
+function drawShip(s,T){
+  const m=s.hp<50?(50-s.hp)/50*.55:0,c=COL[s.i].map(v=>v*(1-m)+105*m|0);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+  if(s.thr){ctx.globalCompositeOperation='lighter';const L=16+Math.random()*10;const g=ctx.createLinearGradient(-9,0,-9-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.4,rgba(c,.8));g.addColorStop(1,rgba(c,0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-8,-3.5);ctx.lineTo(-9-L,0);ctx.lineTo(-8,3.5);ctx.fill();ctx.globalCompositeOperation='source-over'}
+  ctx.beginPath();HULL.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+  const g=ctx.createLinearGradient(0,-11,0,11);g.addColorStop(0,rgba(c.map(v=>Math.min(255,v+70)),1));g.addColorStop(.5,rgba(c,1));g.addColorStop(1,rgba(c.map(v=>v*.45|0),1));
+  ctx.fillStyle=s.hitT>0?'#fff':g;ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.stroke();
+  ctx.fillStyle='#0a1020';ctx.beginPath();ctx.ellipse(3,0,4.5,2.4,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.beginPath();ctx.ellipse(4.2,-.8,1.6,.8,0,0,7);ctx.fill();
+  ctx.restore();
+  if(s.sh)drawShield(s,T);
+}
+// deterministisches Zufallsrauschen, damit Blitze ~20x pro Sekunde neu "zucken" statt jedes Frame
+const hr=n=>{n=Math.sin(n*12.9898)*43758.5453;return n-Math.floor(n)};
+function jagged(s,a0,a1,seg,jit,seed){
+  ctx.beginPath();
+  for(let j=0;j<=seg;j++){const an=a0+(a1-a0)*j/seg,r=SHIELD_R+(j===0||j===seg?0:(hr(seed+j*7.13)-.5)*2*jit);const x=s.x+Math.cos(an)*r,y=s.y+Math.sin(an)*r;j?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+}
+function drawShield(s,T){
+  const c=COL[s.i],inst=1+(1-s.bat)*2.5,tick=Math.floor(T*20)+s.i*1000;
+  // schwacher Akku: Schild setzt kurz aus
+  if(s.bat<.3&&hr(tick*.37)<(.3-s.bat)*1.6)return;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  // flächige Blase: leicht gefüllt, zum Rand dichter, atmet und blitzt bei Treffern auf
+  const fl=ripples.reduce((m,r)=>r.s===s?Math.max(m,1-r.t/.35):m,0),br=(.88+.12*Math.sin(T*6+s.i*2))*(1+fl*1.3);
+  const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,SHIELD_R+2);g.addColorStop(0,rgba(c,.11*br));g.addColorStop(.6,rgba(c,.13*br));g.addColorStop(.88,rgba(c,.24*br));g.addColorStop(.97,rgba(c,Math.min(.7,.4*br)));g.addColorStop(1,rgba(c,0));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,SHIELD_R+2,0,7);ctx.fill();
+  // Glanzfleck oben links, dreht nicht mit
+  const gx=s.x-SHIELD_R*.38,gy=s.y-SHIELD_R*.42,gl=ctx.createRadialGradient(gx,gy,0,gx,gy,SHIELD_R*.45);gl.addColorStop(0,`rgba(255,255,255,${.2*br})`);gl.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=gl;ctx.beginPath();ctx.arc(gx,gy,SHIELD_R*.45,0,7);ctx.fill();
+  ctx.strokeStyle=`rgba(255,255,255,${.22*br})`;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.arc(s.x,s.y,SHIELD_R-3.5,3.55,4.45);ctx.stroke();
+  // flimmernde Hülle
+  ctx.beginPath();for(let k=0;k<=56;k++){const an=k/56*6.2832,r=SHIELD_R+Math.sin(an*9+T*14)*.5*inst+Math.sin(an*5-T*9)*.4*inst+(hr(tick+k)-.5)*.8*inst;const x=s.x+Math.cos(an)*r,y=s.y+Math.sin(an)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.strokeStyle=rgba(c,.55);ctx.lineWidth=1.2;ctx.stroke();
+  // kriechende Blitzbögen
+  const n=s.bat>.5?3:2;
+  for(let i=0;i<n;i++){const base=i*2.1+T*(1.3+i*.45)*(i%2?-1:1)+hr(i+s.i*5)*6,len=.7+.5*hr(tick*.5+i*3.3);
+    jagged(s,base,base+len,9,2.2*inst,tick*3.1+i*50);ctx.strokeStyle=rgba(c,.45);ctx.lineWidth=3.2;ctx.stroke();ctx.strokeStyle='rgba(240,250,255,.9)';ctx.lineWidth=1;ctx.stroke()}
+  ctx.restore();
+}
+const GAUGE_R=33,GAP=.28,SPAN=Math.PI-2*GAP;
+function drawGauge(s,T){
+  const c=COL[s.i],a=s.gl,h=Math.max(0,s.hp)/100,lowP=s.hp<30?.65+.35*Math.sin(T*10):1;
+  ctx.save();ctx.lineCap='round';ctx.lineWidth=1.5;
+  // Hülle links, füllt von unten nach oben
+  if(h>0){ctx.strokeStyle=rgba(c,a*lowP);ctx.beginPath();ctx.arc(s.x,s.y,GAUGE_R,Math.PI/2+GAP,Math.PI/2+GAP+SPAN*h);ctx.stroke()}
+  // Schild rechts, gestrichelt solange gesperrt
+  if(s.bat>0){if(s.lock)ctx.setLineDash([3,5]);ctx.strokeStyle=s.lock?`rgba(150,165,215,${a})`:`rgba(230,245,255,${a})`;
+    ctx.beginPath();ctx.arc(s.x,s.y,GAUGE_R,Math.PI/2-GAP,Math.PI/2-GAP-SPAN*s.bat,true);ctx.stroke()}
+  ctx.restore();
+}
+function drawPreview(){
+  ctx.save();ctx.setLineDash([3,7]);ctx.lineWidth=1.2;
+  for(const s of ships){if(!s.alive)continue;let x=s.x,y=s.y,vx=s.vx,vy=s.vy;const h=1/40;ctx.beginPath();ctx.moveTo(x,y);
+    for(let k=0;k<320;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;ctx.lineTo(x,y);if(x<0||x>W||y<0||y>H||Math.hypot(x-CX,y-CY)<SUN_R)break}
+    ctx.strokeStyle=rgba(COL[s.i],.4);ctx.stroke()}
+  ctx.restore();
+}
+function draw(){
+  const T=simT;ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.drawImage(stars,0,0,W,H);
+  if(shake>.2){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=.9}
+  drawSun(T);
+  if(opts.prev&&state!=='menu')drawPreview();
+  for(const p of parts)if(p.type==='smoke'){const k=p.life/p.max;ctx.fillStyle=`rgba(130,130,150,${.28*k})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.8-k),0,7);ctx.fill()}
+  ctx.globalCompositeOperation='lighter';
+  for(const b of bullets){const c=COL[b.o],f=Math.min(1,b.life);
+    if(b.tr.length>=2){ctx.beginPath();ctx.moveTo(b.tr[0],b.tr[1]);for(let k=2;k<b.tr.length;k+=2)ctx.lineTo(b.tr[k],b.tr[k+1]);ctx.lineTo(b.x,b.y);ctx.strokeStyle=rgba(c,.35*f);ctx.lineWidth=2;ctx.stroke()}
+    ctx.fillStyle=rgba(c,.3*f);ctx.beginPath();ctx.arc(b.x,b.y,6,0,7);ctx.fill();ctx.fillStyle=`rgba(255,255,255,${.95*f})`;ctx.beginPath();ctx.arc(b.x,b.y,2.2,0,7);ctx.fill()}
+  for(const p of parts){const k=Math.max(0,p.life/p.max);
+    if(p.type==='fire'){ctx.fillStyle=k>.6?`rgba(255,240,200,${k})`:rgba(p.c,k*.9);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,p.size*k),0,7);ctx.fill()}
+    else if(p.type==='spark'){ctx.strokeStyle=`rgba(255,235,190,${k})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);ctx.stroke()}}
+  ctx.globalCompositeOperation='source-over';
+  for(const p of parts)if(p.type==='debris'){const k=Math.min(1,p.life/p.max*2);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.strokeStyle=rgba(p.c,k);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-p.size/2,0);ctx.lineTo(p.size/2,0);ctx.stroke();ctx.restore()}
+  for(const s of ships)if(s.alive){drawShip(s,T);drawGauge(s,T)}
+  ctx.globalCompositeOperation='lighter';
+  for(const r of ripples){const q=r.t/.35,s=r.s,c=COL[s.i];ctx.strokeStyle=`rgba(255,255,255,${1-q})`;ctx.lineWidth=3.5*(1-q)+.8;ctx.beginPath();ctx.arc(s.x,s.y,SHIELD_R+q*3,r.ang-.35-q*.7,r.ang+.35+q*.7);ctx.stroke();
+    // Blitzbündel von der Einschlagstelle aus
+    const tk=Math.floor(simT*30)+r.ang*100;
+    for(let i=0;i<4;i++){const dir=i%2?1:-1,len=(.4+.9*q)*(.6+.4*hr(tk+i));jagged(s,r.ang,r.ang+dir*len,7,3.5,tk*1.7+i*31);
+      ctx.strokeStyle=rgba(c,.6*(1-q));ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=`rgba(245,252,255,${1-q})`;ctx.lineWidth=1.1;ctx.stroke()}}
+  ctx.globalCompositeOperation='source-over';
+  let text=msg&&msg.text,alpha=msg?Math.min(1,msg.t*1.5):0;
+  if(state==='roundEnd'&&endT<2.1){const al=ships.filter(s=>s.alive);text=al.length===1?`${pname(al[0].i)} holt die Runde`:'Unentschieden';alpha=Math.min(1,(2.1-endT)*3)}
+  if(text){ctx.setTransform(scale,0,0,scale,0,0);ctx.globalAlpha=alpha;ctx.font='600 44px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=12;ctx.fillStyle='#fff';ctx.fillText(text,CX,CY-120);ctx.shadowBlur=0;ctx.globalAlpha=1}
+}
+
+/* ---------- Computer-Gegner ----------
+   Spielt nach denselben Regeln: gleiche Tasten, gleiche Physik, gleicher Schild-Akku.
+   Er rechnet Flugbahnen unter Schwerkraft voraus, um zu zielen, auszuweichen und Treffer abzuwehren. */
+const bot={next:0,aim:null,miss:1e9,danger:false,fireOK:true,seen:new WeakMap(),shieldOn:false};
+const angDiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
+function path(x,y,vx,vy,n,h){const p=[];for(let k=0;k<n;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;if((x-CX)**2+(y-CY)**2<(SUN_R+6)**2){p.dead=true;break}p.push(x,y)}return p}
+function shotMiss(s,ang,ep){
+  const ca=Math.cos(ang),sa=Math.sin(ang),h=1/60;let x=s.x+ca*17,y=s.y+sa*17,vx=s.vx+ca*BULLET_V,vy=s.vy+sa*BULLET_V,best=1e9;
+  for(let k=0;2*k<ep.length;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;
+    if((x-CX)**2+(y-CY)**2<SUN_R*SUN_R||x<0||x>W||y<0||y>H)break;
+    const d=Math.hypot(x-ep[2*k],y-ep[2*k+1]);if(d<best)best=d}
+  return best;
+}
+function incoming(s,D){
+  // kürzeste Zeit bis zu einem Treffer, den der Bot "bemerkt" hat (Reaktionszeit + Aufmerksamkeit)
+  let tmin=9;
+  for(const b of bullets){
+    if(b.o===s.i&&b.age<.35)continue;const dx=b.x-s.x,dy=b.y-s.y;if(dx*dx+dy*dy>380*380)continue;
+    const rvx=b.vx-s.vx,rvy=b.vy-s.vy,rv2=rvx*rvx+rvy*rvy;if(rv2<100)continue;
+    const t=-(dx*rvx+dy*rvy)/rv2;if(t<0||t>.9)continue;const mx=dx+rvx*t,my=dy+rvy*t;
+    if(mx*mx+my*my>(SHIP_R+8)**2)continue;
+    let m=bot.seen.get(b);if(!m){m={t:simT,ok:Math.random()<D.shield};bot.seen.set(b,m)}
+    if(m.ok&&simT-m.t>=D.react*.6)tmin=Math.min(tmin,t);
+  }
+  const e=ships[1-s.i];
+  if(e.alive){const dx=e.x-s.x,dy=e.y-s.y,rvx=e.vx-s.vx,rvy=e.vy-s.vy,rv2=rvx*rvx+rvy*rvy;
+    if(rv2>80*80){const t=-(dx*rvx+dy*rvy)/rv2;if(t>0&&t<.6){const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my<(2*SHIP_R+6)**2&&Math.random()<D.shield)tmin=Math.min(tmin,t)}}}
+  return tmin;
+}
+function botInput(s,e){
+  const D=DIFF[opts.diff],c={thrust:false,left:false,right:false,fire:false,shield:false};
+  if(!s.alive)return c;
+  if(simT>=bot.next){
+    bot.next=simT+D.react*rnd(.7,1.3);
+    const own=path(s.x,s.y,s.vx,s.vy,105,1/30),r=Math.hypot(s.x-CX,s.y-CY);
+    bot.danger=own.dead||r<115;
+    bot.fireOK=Math.random()<D.fireP;
+    if(e.alive){
+      const ep=path(e.x,e.y,e.vx,e.vy,150,1/60);let bA=s.a,bM=1e9,bS=1e9;
+      const test=a=>{const m=shotMiss(s,a,ep),sc=m+Math.abs(angDiff(a,s.a))*12;if(sc<bS){bS=sc;bM=m;bA=a}};
+      for(let i=0;i<40;i++)test(i/40*2*Math.PI);
+      const a0=bA;for(let i=-4;i<=4;i++)if(i)test(a0+i*.025);
+      bot.aim=bA+rnd(-1,1)*D.err;bot.miss=bM;
+    }else bot.aim=null;
+  }
+  let target=bot.aim;
+  const t=incoming(s,D),canShield=!s.lock&&s.bat>0;
+  // Schild: rechtzeitig vor dem Einschlag an, danach wieder aus, damit der Akku lädt
+  if(canShield&&(t<.3||(bot.shieldOn&&t<.5)))c.shield=true;
+  bot.shieldOn=c.shield;
+  if(bot.danger){
+    // Notmanöver: Schub in Flugrichtung und leicht nach außen hebt die Bahn
+    const r=Math.hypot(s.x-CX,s.y-CY)||1,sp=Math.hypot(s.vx,s.vy)||1;
+    target=Math.atan2(s.vy/sp+(s.y-CY)/r*.8,s.vx/sp+(s.x-CX)/r*.8);
+    if(Math.abs(angDiff(target,s.a))<.45)c.thrust=true;
+  }else if(t<.5&&!canShield){
+    // kein Schild verfügbar: quer zur Bedrohung ausweichen
+    c.thrust=true;
+  }else if(target==null)target=Math.atan2(s.vy,s.vx);
+  if(target!=null){const d=angDiff(target,s.a);if(d>.03)c.right=true;else if(d<-.03)c.left=true}
+  if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&bot.miss<D.miss&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
+  return c;
+}
+
+/* ---------- HUD und Overlay ---------- */
+const wEl=[0,1].map(k=>document.getElementById('w'+k)),scoreEl=document.getElementById('score');
+let lastWins='';
+function hud(pl){
+  const w=wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=`${wins[0]} : ${wins[1]}`}
+  for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
+  [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
+}
+function overlay(title,text,buttons){
+  ovT.textContent=title;ovP.textContent=text;
+  ovB.innerHTML=buttons.map((b,i)=>`<button class="btn${i===0?' go':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
+  [...ovB.children].forEach((el,i)=>el.onclick=()=>{initAudio();if(document.activeElement)document.activeElement.blur();ov.hidden=true;buttons[i][1]()});
+  ov.hidden=false;
+}
+function pause(){state='pause';overlay('Pause','Esc oder P setzt das Spiel fort.',[['Weiter',resume],['Neues Match',newMatch],['Hauptmenü',menu]])}
+function setNames(){[0,1].forEach(k=>document.getElementById('nm'+k).textContent=pname(k));renderKeys()}
+const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
+opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
+function startMode(m){opts.mode=m;store.set('od-opts',opts);setNames();newMatch()}
+function menu(){state='menu';placeShips();bullets=[];parts=[];ripples=[];endT=0;
+  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')]])}
+const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;
+opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()};
+function resume(){ov.hidden=true;state=endT>0&&ships.some(s=>!s.alive)?'roundEnd':'play';last=performance.now();acc=0;initAudio()}
+opPrev.onchange=()=>{opts.prev=opPrev.checked;store.set('od-opts',opts)};
+opVol.oninput=()=>{opts.vol=+opVol.value;store.set('od-opts',opts);if(master)master.gain.value=opts.vol};
+setNames();menu();
+
+/* ---------- Hauptschleife ---------- */
+let last=performance.now(),acc=0;
+function frame(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  const pl=pads(),run=state==='play'||state==='roundEnd';
+  // im Solo-Modus bekommt der Mensch immer das erste Gamepad
+  inp=[0,1].map(k=>isBot(k)?(run?botInput(ships[k],ships[1-k]):{}):input(k,pl,opts.mode==='bot'?0:k));
+  if(state==='play'||state==='roundEnd'){
+    acc+=dt;while(acc>=DT){step();acc-=DT}
+    updateParts(dt);
+    if(state==='roundEnd'){endT-=dt;if(endT<=0){endT=0;const al=ships.filter(s=>s.alive);if(al.length===1)wins[al[0].i]++;
+      const top=Math.max(...wins);
+      if(top>=WIN){state='matchEnd';const w=wins[0]>wins[1]?0:1;overlay(`${pname(w)} gewinnt`,`Endstand ${wins[0]} : ${wins[1]}. Noch eine Runde?`,[['Revanche',newMatch],['Hauptmenü',menu]])}
+      else{round++;newRound();state='play'}}}
+  } else if(state==='menu'){simT+=dt}
+  updateLoops();draw();hud(pl);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
