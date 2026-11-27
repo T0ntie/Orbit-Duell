@@ -13,7 +13,11 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 - **Gegen Computer**, wahlweise als Spieler 1 (W A S D) oder Spieler 2 (Pfeiltasten)
 - **2 Spieler** an einer Tastatur
 - Computer-Stufen: Rookie, Kadett, Pilot, Ass
-- Wer zuerst 5 Runden gewinnt, gewinnt das Match
+- Durchgehendes Match: Wer zuerst 5 Abschüsse schafft, gewinnt
+- Ein Abschuss (Geschoss oder Rammen) bringt dem Gegner einen Punkt. Wer sich selbst zerstört
+  (Sonne, eigenes Geschoss, Frachter), verliert einen eigenen Punkt (nicht unter 0), der Gegner bekommt keinen.
+- Nach einem Abschuss kehrt man nach 3 s zurück: frisch ausgerüstet (Hülle, Tank, Schild voll, Vorrat leer),
+  in stabiler Bahn gegenüber dem Gegner, mit 2 s eingeschaltetem Schild. Das Wrack wirft eine Kapsel aus seinem Vorrat ab.
 - Trainingsschalter „Alle Munition frei“
 
 ### Physik
