@@ -48,6 +48,11 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Kapseln: Nadeln, Granaten, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
+- Der Frachter ist ein modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk, Solarflügel).
+  Abgeworfene Container fehlen sichtbar.
+- Er hat die sechsfache Schiffsmasse und eine längliche Kollisionsform. Bei Zusammenstößen und Treffern wird er
+  etwas weggedrückt, sein Autopilot bringt ihn wieder auf Reisegeschwindigkeit. Stöße sind weich (Elastizität 0,3).
+- Die Schwerkraft gleicht er mit Steuerdüsen aus, deren Ausstoß man auf der sonnenzugewandten Seite sieht.
 
 ### Computer-Gegner
 - Spielt nach denselben Regeln wie ein Mensch (gleiche Tasten, Physik und Ressourcen)
@@ -83,9 +88,7 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 ## Nächste Schritte
 
-1. Frachter-Optik: modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk)
-2. Frachter-Physik: endliche Masse, weicherer Stoß, längliche Kollisionsform, Steuerdüsen gegen die Schwerkraft
-3. Computer-Gegner: wechselt klug die Munition und sammelt gezielt Kapseln
-4. Lenkraketen mit eigenem Antrieb und Zielanzeige
-5. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+1. Computer-Gegner: wechselt klug die Munition und sammelt gezielt Kapseln
+2. Lenkraketen mit eigenem Antrieb und Zielanzeige
+3. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
    Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
