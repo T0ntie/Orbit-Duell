@@ -51,6 +51,14 @@ So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nad
 Am Rand verlieren sie 70 % ihrer Geschwindigkeit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
+### Streubombe
+- Fliegt wie eine Granate (3 Stück pro Kapsel, Vorrat höchstens 6)
+- Fernzünder: erneuter Druck auf die Feuertaste zündet alle eigenen Streubomben im Flug, sonst nach 3 s oder bei Kontakt
+- Schwache Druckwelle, dazu 20 Nadeln strahlenförmig, die die Geschwindigkeit der Bombe übernehmen und
+  durch die Bremsung als kleine Wolke in Umlaufbahnen einschwenken. Die Nadeln treffen auch den Werfer.
+- Blinkendes Licht und leises Piepen im Flug
+- Computer-Gegner (alle Stufen) setzt sie auf mittlere Distanz ein und zündet sie nahe am Gegner
+
 ### Lenkraketen
 - Aus Kapseln (2 Stück pro Kapsel, Vorrat höchstens 4). Werden wie Munition mit Q bzw. Enter angewählt
   und mit der Feuertaste gezündet, nicht mit Schild
@@ -62,7 +70,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 
 ### Versorgung
 - Ein Frachtschiff fliegt alle 15–25 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
-- Kapseln: Nadeln, Granaten, Raketen, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
+- Kapseln: Nadeln, Granaten, Raketen, Streubomben, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
 - Der Frachter ist ein modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk, Solarflügel).
@@ -116,6 +124,5 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 1. Alien-UFO, das beide Spieler beschießt
 2. Doppelstern als Prototyp ausprobieren
-3. Ideen für später: Streubombe (wird wie eine Granate abgefeuert, schleudert beim Explodieren Nadeln strahlenförmig
-   in alle Richtungen), Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+3. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
    Geschoss gegen Geschoss, Statistiken, Netzwerkspiel

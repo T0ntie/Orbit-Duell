@@ -118,6 +118,7 @@ h1 span{color:var(--sun)}
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
     <div><h2>Munition</h2><p>Standardmunition ist unbegrenzt, Nadeln und Granaten gibt es aus Kapseln. Mit Q bzw. Enter wechselt ihr zwischen dem, was ihr habt. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten explodieren bei Kontakt oder nach 4 Sekunden: Die Druckwelle stößt alles im Umkreis weg, auch euch selbst. Der Schild hält den Schaden ab, aber nicht den Stoß. Der Rückstoß beim Abschuss ist heftig.</p></div>
     <div><h2>Punkte</h2><p>Wer den Gegner abschießt oder rammt, bekommt einen Punkt, wer zuerst 5 hat, gewinnt. Wer sich selbst zerstört, in der Sonne, mit dem eigenen Geschoss oder am Frachter, verliert einen Punkt. Nach 3 Sekunden kehrt man frisch ausgerüstet mit eingeschaltetem Schild zurück. Das Wrack wirft eine Kapsel aus dem Vorrat ab.</p></div>
+    <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab: Nadeln, Granaten, Raketen, Reparatur, Treibstoff oder Schildbatterie. Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
@@ -138,7 +139,9 @@ const AMMO=[
   {id:'nadel',  name:'Nadeln',  m:1/200,v:400,cd:.06, life:10,dmg:4.5,r:1.5,max:70,mag:200,cap:400,spread:.05,drag:200,bounce:.3},
   {id:'std',    name:'Standard',m:1/54, v:270,cd:.32, life:6, dmg:16, r:2,  max:40},
   {id:'granate',name:'Granate', m:1/9,  v:220,cd:1.1, life:4, dmg:0,  r:4,  max:6, mag:6,  cap:12,blast:{R:70,push:120,dmg:12}},
-  {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:9, dmg:25, r:4,  max:4, mag:2,  cap:4, missile:true}];
+  {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:9, dmg:25, r:4,  max:4, mag:2,  cap:4, missile:true},
+  {id:'streu',  name:'Streubombe',m:1/10,v:190,cd:1.2, life:3, dmg:0,  r:4,  max:3, mag:3,  cap:6, blast:{R:45,push:35,dmg:4},cluster:{n:20,v:150}}];
+// cluster = beim Explodieren n Nadeln strahlenförmig mit v px/s (relativ zur Bombe); Fernzünder: erneut Feuer drücken
 // missile = Lenkrakete (eigene Physik, siehe MISSILE)
 // drag = Bremsung (px/s²) solange schneller als eine Umlaufbahn hält, bounce = Restgeschwindigkeit nach Abprall am Rand
 // spread = Streuwinkel in rad; blast = explodiert bei Kontakt oder Lebensende: Radius, Stoß (px/s im Zentrum), Flächenschaden
@@ -273,6 +276,9 @@ const sfx={
   boom(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,1.6,'lowpass',2200,.9,x);f.frequency.exponentialRampToValueAtTime(70,t+1.4);tone(t,'sine',75,28,1,.7,x);noise(t+.05,.5,'bandpass',500,.4,x,.7)},
   sizzle(x){if(!AC)return;const t=AC.currentTime;noise(t,1.1,'highpass',2500,.35,x)},
   launch(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,.4,'bandpass',700,.35,x,1.5);f.frequency.exponentialRampToValueAtTime(3200,t+.35);tone(t,'sawtooth',180,520,.3,.04,x)},
+  beep(x){if(!AC)return;tone(AC.currentTime,'sine',2100,0,.03,.025,x)},
+  cluster(x){if(!AC)return;const t=AC.currentTime;noise(t,.05,'bandpass',2500,.45,x,1);tone(t,'sine',220,70,.25,.35,x);
+    for(let i=0;i<7;i++)noise(t+.04+i*.035+rnd(0,.02),.025,'bandpass',rnd(3500,6000),.12,x,3)},
   warn(x){if(!AC)return;tone(AC.currentTime,'square',1480,0,.05,.035,x)},
   patter(x){if(!AC)return;const t=AC.currentTime;noise(t,.03,'bandpass',rnd(3500,5000),.14,x,3);tone(t,'square',rnd(2600,3200),1800,.025,.03,x)},
   blast(x){if(!AC)return;const t=AC.currentTime;
@@ -292,7 +298,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0},warnT:0,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
+const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0},firePrev:false,warnT:0,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
 const ships=[mkShip(0),mkShip(1)];
 let bullets=[],parts=[],ripples=[],wins=[0,0],state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
 
@@ -362,7 +368,13 @@ function step(){
       if(n!==s.ammo){s.ammo=n;s.lab={text:AMMO[n].name,t:1.3};s.cd=Math.max(s.cd,.25);sfx.empty(s.x)}}
     s.ammoPrev=!!c.ammo;
     const A=AMMO[s.ammo];
-    if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);
+    // Fernzünder: neuer Druck auf Feuer zündet alle eigenen Streubomben im Flug (statt neu zu feuern)
+    let detonated=false;
+    if(c.fire&&!s.firePrev){const own=bullets.filter(b=>b.o===s.i&&b.t.cluster&&b.life>0&&!b.boom&&b.age>.2);
+      if(own.length){own.forEach(b=>explode(b));detonated=true;s.cd=Math.max(s.cd,.3)}}
+    s.firePrev=!!c.fire;
+    if(detonated){}
+    else if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);
       if(!opts.free){s.inv.rakete--;if(s.inv.rakete<=0){s.inv.rakete=0;s.ammo=AMMO_DEFAULT;s.lab={text:'Raketen leer',t:1.5}}}}
     else if(!A.missile&&c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
       const fa=s.a+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
@@ -396,6 +408,7 @@ function step(){
     if(b.t.drag){const r=Math.hypot(b.x-CX,b.y-CY),sp=Math.hypot(b.vx,b.vy),vmax=1.12*Math.sqrt(GM/Math.max(r,SUN_R));
       if(sp>vmax){const k=Math.max(vmax,sp-b.t.drag*DT)/sp;b.vx*=k;b.vy*=k}}
     edge(b,b.t.r,b.t.bounce||.9);
+    if(b.t.cluster&&(b.beepT=(b.beepT||0)-DT)<=0){b.beepT=.3;sfx.beep(b.x)}
     if(b.t.id==='granate'&&Math.random()<.25)parts.push({x:b.x,y:b.y,vx:b.vx*.2+rnd(-20,20),vy:b.vy*.2+rnd(-20,20),life:.35,max:.35,size:2.5,type:'fire',c:[255,170,80]});
     if(Math.hypot(b.x-CX,b.y-CY)<SUN_R){b.life=0;burst(b.x,b.y,5,'fire',[255,200,90],60,.3,3);continue}
     for(const s of ships){
@@ -433,8 +446,14 @@ function explode(b){
   for(const o of bullets)if(o!==b&&o.life>0){if(o.t.blast){if(Math.hypot(o.x-x,o.y-y)<B.R*.8&&!o.boom)o.life=Math.min(o.life,.06)}else kick(o,o.t.r,2)}
   if(fr){const h=frHit(x,y),f=h.d<B.R+FR_R?Math.min(1,1-Math.max(0,h.d-FR_R)/B.R):0;
     if(f){fr.vx-=h.nx*B.push*f*SHIP_MASS/FR_MASS;fr.vy-=h.ny*B.push*f*SHIP_MASS/FR_MASS;fr.hp-=B.dmg*2*f;fr.hitT=.12;if(fr.hp<=0)killFreighter()}}
-  rings.push({x,y,t:0,R:B.R});shake=Math.max(shake,7);
-  burst(x,y,26,'fire',[255,190,110],150,.55,6);burst(x,y,30,'spark',[255,235,200],320,.4,1);sfx.blast(x);
+  rings.push({x,y,t:0,R:B.R});
+  if(b.t.cluster){
+    // Streubombe: Nadeln strahlenförmig, sie übernehmen die Geschwindigkeit der Bombe
+    const C=b.t.cluster,N=AMMO[0],off=rnd(0,6.283);
+    for(let i=0;i<C.n;i++){const a=off+i/C.n*6.2832+rnd(-.08,.08),v=C.v*rnd(.85,1.15);
+      bullets.push({x:x+Math.cos(a)*4,y:y+Math.sin(a)*4,vx:b.vx+Math.cos(a)*v,vy:b.vy+Math.sin(a)*v,o:b.o,t:N,m:N.m,age:0,life:N.life*rnd(.8,1),tr:[]})}
+    shake=Math.max(shake,4);burst(x,y,14,'fire',[150,255,220],110,.4,4);burst(x,y,24,'spark',[220,255,240],260,.3,1);sfx.cluster(x);
+  }else{shake=Math.max(shake,7);burst(x,y,26,'fire',[255,190,110],150,.55,6);burst(x,y,30,'spark',[255,235,200],320,.4,1);sfx.blast(x)}
 }
 
 /* ---------- Lenkraketen ----------
@@ -519,7 +538,8 @@ const CAPS={
   repair: {name:'Reparatur',     col:[255,85,119], w:15},
   fuel:   {name:'Treibstoff',    col:[255,193,77], w:12},
   battery:{name:'Schildbatterie',col:[201,240,255],w:18},
-  rakete: {name:'Raketen',       col:[200,160,255],w:14}};
+  rakete: {name:'Raketen',       col:[200,160,255],w:14},
+  streu:  {name:'Streubomben',   col:[150,255,220],w:14}};
 const CAP_M=1/10,CAP_R=8,CAP_LIFE=20,FR_SPEED=160,FR_HP=60,FR_EVERY=[15,25],FR_FIRST=[8,12];
 // Frachter: endliche Masse (Schiff = 1), weicher Stoß, längliche Kollisionsform entlang der Längsachse
 const FR_MASS=6,FR_E=.3,FR_HALF0=-27,FR_HALF1=26,FR_R=10.5,FR_AUTOPILOT=.8;
@@ -546,7 +566,8 @@ function spawnFreighter(){
 }
 function collect(s,k){
   const C=CAPS[k.kind];let t=C.name;
-  if(k.kind==='nadel'||k.kind==='granate'){const A=AMMO.find(a=>a.id===k.kind),b=s.inv[A.id];s.inv[A.id]=Math.min(A.cap,b+A.mag);t=s.inv[A.id]>b?`+${s.inv[A.id]-b} ${A.name}`:`${A.name} voll`}
+  const AK=AMMO.find(a=>a.id===k.kind&&a.mag&&!a.missile);
+  if(AK){const A=AK,b=s.inv[A.id];s.inv[A.id]=Math.min(A.cap,b+A.mag);t=s.inv[A.id]>b?`+${s.inv[A.id]-b} ${C.name}`:`${C.name} voll`}
   else if(k.kind==='repair'){const b=s.hp;s.hp=Math.min(100,s.hp+30);t=`+${Math.round(s.hp-b)} Hülle`}
   else if(k.kind==='fuel'){s.fuel=1;s.fuelLock=false;t='Tank voll'}
   else if(k.kind==='rakete'){const b=s.inv.rakete;s.inv.rakete=Math.min(MISSILE.cap,b+MISSILE.mag);t=s.inv.rakete>b?`+${s.inv.rakete-b} Raketen`:'Raketen voll'}
@@ -677,6 +698,7 @@ function glyph(kind,c){
   else if(kind==='granate'){ctx.arc(-.5,.8,3,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(1.4,-1.6);ctx.lineTo(3.2,-4.2);ctx.stroke()}
   else if(kind==='repair'){ctx.lineWidth=2.2;ctx.moveTo(-3.5,0);ctx.lineTo(3.5,0);ctx.moveTo(0,-3.5);ctx.lineTo(0,3.5);ctx.stroke()}
   else if(kind==='fuel'){ctx.moveTo(0,-4.2);ctx.quadraticCurveTo(3.8,.6,0,3.8);ctx.quadraticCurveTo(-3.8,.6,0,-4.2);ctx.fill()}
+  else if(kind==='streu'){ctx.arc(0,0,2,0,7);ctx.fill();ctx.beginPath();for(let i=0;i<8;i++){const a=i/8*6.2832;ctx.moveTo(Math.cos(a)*3.2,Math.sin(a)*3.2);ctx.lineTo(Math.cos(a)*4.8,Math.sin(a)*4.8)}ctx.lineWidth=1.2;ctx.stroke()}
   else if(kind==='rakete'){ctx.moveTo(-4,3);ctx.lineTo(3,-4);ctx.stroke();ctx.beginPath();ctx.moveTo(4.2,-5.2);ctx.lineTo(1.2,-4.6);ctx.lineTo(3.6,-2.2);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-4,3);ctx.lineTo(-4.8,.6);ctx.moveTo(-4,3);ctx.lineTo(-1.6,3.8);ctx.stroke()}
   else{ctx.moveTo(1.2,-4.5);ctx.lineTo(-2.2,.6);ctx.lineTo(1,.6);ctx.lineTo(-1.2,4.5);ctx.stroke()}
 }
@@ -759,6 +781,11 @@ function draw(){
   for(const b of bullets){const c=COL[b.o],f=Math.min(1,b.life),id=b.t.id;
     if(id==='nadel'){const sp=Math.hypot(b.vx,b.vy)||1,L=8;ctx.strokeStyle=rgba(c,.55*f);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(b.x-b.vx/sp*L,b.y-b.vy/sp*L);ctx.lineTo(b.x,b.y);ctx.stroke();
       ctx.fillStyle=`rgba(255,255,255,${.9*f})`;ctx.fillRect(b.x-1,b.y-1,2,2);continue}
+    if(id==='streu'){const on=Math.sin(simT*18+b.age*3)>0;
+      ctx.fillStyle=rgba(c,.28*f);ctx.beginPath();ctx.arc(b.x,b.y,9,0,7);ctx.fill();ctx.globalCompositeOperation='source-over';
+      ctx.fillStyle='#1b2030';ctx.beginPath();ctx.arc(b.x,b.y,4.5,0,7);ctx.fill();ctx.strokeStyle=rgba([150,255,220],.95*f);ctx.lineWidth=1.4;ctx.stroke();
+      for(let i=0;i<6;i++){const a=i/6*6.2832+simT*2;ctx.fillStyle=rgba([150,255,220],.8*f);ctx.fillRect(b.x+Math.cos(a)*6.5-.8,b.y+Math.sin(a)*6.5-.8,1.6,1.6)}
+      ctx.globalCompositeOperation='lighter';if(on){ctx.fillStyle=`rgba(255,90,90,${f})`;ctx.beginPath();ctx.arc(b.x,b.y,1.8,0,7);ctx.fill()}continue}
     const big=id==='granate';
     if(b.tr.length>=2){ctx.beginPath();ctx.moveTo(b.tr[0],b.tr[1]);for(let k=2;k<b.tr.length;k+=2)ctx.lineTo(b.tr[k],b.tr[k+1]);ctx.lineTo(b.x,b.y);ctx.strokeStyle=big?`rgba(255,170,80,${.3*f})`:rgba(c,.35*f);ctx.lineWidth=big?4:2;ctx.stroke()}
     const pul=big?1+.15*Math.sin(simT*25+b.age*7):1;
@@ -834,6 +861,7 @@ function capValue(s,k){
     case 'nadel':  return s.inv.nadel<AMMO[0].cap?2:0;
     case 'granate':return s.inv.granate<AMMO[2].cap?2.5:0;
     case 'rakete': return s.inv.rakete<MISSILE.cap?2.5:0;
+    case 'streu':  return s.inv.streu<AMMO[4].cap?2.2:0;
   }return 0;
 }
 // Lohnende Kapsel suchen: beide Bahnen 2 s vorausrechnen, nächste Annäherung bestimmen,
@@ -861,7 +889,9 @@ function chooseAmmo(s,e,D){
   const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
   // Lenkrakete auf mittlere bis große Distanz, mit Pause zwischen zwei Raketen
   if(hasAmmo(s,3)&&e.alive&&dist>200&&dist<700&&simT>(bot.mT||0))return 3;
-  if(D.smart==='last'){if(hasAmmo(s,2))return 2;if(hasAmmo(s,0))return 0;return AMMO_DEFAULT}
+  // Streubombe auf mittlere Distanz, wenn gerade keine eigene unterwegs ist
+  if(hasAmmo(s,4)&&e.alive&&dist>150&&dist<450&&!bullets.some(b=>b.o===s.i&&b.t.cluster))return 4;
+  if(D.smart==='last'){if(hasAmmo(s,4)&&!bullets.some(b=>b.o===s.i&&b.t.cluster))return 4;if(hasAmmo(s,2))return 2;if(hasAmmo(s,0))return 0;return AMMO_DEFAULT}
   // Granate: Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz – aber nie zu nah (eigene Druckwelle)
   if(hasAmmo(s,2)&&dist>130&&(er<190||e.sh||dist<320))return 2;
   // Nadeln: auf Distanz oder um einen angeschlagenen Gegner fertig zu machen
@@ -921,6 +951,9 @@ function botInput(s,e){
     // Rakete lenkt selbst: grob in Richtung Gegner reicht
     if(!bot.danger&&!c.shield&&e.alive&&dist>200&&simT>(bot.mT||0)&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<1.2){c.fire=true;bot.mT=simT+rnd(2.5,4.5)}
   }else if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&!tooClose&&bot.miss<tol&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
+  // Fernzünder: eigene Streubombe nahe am Gegner? Dann Feuer neu drücken (loslassen, drücken)
+  if(e.alive&&bullets.some(b=>b.o===s.i&&b.t.cluster&&b.life>0&&b.age>.25&&Math.hypot(b.x-e.x,b.y-e.y)<90))c.fire=!bot.fireHeld;
+  bot.fireHeld=c.fire;
   return c;
 }
 
