@@ -25,6 +25,7 @@ h1 span{color:var(--sun)}
 .pl.p2{text-align:right}
 .nm{font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center}
 .p2 .nm{justify-content:flex-end}
+.am{font:500 13px "Chakra Petch",sans-serif;color:var(--ink);background:#161b3a;border:1px solid #2b3366;border-radius:6px;padding:1px 8px;white-space:nowrap}
 .p1 .nm{color:var(--p1)}.p2 .nm{color:var(--p2)}
 .wins{display:inline-flex;gap:4px}
 .wins i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
@@ -85,9 +86,9 @@ h1 span{color:var(--sun)}
   <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Runden holt, gewinnt. Braucht eine Tastatur oder zwei Gamepads.</p>
 
   <div class="hud">
-    <div class="pl p1"><div class="nm"><span id="nm0">Spieler 1</span> <span class="wins" id="w0"></span></div></div>
+    <div class="pl p1"><div class="nm"><span id="nm0">Spieler 1</span> <span class="wins" id="w0"></span> <span class="am" id="am0"></span></div></div>
     <div class="mid"><strong id="score">0 : 0</strong> bis 5</div>
-    <div class="pl p2"><div class="nm"><span class="wins" id="w1"></span> <span id="nm1">Spieler 2</span></div></div>
+    <div class="pl p2"><div class="nm"><span class="am" id="am1"></span> <span class="wins" id="w1"></span> <span id="nm1">Spieler 2</span></div></div>
   </div>
 
   <div class="arena" id="arena">
@@ -114,6 +115,7 @@ h1 span{color:var(--sun)}
   <div class="rules">
     <div><h2>Schwerkraft</h2><p>Die Sonne zieht alles an, Schiffe wie Geschosse. Schub in Flugrichtung hebt die Bahn, Schub gegen die Flugrichtung senkt sie. Wer in die Sonne stürzt, verglüht.</p></div>
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
+    <div><h2>Munition</h2><p>Mit Q bzw. Enter wechselt ihr die Munition. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten machen kaum Schaden, stoßen den Gegner aber kräftig aus der Bahn, und der Rückstoß ist heftig.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
@@ -122,9 +124,17 @@ h1 span{color:var(--sun)}
 <script>
 {
 const W=1200,H=800,CX=W/2,CY=H/2,SUN_R=30,GM=3.6e6,SHIP_R=12,SHIELD_R=25,DT=1/120;
-const ROT=3.8,THRUST=150,BULLET_V=270,BULLET_LIFE=6,FIRE_CD=0.24,WIN=5;
-const RECOIL=5;                 // Rückstoß pro Schuss in px/s
-const MASS_RATIO=RECOIL/BULLET_V; // Geschossmasse / Schiffsmasse, gilt auch beim Abprallen am Schild
+const ROT=3.8,THRUST=150,WIN=5;
+const SHIP_MASS=1;              // alle Massen relativ zur Schiffsmasse; Schub ist eine Kraft (a = F/m)
+/* Munitionstypen: jede ist in einer Disziplin stark, in den anderen schwächer.
+   m = Masse (Schiff = 1), v = Abschussgeschwindigkeit, cd = Sekunden zwischen Schüssen, life = Lebensdauer,
+   dmg = Schaden bei voller Aufprallgeschwindigkeit, r = Trefferradius, max = gleichzeitig pro Spieler.
+   Rückstoß und Stoß beim Treffer ergeben sich aus dem Impuls m*v. Neue Typen: einfach eine Zeile ergänzen. */
+const AMMO=[
+  {id:'nadel',  name:'Nadeln',  m:1/200,v:360,cd:.08, life:10,dmg:3.5,r:1.5,max:60},
+  {id:'std',    name:'Standard',m:1/54, v:270,cd:.24, life:6, dmg:18, r:2,  max:40},
+  {id:'granate',name:'Granate', m:1/7,  v:170,cd:1.1, life:5, dmg:8,  r:4,  max:6}];
+const AMMO_DEFAULT=1;
 const SPIN_KICK=1.5;            // max. Drehimpuls bei Treffer in rad/s (ergibt ~15° Wegdrehen)
 const SPIN_DAMP=Math.exp(-6/120); // wie schnell das Taumeln abklingt
 const FUEL_TIME=8;              // Sekunden Dauerschub mit vollem Tank
@@ -132,9 +142,9 @@ const FUEL_RESTART=.2;          // leerer Tank: ab diesem Stand geht der Antrieb
 const FUEL_BASE=.015,FUEL_SOLAR=.35,SOLAR_R=130; // Aufladung pro Sekunde: Grundwert + Sonnenenergie (näher = schneller)
 const fuelRate=r=>FUEL_BASE+FUEL_SOLAR*(SOLAR_R/Math.max(r,SUN_R+SHIP_R))**2;
 const COL=[[63,216,255],[255,138,61]];
-const ACTIONS=['thrust','left','right','fire','shield'];
-const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild'};
-const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown'}];
+const ACTIONS=['thrust','left','right','fire','shield','ammo'];
+const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild',ammo:'Munition'};
+const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS',ammo:'KeyQ'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown',ammo:'Enter'}];
 const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -142,6 +152,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 
 let binds=store.get('od-binds');
 if(!Array.isArray(binds)||binds.length!==2)binds=JSON.parse(JSON.stringify(DEF));
+// neue Aktionen in gespeicherten Belegungen ergänzen, ohne eigene Belegungen zu überschreiben
+binds=binds.map((b,k)=>{const o=Object.assign({},b);for(const a of ACTIONS)if(!o[a]){const d=DEF[k][a];if(!binds.some(x=>Object.values(x).includes(d)))o[a]=d}return o});
 const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0},store.get('od-opts')||{});
 const DIFF={
   rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22},
@@ -234,10 +246,15 @@ function env(g,t,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToVal
 function noise(t,d,type,freq,a,x,q){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=AC.createGain();env(g,t,a,d);s.connect(f);f.connect(g);out(g,x);s.start(t,Math.random()*1.2);s.stop(t+d+.05);return f}
 function tone(t,type,f0,f1,d,a,x){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);const g=AC.createGain();env(g,t,a,d);o.connect(g);out(g,x);o.start(t);o.stop(t+d+.05)}
 const sfx={
-  clink(x,int){if(!AC)return;const t=AC.currentTime,base=rnd(1150,1650),v=Math.min(1,.4+int/500);
-    [1,2.76,5.4,8.93].forEach((m,i)=>tone(t,'sine',base*m*rnd(.995,1.005),0,[.42,.26,.14,.08][i],.2*v/(i+1),x));
-    noise(t,.025,'highpass',5000,.25*v,x)},
-  shot(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',1100,240,.11,.045,x);tone(t,'sine',600,120,.08,.06,x)},
+  clink(x,int,kind='std'){if(!AC)return;const t=AC.currentTime,v=Math.min(1,.4+int/500);
+    if(kind==='granate'){const base=rnd(190,240);[1,2.02,2.76,4.13,5.4].forEach((m,i)=>tone(t,'sine',base*m*rnd(.997,1.003),0,[1.6,1.1,.8,.5,.35][i],.32/(i+1),x));noise(t,.06,'lowpass',900,.35,x);return}
+    const base=kind==='nadel'?rnd(2300,2900):rnd(1150,1650),g=kind==='nadel'?.45:1;
+    [1,2.76,5.4,8.93].forEach((m,i)=>{const f=base*m*rnd(.995,1.005);if(f<16000)tone(t,'sine',f,0,[.42,.26,.14,.08][i]*(kind==='nadel'?.6:1),.2*v*g/(i+1),x)});
+    noise(t,.025,'highpass',5000,.25*v*g,x)},
+  shot(x,kind='std'){if(!AC)return;const t=AC.currentTime;
+    if(kind==='nadel'){tone(t,'triangle',2600,1300,.035,.03,x);return}
+    if(kind==='granate'){tone(t,'sine',150,45,.3,.5,x);noise(t,.22,'lowpass',700,.4,x);tone(t,'square',90,40,.12,.06,x);return}
+    tone(t,'square',1100,240,.11,.045,x);tone(t,'sine',600,120,.08,.06,x)},
   hit(x){if(!AC)return;const t=AC.currentTime;noise(t,.2,'bandpass',900,.55,x,1.2);tone(t,'sine',170,48,.22,.45,x)},
   fizzle(x){if(!AC)return;noise(AC.currentTime,.05,'bandpass',3200,.08,x,2)},
   empty(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',220,180,.04,.05,x);noise(t,.03,'bandpass',1500,.06,x,3)},
@@ -255,7 +272,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,fuel:1,fuelLock:false,emptyT:0});
+const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,lab:null,fuel:1,fuelLock:false,emptyT:0});
 const ships=[mkShip(0),mkShip(1)];
 let bullets=[],parts=[],ripples=[],wins=[0,0],round=1,state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
 
@@ -291,7 +308,7 @@ function step(){
     if(s.thr){s.fuel-=DT/FUEL_TIME;if(s.fuel<=0){s.fuel=0;s.fuelLock=true}}
     else{s.fuel=Math.min(1,s.fuel+fuelRate(rS)*DT);if(s.fuelLock&&s.fuel>=FUEL_RESTART)s.fuelLock=false}
     s.emptyT-=DT;if(c.thrust&&s.fuelLock&&s.emptyT<=0){s.emptyT=.28;sfx.empty(s.x)}
-    if(s.thr){s.vx+=ca*THRUST*DT;s.vy+=sa*THRUST*DT;
+    if(s.thr){s.vx+=ca*THRUST/SHIP_MASS*DT;s.vy+=sa*THRUST/SHIP_MASS*DT;
       if(Math.random()<.55)parts.push({x:s.x-ca*10,y:s.y-sa*10,vx:s.vx-ca*rnd(110,200)+rnd(-25,25),vy:s.vy-sa*rnd(110,200)+rnd(-25,25),life:rnd(.2,.38),max:.38,size:4,type:'fire',c:COL[s.i]})}
     const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;
     const sp=Math.hypot(s.vx,s.vy);if(sp>700){s.vx*=700/sp;s.vy*=700/sp}
@@ -299,7 +316,14 @@ function step(){
     if(c.shield&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
     else{s.sh=false;s.bat=Math.min(1,s.bat+DT/6);if(s.lock&&s.bat>=1)s.lock=false}
     s.cd-=DT;
-    if(c.fire&&!s.sh&&s.cd<=0){s.cd=FIRE_CD;bullets.push({x:s.x+ca*17,y:s.y+sa*17,vx:s.vx+ca*BULLET_V,vy:s.vy+sa*BULLET_V,o:s.i,age:0,life:BULLET_LIFE,tr:[]});s.vx-=ca*RECOIL;s.vy-=sa*RECOIL;sfx.shot(s.x)}
+    // Munition wechseln (nur beim Drücken, nicht beim Halten)
+    if(c.ammo&&!s.ammoPrev){s.ammo=(s.ammo+1)%AMMO.length;s.lab={text:AMMO[s.ammo].name,t:1.3};s.cd=Math.max(s.cd,.25);sfx.empty(s.x)}
+    s.ammoPrev=!!c.ammo;
+    const A=AMMO[s.ammo];
+    if(c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
+      s.cd=A.cd;bullets.push({x:s.x+ca*17,y:s.y+sa*17,vx:s.vx+ca*A.v,vy:s.vy+sa*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
+      const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;sfx.shot(s.x,A.id);
+      if(A.id==='granate')burst(s.x+ca*18,s.y+sa*18,8,'fire',[255,200,120],70,.3,4,s.vx,s.vy)}
     const b=edge(s,SHIP_R,.7);if(b>40)sfx.thud(s.x,b);
     s.hitT=Math.max(0,s.hitT-DT);s.collT=Math.max(0,s.collT-DT);
     if(Math.hypot(s.x-CX,s.y-CY)<SUN_R+SHIP_R-4)destroy(s,true);
@@ -321,19 +345,22 @@ function step(){
   for(const b of bullets){
     b.age+=DT;b.life-=DT;const g=grav(b.x,b.y);b.vx+=g[0]*DT;b.vy+=g[1]*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;
     if(stepN%3===0){b.tr.push(b.x,b.y);if(b.tr.length>16)b.tr.splice(0,2)}
-    edge(b,2,.9);
+    edge(b,b.t.r,.9);
+    if(b.t.id==='granate'&&Math.random()<.25)parts.push({x:b.x,y:b.y,vx:b.vx*.2+rnd(-20,20),vy:b.vy*.2+rnd(-20,20),life:.35,max:.35,size:2.5,type:'fire',c:[255,170,80]});
     if(Math.hypot(b.x-CX,b.y-CY)<SUN_R){b.life=0;burst(b.x,b.y,5,'fire',[255,200,90],60,.3,3);continue}
     for(const s of ships){
       if(!s.alive||b.life<=0)continue;if(b.o===s.i&&b.age<.35)continue;
       const dx=b.x-s.x,dy=b.y-s.y,d=Math.hypot(dx,dy)||1;
-      if(s.sh&&d<SHIELD_R){const nx=dx/d,ny=dy/d;let rx=b.vx-s.vx,ry=b.vy-s.vy;const vn=rx*nx+ry*ny;
-        if(vn<0){s.vx+=2*vn*nx*MASS_RATIO;s.vy+=2*vn*ny*MASS_RATIO;rx-=2*vn*nx;ry-=2*vn*ny;b.vx=s.vx+rx;b.vy=s.vy+ry;sfx.clink(b.x,-vn);ripples.push({s,ang:Math.atan2(ny,nx),t:0});burst(b.x,b.y,8,'spark',[220,240,255],140,.25,1)}
-        b.x=s.x+nx*(SHIELD_R+1);b.y=s.y+ny*(SHIELD_R+1)}
-      else if(!s.sh&&d<SHIP_R+2){const rv=Math.hypot(b.vx-s.vx,b.vy-s.vy),dm=Math.min(35,Math.max(0,(rv-70)*.09));b.life=0;
+      if(s.sh&&d<SHIELD_R+b.t.r){const nx=dx/d,ny=dy/d;let rx=b.vx-s.vx,ry=b.vy-s.vy;const vn=rx*nx+ry*ny;
+        if(vn<0){const k=2*vn*b.m/SHIP_MASS;s.vx+=k*nx;s.vy+=k*ny;rx-=2*vn*nx;ry-=2*vn*ny;b.vx=s.vx+rx;b.vy=s.vy+ry;sfx.clink(b.x,-vn,b.t.id);ripples.push({s,ang:Math.atan2(ny,nx),t:0});burst(b.x,b.y,b.t.id==='granate'?20:b.t.id==='nadel'?3:8,'spark',[220,240,255],b.t.id==='granate'?220:140,.25,1);if(b.t.id==='granate')shake=Math.max(shake,4)}
+        b.x=s.x+nx*(SHIELD_R+b.t.r+1);b.y=s.y+ny*(SHIELD_R+b.t.r+1)}
+      else if(!s.sh&&d<SHIP_R+b.t.r){const T0=b.t,rv=Math.hypot(b.vx-s.vx,b.vy-s.vy),dm=T0.dmg*Math.min(1.9,Math.max(0,(rv-.26*T0.v)/(.74*T0.v)));b.life=0;
         // Ablenkung: Geschoss bleibt stecken und gibt seinen Impuls ab, außermittige Treffer drehen das Schiff
-        const rx=b.vx-s.vx,ry=b.vy-s.vy;s.vx+=rx*MASS_RATIO;s.vy+=ry*MASS_RATIO;
-        s.w+=Math.max(-1,Math.min(1,(dx*ry-dy*rx)/(SHIP_R*BULLET_V)))*SPIN_KICK;
-        if(dm>0){damage(s,dm);sfx.hit(b.x);burst(b.x,b.y,16,'spark',COL[s.i],200,.4,1,s.vx,s.vy)}else{sfx.fizzle(b.x);burst(b.x,b.y,4,'fire',[200,200,220],30,.3,2,s.vx,s.vy)}}
+        const rx=b.vx-s.vx,ry=b.vy-s.vy,k=b.m/SHIP_MASS;s.vx+=rx*k;s.vy+=ry*k;
+        // Drehimpuls wächst mit dem Impuls des Geschosses (Standardschuss = 1)
+        s.w+=Math.max(-1,Math.min(1,(dx*ry-dy*rx)/(SHIP_R*(rv||1))))*SPIN_KICK*Math.min(3,b.m*rv/5);
+        if(T0.id==='granate'){shake=Math.max(shake,5);burst(b.x,b.y,22,'fire',[255,190,110],120,.5,5,s.vx,s.vy);sfx.thud(b.x,400)}
+        if(dm>0){damage(s,dm);if(T0.id==='nadel')sfx.fizzle(b.x);else sfx.hit(b.x);burst(b.x,b.y,16,'spark',COL[s.i],200,.4,1,s.vx,s.vy)}else{sfx.fizzle(b.x);burst(b.x,b.y,4,'fire',[200,200,220],30,.3,2,s.vx,s.vy)}}
     }
   }
   bullets=bullets.filter(b=>b.life>0);
@@ -352,6 +379,7 @@ function updateParts(dt){
     if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=rnd(.15,.6);burst(s.x+rnd(-6,6),s.y+rnd(-6,6),rnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
   for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+rnd(-4,4),y:s.y+rnd(-4,4),vx:s.vx*.4+rnd(-15,15),vy:s.vy*.4+rnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
   if(msg&&(msg.t-=dt)<=0)msg=null;
+  for(const s of ships)if(s.lab&&(s.lab.t-=dt)<=0)s.lab=null;
 }
 
 /* ---------- Zeichnen ---------- */
@@ -436,15 +464,23 @@ function draw(){
   if(opts.prev&&state!=='menu')drawPreview();
   for(const p of parts)if(p.type==='smoke'){const k=p.life/p.max;ctx.fillStyle=`rgba(130,130,150,${.28*k})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.8-k),0,7);ctx.fill()}
   ctx.globalCompositeOperation='lighter';
-  for(const b of bullets){const c=COL[b.o],f=Math.min(1,b.life);
-    if(b.tr.length>=2){ctx.beginPath();ctx.moveTo(b.tr[0],b.tr[1]);for(let k=2;k<b.tr.length;k+=2)ctx.lineTo(b.tr[k],b.tr[k+1]);ctx.lineTo(b.x,b.y);ctx.strokeStyle=rgba(c,.35*f);ctx.lineWidth=2;ctx.stroke()}
-    ctx.fillStyle=rgba(c,.3*f);ctx.beginPath();ctx.arc(b.x,b.y,6,0,7);ctx.fill();ctx.fillStyle=`rgba(255,255,255,${.95*f})`;ctx.beginPath();ctx.arc(b.x,b.y,2.2,0,7);ctx.fill()}
+  for(const b of bullets){const c=COL[b.o],f=Math.min(1,b.life),id=b.t.id;
+    if(id==='nadel'){const sp=Math.hypot(b.vx,b.vy)||1,L=8;ctx.strokeStyle=rgba(c,.55*f);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(b.x-b.vx/sp*L,b.y-b.vy/sp*L);ctx.lineTo(b.x,b.y);ctx.stroke();
+      ctx.fillStyle=`rgba(255,255,255,${.9*f})`;ctx.fillRect(b.x-1,b.y-1,2,2);continue}
+    const big=id==='granate';
+    if(b.tr.length>=2){ctx.beginPath();ctx.moveTo(b.tr[0],b.tr[1]);for(let k=2;k<b.tr.length;k+=2)ctx.lineTo(b.tr[k],b.tr[k+1]);ctx.lineTo(b.x,b.y);ctx.strokeStyle=big?`rgba(255,170,80,${.3*f})`:rgba(c,.35*f);ctx.lineWidth=big?4:2;ctx.stroke()}
+    const pul=big?1+.15*Math.sin(simT*25+b.age*7):1;
+    ctx.fillStyle=rgba(c,(big?.35:.3)*f);ctx.beginPath();ctx.arc(b.x,b.y,(big?11:6)*pul,0,7);ctx.fill();
+    if(big){ctx.fillStyle=`rgba(255,200,120,${.8*f})`;ctx.beginPath();ctx.arc(b.x,b.y,5,0,7);ctx.fill()}
+    ctx.fillStyle=`rgba(255,255,255,${.95*f})`;ctx.beginPath();ctx.arc(b.x,b.y,big?2.8:2.2,0,7);ctx.fill()}
   for(const p of parts){const k=Math.max(0,p.life/p.max);
     if(p.type==='fire'){ctx.fillStyle=k>.6?`rgba(255,240,200,${k})`:rgba(p.c,k*.9);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.5,p.size*k),0,7);ctx.fill()}
     else if(p.type==='spark'){ctx.strokeStyle=`rgba(255,235,190,${k})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);ctx.stroke()}}
   ctx.globalCompositeOperation='source-over';
   for(const p of parts)if(p.type==='debris'){const k=Math.min(1,p.life/p.max*2);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.strokeStyle=rgba(p.c,k);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-p.size/2,0);ctx.lineTo(p.size/2,0);ctx.stroke();ctx.restore()}
   for(const s of ships)if(s.alive){drawShip(s,T);drawGauge(s,T)}
+  ctx.font='600 15px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const s of ships)if(s.alive&&s.lab){ctx.globalAlpha=Math.min(1,s.lab.t*2);ctx.fillStyle=rgba(COL[s.i],1);ctx.fillText(s.lab.text,s.x,s.y-GAUGE_R-12);ctx.globalAlpha=1}
   ctx.globalCompositeOperation='lighter';
   for(const r of ripples){const q=r.t/.35,s=r.s,c=COL[s.i];ctx.strokeStyle=`rgba(255,255,255,${1-q})`;ctx.lineWidth=3.5*(1-q)+.8;ctx.beginPath();ctx.arc(s.x,s.y,SHIELD_R+q*3,r.ang-.35-q*.7,r.ang+.35+q*.7);ctx.stroke();
     // Blitzbündel von der Einschlagstelle aus
@@ -464,7 +500,7 @@ const bot={next:0,aim:null,miss:1e9,danger:false,fireOK:true,seen:new WeakMap(),
 const angDiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 function path(x,y,vx,vy,n,h){const p=[];for(let k=0;k<n;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;if((x-CX)**2+(y-CY)**2<(SUN_R+6)**2){p.dead=true;break}p.push(x,y)}return p}
 function shotMiss(s,ang,ep){
-  const ca=Math.cos(ang),sa=Math.sin(ang),h=1/60;let x=s.x+ca*17,y=s.y+sa*17,vx=s.vx+ca*BULLET_V,vy=s.vy+sa*BULLET_V,best=1e9;
+  const ca=Math.cos(ang),sa=Math.sin(ang),h=1/60;const V=AMMO[s.ammo].v;let x=s.x+ca*17,y=s.y+sa*17,vx=s.vx+ca*V,vy=s.vy+sa*V,best=1e9;
   for(let k=0;2*k<ep.length;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;
     if((x-CX)**2+(y-CY)**2<SUN_R*SUN_R||x<0||x>W||y<0||y>H)break;
     const d=Math.hypot(x-ep[2*k],y-ep[2*k+1]);if(d<best)best=d}
@@ -522,9 +558,10 @@ function botInput(s,e){
 }
 
 /* ---------- HUD und Overlay ---------- */
-const wEl=[0,1].map(k=>document.getElementById('w'+k)),scoreEl=document.getElementById('score');
+const amEl=[0,1].map(k=>document.getElementById('am'+k)),wEl=[0,1].map(k=>document.getElementById('w'+k)),scoreEl=document.getElementById('score');
 let lastWins='';
 function hud(pl){
+  ships.forEach((s,k)=>{const t=AMMO[s.ammo].name;if(amEl[k].textContent!==t)amEl[k].textContent=t});
   const w=wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=`${wins[0]} : ${wins[1]}`}
   for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
