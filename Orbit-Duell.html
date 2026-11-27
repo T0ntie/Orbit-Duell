@@ -66,12 +66,17 @@ h1 span{color:var(--sun)}
 .p1 .chip.on{background:rgba(63,216,255,.22);border-color:var(--p1);color:var(--ink)}
 .p2 .chip.on{background:rgba(255,138,61,.22);border-color:var(--p2);color:var(--ink)}
 .chip.wait kbd{background:var(--sun);color:#1a1000}
+.chip.wait{border-color:var(--sun);color:var(--ink);animation:wait 1s ease-in-out infinite}
+@keyframes wait{50%{box-shadow:0 0 0 4px rgba(255,193,77,.45)}}
+.keybar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#keyMsg{color:var(--sun);font-size:14px;min-height:20px}
+.btn.small{min-height:40px;font-size:14px;padding:0 14px}
 .hint{font-size:13px;color:var(--mute);margin:10px 2px 0}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:28px}
 .rules h2{font-size:18px;margin:0 0 4px;color:var(--sun)}
 .rules p{margin:0;color:#bfc6e6;font-size:15px}
 @media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:44px minmax(0,1fr)}.p2 .bar{grid-template-columns:minmax(0,1fr) 44px}}
-@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}.chip.wait{animation:none}}
 </style>
 </head>
 <body>
@@ -103,11 +108,13 @@ h1 span{color:var(--sun)}
   </div>
 
   <div class="keys" id="keys"></div>
-  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Klickt ein Feld an, um die Taste neu zu belegen. Pause mit Esc oder P.</p>
+  <div class="keybar"><span id="keyMsg" role="status"></span><button class="btn small" id="keyReset">Standardbelegung</button></div>
+  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Zum Umbelegen pausieren (Esc oder P) und ein Feld anklicken.</p>
 
   <div class="rules">
     <div><h2>Schwerkraft</h2><p>Die Sonne zieht alles an, Schiffe wie Geschosse. Schub in Flugrichtung hebt die Bahn, Schub gegen die Flugrichtung senkt sie. Wer in die Sonne stürzt, verglüht.</p></div>
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
+    <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
 </div>
@@ -120,6 +127,10 @@ const RECOIL=5;                 // Rückstoß pro Schuss in px/s
 const MASS_RATIO=RECOIL/BULLET_V; // Geschossmasse / Schiffsmasse, gilt auch beim Abprallen am Schild
 const SPIN_KICK=1.5;            // max. Drehimpuls bei Treffer in rad/s (ergibt ~15° Wegdrehen)
 const SPIN_DAMP=Math.exp(-6/120); // wie schnell das Taumeln abklingt
+const FUEL_TIME=8;              // Sekunden Dauerschub mit vollem Tank
+const FUEL_RESTART=.2;          // leerer Tank: ab diesem Stand geht der Antrieb wieder
+const FUEL_BASE=.015,FUEL_SOLAR=.35,SOLAR_R=130; // Aufladung pro Sekunde: Grundwert + Sonnenenergie (näher = schneller)
+const fuelRate=r=>FUEL_BASE+FUEL_SOLAR*(SOLAR_R/Math.max(r,SUN_R+SHIP_R))**2;
 const COL=[[63,216,255],[255,138,61]];
 const ACTIONS=['thrust','left','right','fire','shield'];
 const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild'};
@@ -161,7 +172,12 @@ const stars=document.createElement('canvas');stars.width=2400;stars.height=1600;
 const held=new Set();let rebinding=null;
 const boundCodes=()=>new Set(binds.flatMap(b=>ACTIONS.map(a=>b[a])));
 addEventListener('keydown',e=>{
-  if(rebinding){e.preventDefault();if(e.code!=='Escape'){const {k,a}=rebinding,old=binds[k][a];for(const b of binds)for(const x of ACTIONS)if(b[x]===e.code)b[x]=old;binds[k][a]=e.code;store.set('od-binds',binds)}rebinding=null;renderKeys();return}
+  if(rebinding){e.preventDefault();
+    if(e.code==='Escape')keyMsg('Umbelegen abgebrochen');
+    else{const {k,a}=rebinding,old=binds[k][a];let sw='';
+      binds.forEach((b,k2)=>ACTIONS.forEach(x=>{if(b[x]===e.code&&!(k2===k&&x===a)){b[x]=old;sw=`, getauscht: ${LABEL[x]} von ${pname(k2)} ist jetzt ${keyName(old)}`}}));
+      binds[k][a]=e.code;store.set('od-binds',binds);keyMsg(`${LABEL[a]} von ${pname(k)}: ${keyName(e.code)}${sw}`)}
+    rebinding=null;renderKeys();return}
   held.add(e.code);
   const bc=boundCodes();
   if(bc.has(e.code)||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();
@@ -192,7 +208,13 @@ function renderKeys(){
   keysEl.innerHTML=[0,1].map(k=>`<div class="kg p${k+1}"><b>${esc(pname(k))} <small id="pad${k}"></small></b>${ACTIONS.map(a=>{const w=rebinding&&rebinding.k===k&&rebinding.a===a;return `<button class="chip${w?' wait':''}" data-k="${k}" data-a="${a}">${LABEL[a]} <kbd>${w?'Taste drücken…':esc(keyName(binds[k][a]))}</kbd></button>`}).join('')}</div>`).join('');
   chips=[...keysEl.querySelectorAll('.chip')];
 }
-keysEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;rebinding={k:+b.dataset.k,a:b.dataset.a};renderKeys();if(state==='play'||state==='roundEnd')pause()});
+const keyMsgEl=document.getElementById('keyMsg');let keyMsgT=0;
+function keyMsg(t,keep){keyMsgEl.textContent=t;clearTimeout(keyMsgT);if(!keep)keyMsgT=setTimeout(()=>keyMsgEl.textContent='',7000)}
+keysEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;e.stopPropagation();
+  if(state==='play'||state==='roundEnd'){keyMsg('Zum Umbelegen erst pausieren (Esc oder P)');return}
+  rebinding={k:+b.dataset.k,a:b.dataset.a};renderKeys();keyMsg(`Neue Taste für ${LABEL[rebinding.a]} von ${pname(rebinding.k)} drücken. Esc oder Klick daneben bricht ab.`,true)});
+document.addEventListener('click',()=>{if(rebinding){rebinding=null;renderKeys();keyMsg('Umbelegen abgebrochen')}});
+document.getElementById('keyReset').addEventListener('click',e=>{e.stopPropagation();rebinding=null;binds=JSON.parse(JSON.stringify(DEF));store.set('od-binds',binds);renderKeys();keyMsg('Standardbelegung wiederhergestellt');e.currentTarget.blur()});
 renderKeys();
 
 /* ---------- Sound ---------- */
@@ -218,6 +240,7 @@ const sfx={
   shot(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',1100,240,.11,.045,x);tone(t,'sine',600,120,.08,.06,x)},
   hit(x){if(!AC)return;const t=AC.currentTime;noise(t,.2,'bandpass',900,.55,x,1.2);tone(t,'sine',170,48,.22,.45,x)},
   fizzle(x){if(!AC)return;noise(AC.currentTime,.05,'bandpass',3200,.08,x,2)},
+  empty(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',220,180,.04,.05,x);noise(t,.03,'bandpass',1500,.06,x,3)},
   thud(x,int){if(!AC)return;tone(AC.currentTime,'sine',95,40,.14,Math.min(.4,int/400),x)},
   crunch(x){if(!AC)return;const t=AC.currentTime;noise(t,.3,'lowpass',1400,.6,x);tone(t,'sawtooth',120,40,.25,.12,x)},
   boom(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,1.6,'lowpass',2200,.9,x);f.frequency.exponentialRampToValueAtTime(70,t+1.4);tone(t,'sine',75,28,1,.7,x);noise(t+.05,.5,'bandpass',500,.4,x,.7)},
@@ -232,7 +255,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0});
+const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,fuel:1,fuelLock:false,emptyT:0});
 const ships=[mkShip(0),mkShip(1)];
 let bullets=[],parts=[],ripples=[],wins=[0,0],round=1,state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
 
@@ -261,7 +284,13 @@ function step(){
   for(const s of ships){
     if(!s.alive)continue;const c=inp[s.i];
     s.a+=((c.right?1:0)-(c.left?1:0))*ROT*DT+s.w*DT;s.w*=SPIN_DAMP;
-    s.thr=!!c.thrust;const ca=Math.cos(s.a),sa=Math.sin(s.a);
+    const ca=Math.cos(s.a),sa=Math.sin(s.a),rS=Math.hypot(s.x-CX,s.y-CY);
+    // Treibstoff: Schub verbraucht, Gleiten lädt per Sonnenenergie nach, fast leer stottert der Antrieb
+    const sputter=s.fuel<.12&&hr(Math.floor(simT*14)+s.i*500)<(.12-s.fuel)*6;
+    s.thr=!!c.thrust&&!s.fuelLock&&s.fuel>0&&!sputter;
+    if(s.thr){s.fuel-=DT/FUEL_TIME;if(s.fuel<=0){s.fuel=0;s.fuelLock=true}}
+    else{s.fuel=Math.min(1,s.fuel+fuelRate(rS)*DT);if(s.fuelLock&&s.fuel>=FUEL_RESTART)s.fuelLock=false}
+    s.emptyT-=DT;if(c.thrust&&s.fuelLock&&s.emptyT<=0){s.emptyT=.28;sfx.empty(s.x)}
     if(s.thr){s.vx+=ca*THRUST*DT;s.vy+=sa*THRUST*DT;
       if(Math.random()<.55)parts.push({x:s.x-ca*10,y:s.y-sa*10,vx:s.vx-ca*rnd(110,200)+rnd(-25,25),vy:s.vy-sa*rnd(110,200)+rnd(-25,25),life:rnd(.2,.38),max:.38,size:4,type:'fire',c:COL[s.i]})}
     const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;
@@ -319,7 +348,7 @@ function updateParts(dt){
   for(const r of ripples)r.t+=dt;ripples=ripples.filter(r=>r.t<.35);
   for(const s of ships){
     // Anzeige-Ringe: dezent, hell bei Treffer, Schild, Sperre oder wenig Hülle
-    const tg=(s.sh||s.hp<30)?.45:s.lock?.3:.15;s.gl=s.gl>tg?Math.max(tg,s.gl-dt*.5):tg;
+    const tg=(s.sh||s.hp<30||s.fuel<.25||s.fuelLock)?.45:(s.lock||(s.fuel<1&&Math.hypot(s.x-CX,s.y-CY)<190))?.3:.15;s.gl=s.gl>tg?Math.max(tg,s.gl-dt*.5):tg;
     if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=rnd(.15,.6);burst(s.x+rnd(-6,6),s.y+rnd(-6,6),rnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
   for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+rnd(-4,4),y:s.y+rnd(-4,4),vx:s.vx*.4+rnd(-15,15),vy:s.vy*.4+rnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
   if(msg&&(msg.t-=dt)<=0)msg=null;
@@ -376,6 +405,7 @@ function drawShield(s,T){
     jagged(s,base,base+len,9,2.2*inst,tick*3.1+i*50);ctx.strokeStyle=rgba(c,.45);ctx.lineWidth=3.2;ctx.stroke();ctx.strokeStyle='rgba(240,250,255,.9)';ctx.lineWidth=1;ctx.stroke()}
   ctx.restore();
 }
+const lowP2=T=>.6+.4*Math.sin(T*12);
 const GAUGE_R=33,GAP=.28,SPAN=Math.PI-2*GAP;
 function drawGauge(s,T){
   const c=COL[s.i],a=s.gl,h=Math.max(0,s.hp)/100,lowP=s.hp<30?.65+.35*Math.sin(T*10):1;
@@ -385,6 +415,10 @@ function drawGauge(s,T){
   // Schild rechts, gestrichelt solange gesperrt
   if(s.bat>0){if(s.lock)ctx.setLineDash([3,5]);ctx.strokeStyle=s.lock?`rgba(150,165,215,${a})`:`rgba(230,245,255,${a})`;
     ctx.beginPath();ctx.arc(s.x,s.y,GAUGE_R,Math.PI/2-GAP,Math.PI/2-GAP-SPAN*s.bat,true);ctx.stroke()}
+  // Tank unten in der Lücke, wächst von der Mitte nach außen, gestrichelt solange leer gesperrt
+  ctx.setLineDash(s.fuelLock?[2,3]:[]);const fw=(GAP-.07)*Math.max(s.fuel,.02);
+  ctx.strokeStyle=s.fuelLock?`rgba(200,150,80,${a})`:`rgba(255,193,77,${a*(s.fuel<.25?lowP2(T):1)})`;
+  ctx.beginPath();ctx.arc(s.x,s.y,GAUGE_R,Math.PI/2-fw,Math.PI/2+fw);ctx.stroke();
   ctx.restore();
 }
 function drawPreview(){
@@ -478,7 +512,7 @@ function botInput(s,e){
     const r=Math.hypot(s.x-CX,s.y-CY)||1,sp=Math.hypot(s.vx,s.vy)||1;
     target=Math.atan2(s.vy/sp+(s.y-CY)/r*.8,s.vx/sp+(s.x-CX)/r*.8);
     if(Math.abs(angDiff(target,s.a))<.45)c.thrust=true;
-  }else if(t<.5&&!canShield){
+  }else if(t<.5&&!canShield&&s.fuel>.35){
     // kein Schild verfügbar: quer zur Bedrohung ausweichen
     c.thrust=true;
   }else if(target==null)target=Math.atan2(s.vy,s.vx);
