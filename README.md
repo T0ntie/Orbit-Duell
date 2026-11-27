@@ -76,7 +76,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Kapseln: Rookie und Kadett sammeln nur zufällig ein, Pilot und Ass rechnen Bahnen 4 s voraus und holen
   lohnende Kapseln mit kurzen Kurskorrekturen (nur wenn die neue Bahn nicht zu nah an die Sonne führt).
   Was lohnt, hängt vom Zustand ab: Reparatur bei wenig Hülle, Treibstoff bei leerem Tank usw.
-- Munition: Rookie bleibt bei Standard, Kadett nimmt immer die Spezialmunition, die er hat. Pilot und Ass wählen nach Lage:
+- Munition: Rookie und Kadett nehmen immer die Spezialmunition, die sie haben. Pilot und Ass wählen nach Lage:
   Granate bei Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz (nie zu nah), Nadeln auf Distanz oder
   gegen einen angeschlagenen Gegner, sonst Standard.
 - Das Ass schießt ohne gute Schusslinie auf den Gegner auch auf den Frachter.

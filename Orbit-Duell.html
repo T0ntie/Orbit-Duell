@@ -165,7 +165,7 @@ binds=binds.map((b,k)=>{const o=Object.assign({},b);for(const a of ACTIONS)if(!o
 const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0},store.get('od-opts')||{});
 const DIFF={
   // collect = Reichweite für gezieltes Einsammeln (0 = nur zufällig), smart = Munitionswahl, fr = schießt auch auf den Frachter
-  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:0},
+  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:'last'},
   kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45,collect:0,smart:'last'},
   pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9,collect:180,smart:1},
   ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1}};
