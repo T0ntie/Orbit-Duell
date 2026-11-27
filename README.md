@@ -40,12 +40,15 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 ### Munition
 | Typ | Stärke | Schwäche |
 |---|---|---|
-| Nadeln | höchster Dauerschaden, sehr hohe Feuerrate, lange Lebensdauer, leichte Streuung (Hagel) | wenig Schaden pro Treffer, kaum Impuls |
+| Nadeln | höchster Dauerschaden, sehr hohe Feuerrate, lange Lebensdauer, leichte Streuung (Hagel), schwenken in Umlaufbahnen ein | wenig Schaden pro Treffer, kaum Impuls |
 | Standard | Allrounder, unbegrenzt | geringerer Dauerschaden |
 | Granate | explodiert bei Kontakt oder nach 4 s, Druckwelle stößt alles im Umkreis weg (auch den Schützen), wirkt auch durch den Schild | wenig Schaden, langsame Feuerrate, heftiger Rückstoß |
 
 Nadeln und Granaten gibt es nur aus Kapseln (200 Nadeln bzw. 6 Granaten pro Kapsel, höchstens zwei Kapseln Vorrat).
 Der Schild hält bei Granaten den Schaden ab, aber nicht den Stoß. Granaten in der Nähe einer Explosion zünden mit.
+Nadeln starten schnell (400 px/s) und werden gebremst, solange sie schneller als etwa die Kreisbahngeschwindigkeit sind.
+So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nadelgürtel um die Sonne.
+Am Rand verlieren sie 70 % ihrer Geschwindigkeit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
 ### Lenkraketen
@@ -113,5 +116,6 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 1. Alien-UFO, das beide Spieler beschießt
 2. Doppelstern als Prototyp ausprobieren
-3. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+3. Ideen für später: Streubombe (wird wie eine Granate abgefeuert, schleudert beim Explodieren Nadeln strahlenförmig
+   in alle Richtungen), Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
    Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
