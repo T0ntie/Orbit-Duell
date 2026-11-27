@@ -1,0 +1,91 @@
+# Orbit-Duell
+
+Ein kleines 2D-Weltraumduell im Browser, inspiriert von „Spacewar!“ (1962) und der Steuerung von X-Pilot.
+Zwei Raumschiffe kreisen um eine Sonne, deren Schwerkraft alles anzieht: Schiffe, Geschosse und Kapseln.
+Man kann nur nach vorne beschleunigen. Wer bremsen will, muss sich umdrehen und gegenhalten.
+
+Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe Abhängigkeiten
+(nur die Schrift kommt von Google Fonts). Zum Spielen die Datei im Browser öffnen und einmal ins Spielfeld klicken.
+
+## Stand (27.11.2026)
+
+### Spielmodi
+- **Gegen Computer**, wahlweise als Spieler 1 (W A S D) oder Spieler 2 (Pfeiltasten)
+- **2 Spieler** an einer Tastatur
+- Computer-Stufen: Rookie, Kadett, Pilot, Ass
+- Wer zuerst 5 Runden gewinnt, gewinnt das Match
+- Trainingsschalter „Alle Munition frei“
+
+### Physik
+- Schwerkraft der Sonne (1/r²) auf alles außer dem Versorgungsschiff, feste Zeitschritte (120 Hz) für stabile Umlaufbahnen
+- Echte Massen: Schub ist eine Kraft, Rückstoß, Treffer und Stöße rechnen mit Impuls (Masse × Geschwindigkeit)
+- Geschosse erben die Geschwindigkeit des Schiffs
+- Rückstoß beim Schießen, Ablenkung und Taumeln bei Treffern (außermittige Treffer drehen das Schiff)
+- Schaden hängt von der Aufprallgeschwindigkeit ab, sehr langsame Berührungen sind harmlos
+- Schiffe prallen am Rand ab, Zusammenstöße mit Schaden je nach Aufprallgeschwindigkeit
+- Wer in die Sonne stürzt, verglüht. Auch eigene Geschosse treffen.
+
+### Schiff
+- **Hülle:** 100 Punkte
+- **Schild:** Akku für ca. 1,8 s. Leer muss er erst ganz aufladen (ca. 6 s). Kein Schießen mit Schild, kein Schutz vor der Sonne.
+  Geschosse und Kapseln prallen ab und übertragen dabei ihren Impuls.
+- **Treibstoff:** ca. 8 s Dauerschub. Lädt beim Gleiten mit Sonnenenergie nach, je näher an der Sonne, desto schneller.
+  Leer springt der Antrieb erst ab 20 % wieder an, fast leer stottert er.
+- **Anzeige direkt am Schiff:** linker Bogen Hülle, rechter Bogen Schild, unten Tank. Dezent, hell bei Treffern oder niedrigem Stand.
+
+### Munition
+| Typ | Stärke | Schwäche |
+|---|---|---|
+| Nadeln | schnell, hohe Feuerrate, lange Lebensdauer | wenig Schaden, kaum Impuls |
+| Standard | Allrounder, unbegrenzt | – |
+| Granate | starker Impuls, heftiger Rückstoß | langsam, wenig Schaden |
+
+Nadeln und Granaten gibt es nur aus Kapseln (150 Nadeln bzw. 6 Granaten pro Kapsel, höchstens zwei Kapseln Vorrat).
+Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
+
+### Versorgung
+- Ein Frachtschiff fliegt alle 20–30 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
+- Kapseln: Nadeln, Granaten, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
+- Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
+- Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
+
+### Computer-Gegner
+- Spielt nach denselben Regeln wie ein Mensch (gleiche Tasten, Physik und Ressourcen)
+- Zielt mit vorausberechneten Flugbahnen unter Schwerkraft, schaltet den Schild vor Einschlägen ein,
+  weicht der Sonne aus und hält eine Treibstoffreserve für Notmanöver
+- Stufen unterscheiden sich in Reaktionszeit, Zielgenauigkeit, Feuerbereitschaft und Aufmerksamkeit
+
+### Optik und Sound
+- Sternenhimmel, glühende Sonne mit Korona, Partikel für Antrieb, Funken, Rauch und Explosionen
+- Schild als flimmernde Energieblase mit Blitzbögen, Wellen und Blitzen an der Einschlagstelle
+- Sichtbarer Schaden: Farbe wird matter, Rauch und Funken
+- Alle Sounds werden live erzeugt (Web Audio): metallisches Klicken am Schild (Granaten: Gong), Antrieb, Schüsse,
+  Treffer, Explosionen, Knistern des Schilds
+- Optionale Bahnvorschau (Taste B)
+
+### Steuerung
+| | Spieler 1 | Spieler 2 |
+|---|---|---|
+| Schub | W | ↑ |
+| Drehen | A / D | ← / → |
+| Feuer | Shift links | Shift rechts |
+| Schild | S | ↓ |
+| Munition wechseln | Q | Enter |
+
+Pause mit Esc oder P. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
+dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werden erkannt (nicht getestet).
+
+## Anpassen
+
+Die wichtigsten Werte stehen als Konstanten am Anfang des Skripts, zum Beispiel `THRUST`, `ROT`, `SPIN_KICK`,
+die `FUEL_…`-Werte, die Munitionstabelle `AMMO`, die Kapseltabelle `CAPS` und die Computer-Stufen `DIFF`.
+Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
+
+## Nächste Schritte
+
+1. Frachter-Optik: modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk)
+2. Frachter-Physik: endliche Masse, weicherer Stoß, längliche Kollisionsform, Steuerdüsen gegen die Schwerkraft
+3. Computer-Gegner: wechselt klug die Munition und sammelt gezielt Kapseln
+4. Lenkraketen mit eigenem Antrieb und Zielanzeige
+5. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+   Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
