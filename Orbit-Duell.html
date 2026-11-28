@@ -104,6 +104,8 @@ h1 span{color:var(--sun)}
 .chip.wait kbd{background:var(--sun);color:#1a1000}
 .chip.wait{border-color:var(--sun);color:var(--ink);animation:wait 1s ease-in-out infinite}
 @keyframes wait{50%{box-shadow:0 0 0 4px rgba(255,193,77,.45)}}
+/* Spielfeld nie höher als das Fenster: Anzeigeleiste + Spielfeld passen immer ganz hinein (Breite folgt aus 3:2) */
+.hud,.arena,.keys,.keybar{width:min(100%,calc((100vh - var(--hudH,52px) - 8px)*1.5));width:min(100%,calc((100dvh - var(--hudH,52px) - 8px)*1.5));margin-inline:auto}
 .keybar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 #keyMsg{color:var(--sun);font-size:14px;min-height:20px}
 .btn.small{min-height:40px;font-size:14px;padding:0 14px}
@@ -262,6 +264,12 @@ opPrev.checked=opts.prev;opVol.value=opts.vol;
 let scale=1;
 function resize(){const r=cv.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));scale=cv.width/W}
 const ro=new ResizeObserver(resize);ro.observe(cv);
+// Höhe der Anzeigeleiste fürs CSS merken; beim Spielstart so scrollen, dass Anzeigeleiste und Spielfeld ganz zu sehen sind
+const hudEl=document.querySelector('.hud');
+function hudH(){const h=hudEl.getBoundingClientRect().height;if(h>0)document.documentElement.style.setProperty('--hudH',Math.ceil(h)+'px')}
+new ResizeObserver(hudH).observe(hudEl);
+function fitView(){const r=hudEl.getBoundingClientRect(),a=cv.getBoundingClientRect();
+  if(a.height>0&&(r.top<0||a.bottom>innerHeight+1)&&hudEl.scrollIntoView)hudEl.scrollIntoView({block:'start',behavior:'smooth'})}
 
 /* ---------- Sternenhimmel ---------- */
 const stars=document.createElement('canvas');stars.width=2400;stars.height=1600;
@@ -1426,7 +1434,7 @@ const hudName=k=>pname(k)+(online()&&k===net.slot?' (du)':'');
 function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>document.getElementById('nm'+k).textContent=hudName(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames();if(ovT.textContent==='Online spielen'){readSrv();onlineMenu()}};
-function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
+function startMode(m){demo=false;fitView();opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
 function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
   overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')],['Online',onlineMenu]]);ov.classList.add('demo')}
 const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
@@ -1529,7 +1537,7 @@ function hostWait(){if(!online()){state='menu';demo=true}netSay('Raum eröffnet'
 // Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
 function netBegin(role,slot){
   if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
-  net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
+  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
 }
 function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
 function netReset(){
