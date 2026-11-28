@@ -12,7 +12,7 @@ Beispiele:
 --setup  JavaScript, das im Inneren des Spielskripts ausgeführt wird (alle internen Variablen und Funktionen sind sichtbar)
 --wait   Millisekunden zwischen Setup und Foto; danach wird das Spiel angehalten (state='pause', ohne Pause-Menü)
 --clip   Ausschnitt in Spielkoordinaten (1200 × 800): x,y,breite,höhe
---mode   duo (Standard) oder bot
+--mode   duo (Standard), bot, cvc oder menu (Hauptmenü mit Demo, ohne Spielstart)
 """
 import argparse, asyncio, os, re, tempfile
 from playwright.async_api import async_playwright
@@ -40,7 +40,8 @@ async def main(a):
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.goto('file://' + tmp)
         await pg.wait_for_timeout(400)
-        await pg.click('#ovB .btn >> nth=%d' % (0 if a.mode == 'bot' else 1))
+        if a.mode != 'menu':  # 'menu' = im Hauptmenü bleiben (Demo läuft dahinter)
+            await pg.click('#ovB .btn >> nth=%d' % {'bot': 0, 'duo': 1, 'cvc': 2}[a.mode])
         await pg.wait_for_timeout(500)
         if a.setup: await pg.evaluate('(s)=>__peek(s)', a.setup)
         await pg.wait_for_timeout(a.wait)

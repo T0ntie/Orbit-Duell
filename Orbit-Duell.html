@@ -48,6 +48,13 @@ h1 span{color:var(--sun)}
 .arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,4,10,.62);backdrop-filter:blur(3px);padding:16px}
 .ov[hidden]{display:none}
+.ov{transition:opacity .8s,background .5s}
+.ov.demo{background:rgba(3,4,10,.34);backdrop-filter:none}
+.ov.demo .card{background:rgba(11,14,28,.82)}
+.ov.fade{opacity:0;pointer-events:none}
+.demoHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:500 14px "Chakra Petch",sans-serif;color:rgba(232,236,255,.8);background:rgba(5,6,13,.55);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}
+.demoHint.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.ov,.demoHint{transition:none}}
 .card{background:rgba(11,14,28,.94);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .card h2{font-size:32px;line-height:1.05;margin:0 0 8px}
 .card p{margin:0 0 16px;color:var(--mute);font-size:15px}
@@ -106,6 +113,7 @@ h1 span{color:var(--sun)}
 
   <div class="arena" id="arena">
     <canvas id="cv"></canvas>
+    <div class="demoHint" id="demoHint">Demo · beliebige Taste oder Klick für das Menü</div>
     <div class="ov" id="ov">
       <div class="card">
         <h2 id="ovT">Orbit-Duell</h2>
@@ -205,9 +213,12 @@ if(!DIFF[opts.diff])opts.diff='pilot';
 if(opts.human!==0&&opts.human!==1)opts.human=0;
 if(!Array.isArray(opts.cvc)||!opts.cvc.every(d=>DIFF[d]))opts.cvc=['ass','rookie'];
 // mode: 'bot' (Mensch gegen Computer), 'duo' (2 Spieler), 'cvc' (Computer gegen Computer)
-const isBot=k=>opts.mode==='cvc'||(opts.mode==='bot'&&k!==opts.human);
-const diffOf=k=>opts.mode==='cvc'?opts.cvc[k]:opts.diff;
-const pname=k=>opts.mode==='cvc'?`Computer ${k+1} (${DIFF[opts.cvc[k]].name})`:isBot(k)?`Computer (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
+// demo = Ass gegen Ass läuft hinter dem Hauptmenü (eigener Zustand, ändert keine Einstellungen)
+let demo=false;
+const isBot=k=>demo||opts.mode==='cvc'||(opts.mode==='bot'&&k!==opts.human);
+const diffOf=k=>demo?'ass':opts.mode==='cvc'?opts.cvc[k]:opts.diff;
+const simOn=()=>state==='play'||state==='roundEnd'||(demo&&state==='menu');
+const pname=k=>demo?`Computer ${k+1} (Ass)`:opts.mode==='cvc'?`Computer ${k+1} (${DIFF[opts.cvc[k]].name})`:isBot(k)?`Computer (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
 
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovP=document.getElementById('ovP'),ovB=document.getElementById('ovB');
@@ -228,6 +239,8 @@ const stars=document.createElement('canvas');stars.width=2400;stars.height=1600;
 const held=new Set();let rebinding=null,typed='';
 const boundCodes=()=>new Set(binds.flatMap(b=>ACTIONS.map(a=>b[a])));
 addEventListener('keydown',e=>{
+  lastInput=performance.now();initAudio();
+  if(demo&&state==='menu'&&ov.classList.contains('fade')){e.preventDefault();showMenu();return}
   if(rebinding){e.preventDefault();
     if(e.code==='Escape')keyMsg('Umbelegen abgebrochen');
     else{const {k,a}=rebinding,old=binds[k][a];let sw='';
@@ -327,7 +340,7 @@ const sfx={
   start(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',660,0,.14,.15);tone(t+.16,'triangle',990,0,.25,.15)}
 };
 function updateLoops(){
-  if(!AC||!loops.length)return;const t=AC.currentTime,run=state==='play'||state==='roundEnd';
+  if(!AC||!loops.length)return;const t=AC.currentTime,run=simOn();
   ships.forEach((s,k)=>{const L=loops[k];L.g.gain.setTargetAtTime(run&&s.alive&&s.thr?.16:0,t,.03);L.f.frequency.setTargetAtTime(420+Math.random()*200,t,.05);
     L.hg.gain.setTargetAtTime(run&&s.alive&&s.sh?.016:0,t,.04);
     if(run&&s.alive&&s.sh&&Math.random()<.3)noise(t,rnd(.008,.025),'highpass',rnd(2500,5000),rnd(.02,.07),s.x);if(L.p)L.p.pan.setTargetAtTime((s.x/W)*1.6-.8,t,.05)});
@@ -366,7 +379,7 @@ function destroy(s,sun,by,why){
   if(wasPod){burst(s.x,s.y,24,'spark',c,220,.5,1);burst(s.x,s.y,10,'fire',c,80,.5,4);if(why)burst(s.x,s.y,14,'smoke',[200,210,230],30,1.4,6);else sfx.hit(s.x)}
   else{burst(s.x,s.y,60,'spark',c,320,.7,1);burst(s.x,s.y,30,'fire',c,140,.9,7,s.vx*.3,s.vy*.3);burst(s.x,s.y,16,'debris',c,110,2.6,6,s.vx*.6,s.vy*.6);burst(s.x,s.y,12,'smoke',c,50,1.8,10);sfx.boom(s.x)}
   if(sun)sfx.sizzle(s.x);
-  if(state!=='play')return;
+  if(!(state==='play'||(demo&&state==='menu')))return;
   // Punkte: nur ein echter Abschuss (Geschoss oder Rammen des Gegners) zählt für den Gegner,
   // selbst verschuldet (Sonne, eigenes Geschoss, Frachter) kostet einen eigenen Punkt
   const k=!sun&&by!=null&&by>=0&&by!==s.i?by:null;
@@ -375,13 +388,14 @@ function destroy(s,sun,by,why){
   // das Wrack wirft eine Kapsel aus dem Vorrat ab (die Sorte, von der am meisten da ist)
   if(!sun){const ids=AMMO.filter(A=>A.mag&&s.inv[A.id]>0).sort((a,b)=>s.inv[b.id]/b.mag-s.inv[a.id]/a.mag);
     if(ids.length)dropCap(s.x,s.y,s.vx*.8+rnd(-20,20),s.vy*.8+rnd(-20,20),ids[0].id)}
-  if(k!=null&&wins[k]>=WIN){state='roundEnd';endT=2.6}else s.respT=RESPAWN_T;
+  if(demo){wins=[0,0];msg=null}
+  if(!demo&&k!=null&&wins[k]>=WIN){state='roundEnd';endT=2.6}else s.respT=RESPAWN_T;
 }
 
 function step(){
   simT+=DT;stepN++;
   for(const s of ships){
-    if(!s.alive){if(s.respT>0&&state==='play'&&(s.respT-=DT)<=0)respawn(s);continue}
+    if(!s.alive){if(s.respT>0&&(state==='play'||(demo&&state==='menu'))&&(s.respT-=DT)<=0)respawn(s);continue}
     if(s.pod){podStep(s);continue}
     const c=inp[s.i];
     // Schleudersitz: Doppeltipp auf die Schild-Taste (Mensch) bzw. c.eject (Computer)
@@ -603,7 +617,7 @@ const POD_R=6,POD_O2=10,EJECT_TAP=.3;
 const DRONE={acc:260,turn:3.4,fuel:9};
 let hulks=[],drones=[];
 function eject(s){
-  if(!s.alive||s.pod||s.ejectUsed||state!=='play')return;
+  if(!s.alive||s.pod||s.ejectUsed||!(state==='play'||(demo&&state==='menu')))return;
   hulks.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,a:s.a,w:s.w+rnd(-2,2),i:s.i,t:0});
   // Kapsel auf eine Kreisbahn um die Sonne im bisherigen Drehsinn, etwas nach außen versetzt (mindestens 130 px Abstand)
   const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1,r2=Math.max(r+14,130),v=Math.sqrt(GM/r2);
@@ -720,7 +734,7 @@ function killFreighter(){
   shake=Math.max(shake,10);sfx.boom(fr.x);fr=null;
 }
 function stepSupply(){
-  if(state==='play'&&!fr&&(frT-=DT)<=0){spawnFreighter();frT=rnd(...FR_EVERY)}
+  if((state==='play'||(demo&&state==='menu'))&&!fr&&(frT-=DT)<=0){spawnFreighter();frT=rnd(...FR_EVERY)}
   if(fr){
     // Autopilot: nach einem Stoß langsam zurück auf Reisegeschwindigkeit (die Seitenversetzung bleibt)
     const ap=Math.min(1,FR_AUTOPILOT*DT);fr.vx+=(fr.cvx-fr.vx)*ap;fr.vy+=(fr.cvy-fr.vy)*ap;
@@ -1163,12 +1177,12 @@ function hud(pl){
     const cnt=j=>AMMO[j].mag&&!opts.free?' '+s.inv[AMMO[j].id]:'';
     let t=AMMO[s.ammo].name+cnt(s.ammo);AMMO.forEach((A,j)=>{if(j!==s.ammo&&A.mag&&!opts.free&&s.inv[A.id]>0)t+=' · '+A.name+cnt(j)});
     if(amEl[k].textContent!==t)amEl[k].textContent=t});
-  const w=wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=`${wins[0]} : ${wins[1]}`}
+  const w=demo?'demo':wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=demo?'Demo':`${wins[0]} : ${wins[1]}`}
   for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
 }
 function overlay(title,text,buttons){
-  dbgEl.hidden=true;
+  dbgEl.hidden=true;ov.classList.remove('fade','demo');demoHint.classList.remove('on');
   ovT.textContent=title;ovP.textContent=text;
   ovB.innerHTML=buttons.map((b,i)=>`<button class="btn${i===0?' go':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
   [...ovB.children].forEach((el,i)=>el.onclick=()=>{initAudio();if(document.activeElement)document.activeElement.blur();ov.hidden=true;buttons[i][1]()});
@@ -1178,9 +1192,9 @@ function pause(){state='pause';overlay('Pause','Esc oder P setzt das Spiel fort.
 function setNames(){[0,1].forEach(k=>document.getElementById('nm'+k).textContent=pname(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
-function startMode(m){opts.mode=m;store.set('od-opts',opts);bots[0]=mkBot();bots[1]=mkBot();setNames();newMatch()}
-function menu(){state='menu';placeShips();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;
-  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]])}
+function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots[0]=mkBot();bots[1]=mkBot();setNames();newMatch()}
+function menu(){state='menu';demo=true;bots[0]=mkBot();bots[1]=mkBot();wins=[0,0];msg=null;placeShips();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
+  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]]);ov.classList.add('demo')}
 const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
 const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;
 opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()};
@@ -1217,16 +1231,23 @@ dbgEl.addEventListener('click',e=>{
 });
 dbgGodEl.onchange=()=>{dbgGod[dbgP]=dbgGodEl.checked;dbgSync()};
 dbgSlowEl.onchange=()=>{timeScale=dbgSlowEl.checked?.5:1;dbgSync()};
-setNames();menu();
+/* ---------- Demo hinter dem Hauptmenü ---------- */
+const DEMO_IDLE=15000,demoHint=document.getElementById('demoHint');let lastInput=0;
+function fadeMenu(){ov.classList.add('fade');demoHint.classList.add('on');if(document.activeElement)document.activeElement.blur()}
+function showMenu(){ov.classList.remove('fade');demoHint.classList.remove('on');lastInput=performance.now()}
+addEventListener('pointerdown',()=>{lastInput=performance.now();initAudio();if(demo&&state==='menu'&&ov.classList.contains('fade'))showMenu()});
+menu();
 
 /* ---------- Hauptschleife ---------- */
 let last=performance.now(),acc=0;
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000)*timeScale;last=t;
-  const pl=pads(),run=state==='play'||state==='roundEnd';
+  const pl=pads(),run=simOn();
   // im Solo-Modus bekommt der Mensch immer das erste Gamepad
   inp=[0,1].map(k=>isBot(k)?(run?botInput(ships[k],ships[1-k]):{}):input(k,pl,opts.mode==='bot'?0:k));
-  if(state==='play'||state==='roundEnd'){
+  // Demo: Menü nach 15 s ohne Eingabe ausblenden
+  if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
+  if(run){
     acc+=dt;while(acc>=DT){step();acc-=DT}
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand

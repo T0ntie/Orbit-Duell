@@ -25,7 +25,8 @@ function load(opts = {}) {
   w.ResizeObserver = class { observe() {} };
   let rafs = [], T = 0;
   w.requestAnimationFrame = (f) => rafs.push(f);
-  w.performance = { now: () => T };
+  // eigene Uhr: einfache Zuweisung reicht in jsdom nicht, performance ist dort schreibgeschützt
+  Object.defineProperty(w, 'performance', { value: { now: () => T }, configurable: true });
   const errors = [];
 
   const scripts = html.match(/<script>([\s\S]*?)<\/script>/g);
