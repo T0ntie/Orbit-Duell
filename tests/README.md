@@ -39,6 +39,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `fx.test.js` | Effekte als Ereignisliste: Partie ohne Effekte verläuft exakt gleich, Ereignisse sind reine Daten (JSON) |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |
+| `sunwarn.test.js` | Bahnvorschau warnt vor Sonnenkurs: Bahn rot, Warnton nur beim Wechsel (2 s Pause), nicht für Computer und ohne Vorschau |
 
 ## So funktioniert es
 

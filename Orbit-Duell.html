@@ -372,6 +372,7 @@ const sfx={
   ding(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',880,0,.35,.09);tone(t+.18,'triangle',660,0,.5,.09)},
   drop(x){if(!AC)return;const t=AC.currentTime;tone(t,'sine',420,900,.09,.12,x);noise(t,.05,'bandpass',2000,.08,x,2)},
   pickup(x){if(!AC)return;const t=AC.currentTime;[660,880,1320].forEach((f,i)=>tone(t+i*.055,'triangle',f,0,.14,.12,x))},
+  sunWarn(x){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',560,0,.12,.07,x);tone(t+.15,'triangle',400,0,.18,.07,x)},
   start(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',660,0,.14,.15);tone(t+.16,'triangle',990,0,.25,.15)}
 };
 function updateLoops(){
@@ -1090,19 +1091,39 @@ function drawRescue(T){
     hullPath();ctx.fillStyle=rgba(c.map(v=>v*.7|0),d.die>0&&Math.sin(T*30)>0?.4:1);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.1;ctx.stroke();
     ctx.fillStyle='#05070d';ctx.beginPath();ctx.ellipse(3,0,4.5,2.4,0,0,7);ctx.fill();ctx.restore()}
 }
-function drawPreview(){
+// Bahnvorschau: Bahn 8 s vorausrechnen; hit = Sekunden bis zum Sturz in die Sonne (-1 = kein Sturz)
+function previewPath(s){
+  let x=s.x,y=s.y,vx=s.vx,vy=s.vy,hit=-1;const h=1/40,p=[x,y];
+  for(let k=0;k<320;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;p.push(x,y);
+    if(Math.hypot(x-CX,y-CY)<SUN_R){hit=(k+1)*h;break}if(x<0||x>W||y<0||y>H)break}
+  return{p,hit};
+}
+// Sonnenwarnung nur für Schiffe, die ein Mensch fliegt (Kapseln lassen sich nicht steuern, also keine Warnung)
+const sunWarn=s=>s.alive&&!s.pod&&!isBot(s.i);
+function drawPreview(T){
   ctx.save();ctx.setLineDash([3,7]);ctx.lineWidth=1.2;
-  for(const s of ships){if(!s.alive)continue;let x=s.x,y=s.y,vx=s.vx,vy=s.vy;const h=1/40;ctx.beginPath();ctx.moveTo(x,y);
-    for(let k=0;k<320;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;ctx.lineTo(x,y);if(x<0||x>W||y<0||y>H||Math.hypot(x-CX,y-CY)<SUN_R)break}
-    ctx.strokeStyle=rgba(COL[s.i],.4);ctx.stroke()}
+  for(const s of ships){if(!s.alive)continue;const {p,hit}=previewPath(s),warn=hit>=0&&sunWarn(s);
+    ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)ctx.lineTo(p[k],p[k+1]);
+    ctx.strokeStyle=warn?`rgba(255,55,45,${.8+.2*Math.sin(T*10)})`:rgba(COL[s.i],.4);ctx.lineWidth=warn?2.4:1.2;ctx.stroke();ctx.lineWidth=1.2;
+    // Einschlagstelle: pulsierender roter Ring mit Kreuz
+    if(warn){const x=p[p.length-2],y=p[p.length-1],r=9+2*Math.sin(T*10);ctx.setLineDash([]);ctx.strokeStyle='rgba(255,40,40,1)';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,r+3,0,7);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke();ctx.setLineDash([3,7])}}
   ctx.restore();
+}
+// Warnton, sobald ein eigenes Schiff auf Sonnenkurs gerät (nur beim Wechsel, danach mindestens 2 s Pause).
+// Bewusst kein fx-Ereignis: die Warnung gehört dem Spieler an diesem Bildschirm und wird nicht an andere verschickt.
+const warnOn=[],warnNext=[];
+function sunWarnCheck(){
+  for(const s of ships){const k=s.i,on=opts.prev&&state==='play'&&sunWarn(s)&&previewPath(s).hit>=0;
+    if(on&&!warnOn[k]&&simT>=(warnNext[k]||0)){sfx.sunWarn(s.x);warnNext[k]=simT+2}
+    warnOn[k]=on}
 }
 function draw(){
   const T=simT;ctx.setTransform(scale,0,0,scale,0,0);
   ctx.drawImage(stars,0,0,W,H);
   if(shake>.2){ctx.translate(vrnd(-shake,shake),vrnd(-shake,shake));shake*=.9}
   drawSun(T);
-  if(opts.prev&&(state!=='menu'||demo))drawPreview();
+  if(opts.prev&&(state!=='menu'||demo))drawPreview(T);
   for(const p of parts)if(p.type==='smoke'){const k=p.life/p.max;ctx.fillStyle=`rgba(130,130,150,${.28*k})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.8-k),0,7);ctx.fill()}
   ctx.globalCompositeOperation='lighter';
   for(const b of bullets){const c=COL[b.o],f=Math.min(1,b.life),id=b.t.id;
@@ -1407,7 +1428,7 @@ function frame(t){
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
   if(run){
     acc+=dt;while(acc>=DT){step();ambientFx();acc-=DT}
-    playFx(takeFx());
+    playFx(takeFx());sunWarnCheck();
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand
     if(state==='roundEnd'&&(endT-=dt)<=0){endT=0;state='matchEnd';const w=wins.findIndex(x=>x>=WIN);
