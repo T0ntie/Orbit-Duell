@@ -227,6 +227,13 @@ if(!Array.isArray(opts.cvc)||!opts.cvc.every(d=>DIFF[d]))opts.cvc=['ass','rookie
 let demo=false,nShips=2; // nShips = Anzahl Schiffe (Standard 2)
 // lokal gibt es zwei Tastatur-Belegungen: Schiffe ab Nummer 3 fliegt immer der Computer
 const isBot=k=>demo||opts.mode==='cvc'||k>=2||(opts.mode==='bot'&&k!==opts.human);
+/* Online: net.role = null (lokal), 'host' (rechnet das Spiel, schickt Zustand) oder 'guest' (schickt nur Eingaben).
+   net.slot = eigene Schiffsnummer, net.remote[k] = zuletzt über das Netz empfangene Eingabe für Schiff k (beim Host). */
+const net={role:null,slot:0,remote:[]};
+const online=()=>net.role!=null;
+// Wer steuert Schiff k? 'local' (Tastatur/Gamepad an diesem Rechner), 'remote' (Mitspieler über das Netz) oder 'bot'
+function controller(k){if(online())return k===net.slot?'local':k<2?'remote':'bot';return isBot(k)?'bot':'local'}
+const isLocal=k=>controller(k)==='local';
 const diffOf=k=>demo?'ass':opts.mode==='cvc'?opts.cvc[k]||opts.diff:opts.diff;
 const simOn=()=>state==='play'||state==='roundEnd'||(demo&&state==='menu');
 const pname=k=>demo?`Computer ${k+1} (Ass)`:opts.mode==='cvc'?`Computer ${k+1} (${DIFF[diffOf(k)].name})`:isBot(k)?`Computer${nShips>2?' '+(k+1):''} (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
@@ -271,8 +278,9 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'&&!ov.hidden){const b=ovB.querySelector('.go');if(b)b.click()}
 });
 addEventListener('keyup',e=>{held.delete(e.code);if(boundCodes().has(e.code))e.preventDefault()});
-addEventListener('blur',()=>{held.clear();if(state==='play'||state==='roundEnd')pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='play'||state==='roundEnd'))pause()});
+// Fensterwechsel pausiert lokal; online läuft das Spiel für den anderen weiter, daher dort keine Pause
+addEventListener('blur',()=>{held.clear();if(!online()&&(state==='play'||state==='roundEnd'))pause()});
+document.addEventListener('visibilitychange',()=>{if(!online()&&document.hidden&&(state==='play'||state==='roundEnd'))pause()});
 
 function pads(){try{const ps=navigator.getGamepads?navigator.getGamepads():[];return Array.from(ps||[]).filter(Boolean)}catch(e){return[]}}
 function input(k,pl,pi=k){
@@ -1106,7 +1114,7 @@ function previewPath(s){
   return{p,hit};
 }
 // Sonnenwarnung nur für Schiffe, die ein Mensch fliegt (Kapseln lassen sich nicht steuern, also keine Warnung)
-const sunWarn=s=>s.alive&&!s.pod&&!isBot(s.i);
+const sunWarn=s=>s.alive&&!s.pod&&isLocal(s.i);
 function drawPreview(T){
   ctx.save();ctx.setLineDash([3,7]);ctx.lineWidth=1.2;
   for(const s of ships){if(!s.alive)continue;const {p,hit}=previewPath(s),warn=hit>=0&&sunWarn(s);
@@ -1438,7 +1446,9 @@ function frame(t){
   const dt=Math.min(.05,(t-last)/1000)*timeScale;last=t;
   const pl=pads();padUI(pl);const run=simOn();
   // im Solo-Modus bekommt der Mensch immer das erste Gamepad
-  inp=ships.map((s,k)=>isBot(k)?(run?botInput(s,foe(s)):{}):input(k,pl,opts.mode==='bot'?0:k));
+  // drei Eingabequellen: Computer, Mitspieler über das Netz, Tastatur/Gamepad hier (online immer Belegung und Gamepad von Spieler 1)
+  inp=ships.map((s,k)=>{const c=controller(k);
+    return c==='bot'?(run?botInput(s,foe(s)):{}):c==='remote'?(net.remote[k]||{}):online()?input(0,pl,0):input(k,pl,opts.mode==='bot'?0:k)});
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
   if(run){
