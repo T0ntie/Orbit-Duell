@@ -64,7 +64,7 @@ h1 span{color:var(--sun)}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .btn{font:600 16px "Chakra Petch",sans-serif;min-height:44px;padding:0 22px;border-radius:10px;border:1px solid #2b3366;background:#161b3a;color:var(--ink);cursor:pointer}
 .btn.go{background:var(--sun);border-color:var(--sun);color:#1a1000}
-.btn.padsel{outline:2px solid #fff;outline-offset:3px}
+.btn.padsel{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 14px rgba(255,255,255,.55)}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
@@ -299,7 +299,9 @@ function padUI(pl){
     if(hit(9)){if(state==='play'||state==='roundEnd'){pause();continue}if(state==='pause'){resume();continue}}
     if(hit(8)&&state==='play'){opts.prev=!opts.prev;opPrev.checked=opts.prev;store.set('od-opts',opts)}
     if(!ov.hidden&&!rebinding){const bs=[...ovB.children];if(!bs.length)continue;
-      if(hit(14)||hit(15)){padSel=Math.max(0,Math.min(bs.length-1,(padSel<0?0:padSel)+(hit(15)?1:-1)));markPadSel()}
+      // erster Knopfdruck am Controller markiert den aktuellen Knopf, Steuerkreuz (auch hoch/runter) wechselt
+      if(padSel<0){padSel=0;markPadSel()}
+      if(hit(14)||hit(15)||hit(12)||hit(13)){padSel=Math.max(0,Math.min(bs.length-1,padSel+(hit(15)||hit(13)?1:-1)));markPadSel()}
       if(hit(0)){(bs[padSel]||bs[0]).click()}}
   }
 }
@@ -1338,6 +1340,7 @@ function overlay(title,text,buttons){
   ovT.textContent=title;ovP.textContent=text;
   padSel=-1;
   ovB.innerHTML=buttons.map((b,i)=>`<button class="btn${i===0?' go':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
+  if(pads().length){padSel=0;markPadSel()} // mit Controller gleich den ersten Knopf markieren
   [...ovB.children].forEach((el,i)=>el.onclick=()=>{initAudio();if(document.activeElement)document.activeElement.blur();ov.hidden=true;buttons[i][1]()});
   ov.hidden=false;
 }

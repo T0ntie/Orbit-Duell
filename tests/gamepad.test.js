@@ -42,6 +42,7 @@ const go = (g) => g.$('#ovB .go').textContent;
   press(8);
   press(9);
   t.check('Start pausiert', g.peek('state') === 'pause' && !g.$('#ov').hidden);
+  t.check('mit Controller ist sofort ein Knopf markiert', g.$('#ovB .padsel') && g.$('#ovB .padsel').textContent === 'Weiter');
   press(9);
   t.check('Start setzt fort', g.peek('state') === 'play' && g.$('#ov').hidden);
   press(9); press(0);
