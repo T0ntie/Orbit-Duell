@@ -27,12 +27,12 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 
 | Datei | Inhalt |
 |---|---|
-| `smoke.test.js` | Match gegen Computer läuft fehlerfrei, alle Munitionsarten wählbar, Tasten umbelegen nur in der Pause |
+| `smoke.test.js` | Match gegen Computer und Computer gegen Computer läuft fehlerfrei, alle Munitionsarten wählbar, Tasten umbelegen nur in der Pause |
 | `ammo.test.js` | Rückstoß = Masse × Geschwindigkeit, Granaten-Druckwelle (auch durch den Schild), Nadeln schwenken in Umlaufbahnen ein, Streubombe (Fernzünder und Selbstzündung, 20 Nadeln), Minen (hinten, nur Gegner löst aus, 10 Nadeln, 15 s), Lenkrakete trifft |
 | `supply.test.js` | Frachter kommt rechtzeitig, Kapseln werden nahe der Sonne abgeworfen und überleben in der Umlaufbahn, Wirkung jeder Kapsel, weicher Stoß und Autopilot des Frachters, Frachter abschießen |
 | `eject.test.js` | Doppeltipp löst aus, sichere Bahn aus zufälligen Notlagen, Rettungsquote, Punkte bei Abschuss der Kapsel und bei Sauerstoffmangel, Rettungskapsel |
 | `debug.test.js` | Testmenü (Freischalten, Kapseln, Ausrüsten, Unverwundbar, Zeitlupe), Rettungskapseln nur bei Bedarf |
-| `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz- und Minen-Wahrscheinlichkeit je Stufe |
+| `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz- und Minen-Wahrscheinlichkeit je Stufe, Turnier Computer gegen Computer (höhere Stufe gewinnt) |
 
 ## So funktioniert es
 

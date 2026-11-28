@@ -16,6 +16,13 @@ const t = suite('Smoke: Grundfunktionen');
   t.check('Punkte werden vergeben', g.peek('wins[0]+wins[1]') > 0, `Stand ${g.peek('wins').join(':')}`);
 }
 
+{ // Computer gegen Computer: eigene Namen, eigene Stufen, läuft fehlerfrei
+  const g = load({ mode: 'cvc', cvc: ['ass', 'rookie'] });
+  t.check('Computer gegen Computer: Namen', g.$('#nm0').textContent === 'Computer 1 (Ass)' && g.$('#nm1').textContent === 'Computer 2 (Rookie)');
+  g.seconds(60);
+  t.check('Computer gegen Computer läuft fehlerfrei', g.errors.length === 0 && g.peek('wins[0]+wins[1]') > 0, `Stand ${g.peek('wins').join(':')}`);
+}
+
 { // Training: alle Munitionsarten wählbar und abfeuerbar
   const g = load({ mode: 'duo', free: true });
   const names = ['Nadeln', 'Granate', 'Raketen', 'Streubombe', 'Minen', 'Standard'];

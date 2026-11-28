@@ -116,6 +116,7 @@ h1 span{color:var(--sun)}
           <label><input type="checkbox" id="opFree"> Alle Munition frei (Training)</label>
           <label>Du fliegst <select id="opSide"><option value="0">Spieler 1 (W A S D)</option><option value="1">Spieler 2 (Pfeiltasten)</option></select></label>
           <label>Computer <select id="opDiff"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
+          <label>Zuschauen <select id="opC0"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select> gegen <select id="opC1"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
           <label>Lautstärke <input type="range" id="opVol" min="0" max="1" step="0.05" value="0.7"></label>
         </div>
         <div class="dbg" id="dbg" hidden>
@@ -192,7 +193,7 @@ let binds=store.get('od-binds');
 if(!Array.isArray(binds)||binds.length!==2)binds=JSON.parse(JSON.stringify(DEF));
 // neue Aktionen in gespeicherten Belegungen ergänzen, ohne eigene Belegungen zu überschreiben
 binds=binds.map((b,k)=>{const o=Object.assign({},b);for(const a of ACTIONS)if(!o[a]){const d=DEF[k][a];if(!binds.some(x=>Object.values(x).includes(d)))o[a]=d}return o});
-const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0},store.get('od-opts')||{});
+const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0,cvc:['ass','rookie']},store.get('od-opts')||{});
 const DIFF={
   // eject = Wahrscheinlichkeit, in aussichtsloser Lage den Schleudersitz zu nutzen
   // collect = Reichweite für gezieltes Einsammeln (0 = nur zufällig), smart = Munitionswahl, fr = schießt auch auf den Frachter
@@ -202,8 +203,11 @@ const DIFF={
   ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1,eject:.97,mine:.95}};
 if(!DIFF[opts.diff])opts.diff='pilot';
 if(opts.human!==0&&opts.human!==1)opts.human=0;
-const isBot=k=>opts.mode==='bot'&&k!==opts.human;
-const pname=k=>isBot(k)?`Computer (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
+if(!Array.isArray(opts.cvc)||!opts.cvc.every(d=>DIFF[d]))opts.cvc=['ass','rookie'];
+// mode: 'bot' (Mensch gegen Computer), 'duo' (2 Spieler), 'cvc' (Computer gegen Computer)
+const isBot=k=>opts.mode==='cvc'||(opts.mode==='bot'&&k!==opts.human);
+const diffOf=k=>opts.mode==='cvc'?opts.cvc[k]:opts.diff;
+const pname=k=>opts.mode==='cvc'?`Computer ${k+1} (${DIFF[opts.cvc[k]].name})`:isBot(k)?`Computer (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
 
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovP=document.getElementById('ovP'),ovB=document.getElementById('ovB');
@@ -992,7 +996,9 @@ function draw(){
 /* ---------- Computer-Gegner ----------
    Spielt nach denselben Regeln: gleiche Tasten, gleiche Physik, gleicher Schild-Akku.
    Er rechnet Flugbahnen unter Schwerkraft voraus, um zu zielen, auszuweichen und Treffer abzuwehren. */
-const bot={next:0,aim:null,miss:1e9,danger:false,fireOK:true,seen:new WeakMap(),shieldOn:false};
+// jeder Computer-Gegner hat sein eigenes Gedächtnis (wichtig für Computer gegen Computer)
+const mkBot=()=>({next:0,aim:null,miss:1e9,danger:false,fireOK:true,seen:new WeakMap(),shieldOn:false});
+const bots=[mkBot(),mkBot()];
 const angDiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 function path(x,y,vx,vy,n,h){const p=[];for(let k=0;k<n;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;if((x-CX)**2+(y-CY)**2<(SUN_R+6)**2){p.dead=true;break}p.push(x,y)}return p}
 function shotMiss(s,ang,ep){
@@ -1003,6 +1009,7 @@ function shotMiss(s,ang,ep){
   return best;
 }
 function incoming(s,D){
+  const B=bots[s.i];
   // kürzeste Zeit bis zu einem Treffer, den der Bot "bemerkt" hat (Reaktionszeit + Aufmerksamkeit)
   let tmin=9;
   for(const b of bullets){
@@ -1010,7 +1017,7 @@ function incoming(s,D){
     const rvx=b.vx-s.vx,rvy=b.vy-s.vy,rv2=rvx*rvx+rvy*rvy;if(rv2<100)continue;
     const t=-(dx*rvx+dy*rvy)/rv2;if(t<0||t>.9)continue;const mx=dx+rvx*t,my=dy+rvy*t;
     if(mx*mx+my*my>(SHIP_R+8)**2)continue;
-    let m=bot.seen.get(b);if(!m){m={t:simT,ok:Math.random()<D.shield};bot.seen.set(b,m)}
+    let m=B.seen.get(b);if(!m){m={t:simT,ok:Math.random()<D.shield};B.seen.set(b,m)}
     if(m.ok&&simT-m.t>=D.react*.6)tmin=Math.min(tmin,t);
   }
   // anfliegende Lenkraketen genauso behandeln
@@ -1018,7 +1025,7 @@ function incoming(s,D){
     if(m.o===s.i&&m.age<.6)continue;const dx=m.x-s.x,dy=m.y-s.y;if(dx*dx+dy*dy>380*380)continue;
     const rvx=m.vx-s.vx,rvy=m.vy-s.vy,rv2=rvx*rvx+rvy*rvy;if(rv2<100)continue;
     const t=-(dx*rvx+dy*rvy)/rv2;if(t<0||t>.9)continue;const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my>(SHIP_R+12)**2)continue;
-    let q=bot.seen.get(m);if(!q){q={t:simT,ok:Math.random()<D.shield};bot.seen.set(m,q)}
+    let q=B.seen.get(m);if(!q){q={t:simT,ok:Math.random()<D.shield};B.seen.set(m,q)}
     if(q.ok&&simT-q.t>=D.react*.6)tmin=Math.min(tmin,t);
   }
   const e=ships[1-s.i];
@@ -1061,13 +1068,14 @@ function pickCapsule(s,D){
 }
 // Munitionswahl je nach Lage (nur was vorhanden ist)
 function chooseAmmo(s,e,D){
+  const B=bots[s.i];
   if(!D.smart)return AMMO_DEFAULT;
   const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
   // Lenkrakete auf mittlere bis große Distanz, mit Pause zwischen zwei Raketen
-  if(hasAmmo(s,3)&&e.alive&&dist>200&&dist<700&&simT>(bot.mT||0))return 3;
+  if(hasAmmo(s,3)&&e.alive&&dist>200&&dist<700&&simT>(B.mT||0))return 3;
   // Streubombe auf mittlere Distanz, wenn gerade keine eigene unterwegs ist
   // Minen: Gegner hinter mir auf ähnlicher Bahn (Verfolger) -> Minen in die eigene Bahn legen (Wahrscheinlichkeit je Stufe)
-  if(hasAmmo(s,5)&&e.alive&&dist<380&&((e.x-s.x)*s.vx+(e.y-s.y)*s.vy)<0&&bot.mineOK)return 5;
+  if(hasAmmo(s,5)&&e.alive&&dist<380&&((e.x-s.x)*s.vx+(e.y-s.y)*s.vy)<0&&B.mineOK)return 5;
   if(hasAmmo(s,4)&&e.alive&&dist>150&&dist<450&&!bullets.some(b=>b.o===s.i&&b.t.cluster&&!b.t.mine))return 4;
   if(D.smart==='last'){if(hasAmmo(s,4)&&!bullets.some(b=>b.o===s.i&&b.t.cluster&&!b.t.mine))return 4;if(hasAmmo(s,2))return 2;if(hasAmmo(s,0))return 0;return AMMO_DEFAULT}
   // Granate: Gegner nahe der Sonne, mit Schild oder auf mittlere Distanz – aber nie zu nah (eigene Druckwelle)
@@ -1084,35 +1092,36 @@ function aimAt(s,ep){
   return{a:bA,m:bM};
 }
 function botInput(s,e){
-  const D=DIFF[opts.diff],c={thrust:false,left:false,right:false,fire:false,shield:false,ammo:false,eject:false};
+  const B=bots[s.i];
+  const D=DIFF[diffOf(s.i)],c={thrust:false,left:false,right:false,fire:false,shield:false,ammo:false,eject:false};
   if(!s.alive||s.pod)return c;
-  if(simT>=bot.next){
-    bot.next=simT+D.react*rnd(.7,1.3);
+  if(simT>=B.next){
+    B.next=simT+D.react*rnd(.7,1.3);
     // Gefahr: Bahn der nächsten 6 s führt in die Sonne oder sehr nah an ihr vorbei
     const own=path(s.x,s.y,s.vx,s.vy,180,1/30),r=Math.hypot(s.x-CX,s.y-CY);let minR=r;
     for(let i=0;i<own.length;i+=2)minR=Math.min(minR,Math.hypot(own[i]-CX,own[i+1]-CY));
-    bot.danger=own.dead||minR<SUN_R+45||r<115;
+    B.danger=own.dead||minR<SUN_R+45||r<115;
     // Schleudersitz: aussichtsloser Sonnenkurs oder fast zerstört ohne Schild; pro Situation einmal würfeln (je Stufe)
     const tDeath=own.dead?own.length/2/30:99,doomed=own.dead&&tDeath<1.4,dying=s.hp<12&&(s.lock||s.bat<=0)&&incoming(s,D)<.5;
     // erst nach 2 s ohne Notlage gilt die nächste als neue Situation (sonst würde mehrfach gewürfelt)
-    if((doomed||dying)&&!s.ejectUsed){bot.lastDoom=simT;if(bot.ejRoll==null)bot.ejRoll=Math.random()<D.eject;bot.wantEject=bot.ejRoll}
-    else{bot.wantEject=false;if(simT-(bot.lastDoom||-9)>2)bot.ejRoll=null}
-    bot.fireOK=Math.random()<D.fireP;
-    if(simT>(bot.mineRollT||0)){bot.mineRollT=simT+2;bot.mineOK=Math.random()<(D.mine||0)}
-    bot.want=chooseAmmo(s,e,D);
-    bot.aim=null;bot.miss=1e9;
-    if(e.alive){const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));bot.aim=A.a+rnd(-1,1)*D.err;bot.miss=A.m;bot.atFr=false}
+    if((doomed||dying)&&!s.ejectUsed){B.lastDoom=simT;if(B.ejRoll==null)B.ejRoll=Math.random()<D.eject;B.wantEject=B.ejRoll}
+    else{B.wantEject=false;if(simT-(B.lastDoom||-9)>2)B.ejRoll=null}
+    B.fireOK=Math.random()<D.fireP;
+    if(simT>(B.mineRollT||0)){B.mineRollT=simT+2;B.mineOK=Math.random()<(D.mine||0)}
+    B.want=chooseAmmo(s,e,D);
+    B.aim=null;B.miss=1e9;
+    if(e.alive){const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));B.aim=A.a+rnd(-1,1)*D.err;B.miss=A.m;B.atFr=false}
     // Ass: ohne gute Schusslinie auf den Gegner nimmt er den Frachter ins Visier
-    if(D.fr&&fr&&bot.miss>D.miss){const ep=[];for(let i=1;i<=150;i++)ep.push(fr.x+fr.vx*i/60,fr.y+fr.vy*i/60);
-      const A=aimAt(s,ep);if(A.m<FR_R){bot.aim=A.a+rnd(-1,1)*D.err;bot.miss=A.m;bot.atFr=true}}
-    bot.goal=D.collect&&!bot.danger?pickCapsule(s,D):null;
+    if(D.fr&&fr&&B.miss>D.miss){const ep=[];for(let i=1;i<=150;i++)ep.push(fr.x+fr.vx*i/60,fr.y+fr.vy*i/60);
+      const A=aimAt(s,ep);if(A.m<FR_R){B.aim=A.a+rnd(-1,1)*D.err;B.miss=A.m;B.atFr=true}}
+    B.goal=D.collect&&!B.danger?pickCapsule(s,D):null;
   }
-  let target=bot.aim;
+  let target=B.aim;
   const t=incoming(s,D),canShield=!s.lock&&s.bat>0;
   // Schild: rechtzeitig vor dem Einschlag an, danach wieder aus, damit der Akku lädt
-  if(canShield&&(t<.3||(bot.shieldOn&&t<.5)))c.shield=true;
-  bot.shieldOn=c.shield;
-  if(bot.danger){
+  if(canShield&&(t<.3||(B.shieldOn&&t<.5)))c.shield=true;
+  B.shieldOn=c.shield;
+  if(B.danger){
     // Notmanöver: Schub quer zur Sonne (im bisherigen Drehsinn) und etwas nach außen hebt den sonnennächsten Punkt der Bahn
     const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1;
     target=Math.atan2(rx*sg+ry*.5,-ry*sg+rx*.5);
@@ -1120,28 +1129,28 @@ function botInput(s,e){
   }else if(t<.5&&!canShield&&s.fuel>.35){
     // kein Schild verfügbar: quer zur Bedrohung ausweichen
     c.thrust=true;
-  }else if(bot.goal&&t>=.5){
+  }else if(B.goal&&t>=.5){
     // Kapsel holen: in Richtung der Bahnabweichung drehen und kurz Schub geben
-    target=bot.goal.ang;if(Math.abs(angDiff(target,s.a))<.35&&s.fuel>.3&&Math.hypot(s.x-CX,s.y-CY)>150)c.thrust=true;
+    target=B.goal.ang;if(Math.abs(angDiff(target,s.a))<.35&&s.fuel>.3&&Math.hypot(s.x-CX,s.y-CY)>150)c.thrust=true;
   }else if(target==null)target=Math.atan2(s.vy,s.vx);
   if(target!=null){const d=angDiff(target,s.a);if(d>.03)c.right=true;else if(d<-.03)c.left=true}
   // Munition wechseln: Taste antippen (drücken/loslassen), bis die gewünschte Sorte aktiv ist
-  if(bot.want!=null&&bot.want!==s.ammo&&hasAmmo(s,bot.want)&&!bot.ammoHeld)c.ammo=true;
-  bot.ammoHeld=c.ammo;
+  if(B.want!=null&&B.want!==s.ammo&&hasAmmo(s,B.want)&&!B.ammoHeld)c.ammo=true;
+  B.ammoHeld=c.ammo;
   const A=AMMO[s.ammo],dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999;
   const tol=A.blast?D.miss+40:D.miss;   // Granaten wirken auch knapp daneben
-  const tooClose=A.blast&&dist<130&&!bot.atFr;
+  const tooClose=A.blast&&dist<130&&!B.atFr;
   if(A.mine){
     // Minen brauchen kein Zielen: legen, solange der Verfolger hinter uns ist
-    if(!bot.danger&&!c.shield&&e.alive&&dist<380&&((e.x-s.x)*s.vx+(e.y-s.y)*s.vy)<0)c.fire=true;
+    if(!B.danger&&!c.shield&&e.alive&&dist<380&&((e.x-s.x)*s.vx+(e.y-s.y)*s.vy)<0)c.fire=true;
   }else if(A.missile){
     // Rakete lenkt selbst: grob in Richtung Gegner reicht
-    if(!bot.danger&&!c.shield&&e.alive&&dist>200&&simT>(bot.mT||0)&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<1.2){c.fire=true;bot.mT=simT+rnd(2.5,4.5)}
-  }else if(!bot.danger&&!c.shield&&bot.aim!=null&&bot.fireOK&&!tooClose&&bot.miss<tol&&Math.abs(angDiff(bot.aim,s.a))<D.tol)c.fire=true;
+    if(!B.danger&&!c.shield&&e.alive&&dist>200&&simT>(B.mT||0)&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<1.2){c.fire=true;B.mT=simT+rnd(2.5,4.5)}
+  }else if(!B.danger&&!c.shield&&B.aim!=null&&B.fireOK&&!tooClose&&B.miss<tol&&Math.abs(angDiff(B.aim,s.a))<D.tol)c.fire=true;
   // Fernzünder: eigene Streubombe nahe am Gegner? Dann Feuer neu drücken (loslassen, drücken)
-  if(e.alive&&bullets.some(b=>b.o===s.i&&b.t.cluster&&!b.t.mine&&b.life>0&&b.age>.25&&Math.hypot(b.x-e.x,b.y-e.y)<90))c.fire=!bot.fireHeld;
-  bot.fireHeld=c.fire;
-  if(bot.wantEject&&!s.ejectUsed)c.eject=true;
+  if(e.alive&&bullets.some(b=>b.o===s.i&&b.t.cluster&&!b.t.mine&&b.life>0&&b.age>.25&&Math.hypot(b.x-e.x,b.y-e.y)<90))c.fire=!B.fireHeld;
+  B.fireHeld=c.fire;
+  if(B.wantEject&&!s.ejectUsed)c.eject=true;
   return c;
 }
 
@@ -1169,9 +1178,10 @@ function pause(){state='pause';overlay('Pause','Esc oder P setzt das Spiel fort.
 function setNames(){[0,1].forEach(k=>document.getElementById('nm'+k).textContent=pname(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
-function startMode(m){opts.mode=m;store.set('od-opts',opts);setNames();newMatch()}
+function startMode(m){opts.mode=m;store.set('od-opts',opts);bots[0]=mkBot();bots[1]=mkBot();setNames();newMatch()}
 function menu(){state='menu';placeShips();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;
-  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')]])}
+  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]])}
+const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
 const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;
 opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()};
 function resume(){ov.hidden=true;state=endT>0?'roundEnd':'play';last=performance.now();acc=0;initAudio()}

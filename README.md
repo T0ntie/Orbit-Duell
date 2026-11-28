@@ -19,6 +19,9 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 - Nach einem Abschuss kehrt man nach 3 s zurück: frisch ausgerüstet (Hülle, Tank, Schild voll, Vorrat leer),
   in stabiler Bahn gegenüber dem Gegner, mit 2 s eingeschaltetem Schild. Das Wrack wirft eine Kapsel aus seinem Vorrat ab.
 - Trainingsschalter „Alle Munition frei“
+- **Computer gegen Computer** zum Zuschauen, Stufe je Seite wählbar (z. B. Ass gegen Rookie). Jeder Computer hat
+  sein eigenes Gedächtnis. Turnier vom 28.11.2026 (je 8 Partien mit Seitenwechsel): Ass–Rookie 8:0, Pilot–Kadett 8:0,
+  Kadett–Rookie 8:0, Ass–Pilot 7:0 bei einer offenen Partie (sehr knapp, Punkte 31:13).
 
 ### Physik
 - Schwerkraft der Sonne (1/r²) auf alles außer dem Versorgungsschiff, feste Zeitschritte (120 Hz) für stabile Umlaufbahnen

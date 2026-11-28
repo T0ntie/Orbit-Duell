@@ -53,10 +53,11 @@ function load(opts = {}) {
   // Optionen vor dem Start setzen (wie ein Spieler im Menü)
   if (opts.free) { const f = $('#opFree'); f.checked = true; f.onchange(); }
   if (opts.diff) { const d = $('#opDiff'); d.value = opts.diff; d.onchange(); }
+  if (opts.cvc) opts.cvc.forEach((v, k) => { const d = $('#opC' + k); d.value = v; d.onchange(); });
   if (opts.side != null) { const s = $('#opSide'); s.value = String(opts.side); s.onchange(); }
   if (opts.mode) {
     const btns = w.document.querySelectorAll('#ovB .btn');
-    (opts.mode === 'bot' ? btns[0] : btns[1]).click();
+    btns[{ bot: 0, duo: 1, cvc: 2 }[opts.mode]].click();
     run(30); // Anlauf: in den ersten Bildern nach dem Start rechnet die Simulation noch keine Schritte
   }
 

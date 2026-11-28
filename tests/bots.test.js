@@ -41,7 +41,8 @@ function vsSprayer(diff, secs) {
 }
 
 { // Schleudersitz: Wahrscheinlichkeit je Stufe (Bot auf direkten Sonnenkurs setzen)
-  const expect = { rookie: .15, kadett: .5, pilot: .85, ass: .97 }, n = quick ? 12 : 24;
+  // genug Durchläufe, damit Zufallsschwankungen den Test nicht kippen (bei 12 kam 10/12 für 50 % gelegentlich vor)
+  const expect = { rookie: .15, kadett: .5, pilot: .85, ass: .97 }, n = quick ? 24 : 40;
   for (const d of Object.keys(expect)) {
     let ej = 0;
     for (let k = 0; k < n; k++) {
@@ -51,7 +52,7 @@ function vsSprayer(diff, secs) {
       let e = false; for (let i = 0; i < 60 * 4 && g.peek('ships[1].alive'); i++) { g.run(1); if (g.peek('ships[1].pod')) { e = true; break; } }
       if (e) ej++;
     }
-    const p = ej / n, tol = 0.3; // großzügig, da wenige Durchläufe
+    const p = ej / n, tol = 0.25;
     t.check(`${d}: steigt in ~${Math.round(expect[d] * 100)} % der Fälle aus`, Math.abs(p - expect[d]) <= tol, `${ej}/${n} = ${Math.round(p * 100)} %`);
   }
 }
@@ -69,6 +70,16 @@ function vsSprayer(diff, secs) {
       if (g.peek('ships[1].inv.mine<6')) laid++;
     }
     t.check(`${d}: legt Minen gegen Verfolger (≥ ${Math.round(min * 100)} %)`, laid >= n * min, `${laid}/${n}`);
+  }
+}
+
+{ // Turnier: Computer gegen Computer, mit Seitenwechsel. Höhere Stufen sollen klar gewinnen.
+  // (Gemessen am 28.11.2026 mit je 8 Partien: Ass–Rookie 8:0, Pilot–Kadett 8:0, Kadett–Rookie 8:0, Ass–Pilot 7:0 + 1 offen)
+  const match = (a, b) => { const g = load({ mode: 'cvc', cvc: [a, b] }); for (let i = 0; i < 60 * 300 && g.peek('state') !== 'matchEnd'; i++) g.run(1); return { w: g.peek('wins'), err: g.errors }; };
+  for (const [x, y] of [['ass', 'rookie'], ['pilot', 'kadett']]) {
+    let wx = 0, wy = 0, errs = []; const n = quick ? 2 : 4;
+    for (let k = 0; k < n; k++) { const sw = k % 2 === 1, r = sw ? match(y, x) : match(x, y), a = sw ? r.w[1] : r.w[0], b = sw ? r.w[0] : r.w[1]; if (a > b) wx++; else if (b > a) wy++; errs.push(...r.err); }
+    t.check(`Turnier ${x} gegen ${y}: höhere Stufe gewinnt jede Partie`, wx === n && errs.length === 0, `${wx}:${wy}${errs.length ? ' ' + errs[0] : ''}`);
   }
 }
 
