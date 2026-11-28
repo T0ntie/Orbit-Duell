@@ -64,6 +64,10 @@ h1 span{color:var(--sun)}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .btn{font:600 16px "Chakra Petch",sans-serif;min-height:44px;padding:0 22px;border-radius:10px;border:1px solid #2b3366;background:#161b3a;color:var(--ink);cursor:pointer}
 .btn.go{background:var(--sun);border-color:var(--sun);color:#1a1000}
+.netf{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--mute)}
+.netf input{font:600 16px "Chakra Petch",sans-serif;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #2b3366;background:#161b3a;color:var(--ink)}
+.netf input.code{width:7.5em;text-align:center;letter-spacing:.3em;text-transform:uppercase;font-size:20px}
+.netcode{font:700 44px "Chakra Petch",sans-serif;letter-spacing:.25em;color:var(--sun);margin:0 0 10px}
 .btn.padsel{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 14px rgba(255,255,255,.55)}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
@@ -122,6 +126,7 @@ h1 span{color:var(--sun)}
       <div class="card">
         <h2 id="ovT">Orbit-Duell</h2>
         <p id="ovP">Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.</p>
+        <div id="ovX"></div>
         <div class="btns" id="ovB"></div>
         <div class="opts">
           <label><input type="checkbox" id="opPrev"> Bahnvorschau (B)</label>
@@ -258,6 +263,8 @@ const held=new Set();let rebinding=null,typed='';
 const boundCodes=()=>new Set(binds.flatMap(b=>ACTIONS.map(a=>b[a])));
 addEventListener('keydown',e=>{
   lastInput=performance.now();initAudio();
+  // in Eingabefeldern (Raum-Code, Server-Adresse) normal tippen; Enter bestätigt
+  if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='text'){if(e.code==='Enter'){e.preventDefault();const b=ovB.querySelector('.go');if(b)b.click()}return}
   if(demo&&state==='menu'&&ov.classList.contains('fade')){e.preventDefault();showMenu();return}
   // Esc blendet das Hauptmenü aus, um der Demo zuzusehen
   if(demo&&state==='menu'&&e.code==='Escape'&&!rebinding){e.preventDefault();fadeMenu();return}
@@ -1362,7 +1369,7 @@ const scoreEl=document.getElementById('score');
 let bfEl=[],ejEl=[],amEl=[],wEl=[],hudN=0,lastWins='';
 function buildHud(){
   const L=[],R=[];
-  ships.forEach((s,k)=>{const f=[`<span id="nm${k}">${esc(pname(k))}</span>`,`<span class="ej" id="ej${k}" title="Schleudersitz bereit"></span>`,`<span class="bf" id="bf${k}"></span>`,`<span class="wins" id="w${k}"></span>`,`<span class="am" id="am${k}"></span>`];
+  ships.forEach((s,k)=>{const f=[`<span id="nm${k}">${esc(hudName(k))}</span>`,`<span class="ej" id="ej${k}" title="Schleudersitz bereit"></span>`,`<span class="bf" id="bf${k}"></span>`,`<span class="wins" id="w${k}"></span>`,`<span class="am" id="am${k}"></span>`];
     (k%2?R:L).push(`<div class="pl p${k+1}" style="--c:${rgba(COL[k%COL.length],1)}"><div class="nm">${(k%2?f.reverse():f).join(' ')}</div></div>`)});
   document.getElementById('hudL').innerHTML=L.join('');document.getElementById('hudR').innerHTML=R.join('');
   const el=p=>ships.map((s,k)=>document.getElementById(p+k));bfEl=el('bf');ejEl=el('ej');amEl=el('am');wEl=el('w');hudN=ships.length;lastWins='';
@@ -1379,22 +1386,23 @@ function hud(pl){
   for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
 }
-function overlay(title,text,buttons){
+function overlay(title,text,buttons,extra=''){
   dbgEl.hidden=true;ov.classList.remove('fade','demo');demoHint.classList.remove('on');
-  ovT.textContent=title;ovP.textContent=text;
+  ovT.textContent=title;ovP.textContent=text;document.getElementById('ovX').innerHTML=extra;
   padSel=-1;
   ovB.innerHTML=buttons.map((b,i)=>`<button class="btn${i===0?' go':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
   if(pads().length){padSel=0;markPadSel()} // mit Controller gleich den ersten Knopf markieren
   [...ovB.children].forEach((el,i)=>el.onclick=()=>{initAudio();if(document.activeElement)document.activeElement.blur();ov.hidden=true;buttons[i][1]()});
   ov.hidden=false;
 }
-function pause(){state='pause';overlay('Pause','Esc oder P setzt das Spiel fort.',[['Weiter',resume],['Neues Match',newMatch],['Hauptmenü',menu]]);dbgEl.hidden=!debugOn;dbgSync()}
-function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>document.getElementById('nm'+k).textContent=pname(k));renderKeys()}
+function pause(){if(online()){onlinePause();return}state='pause';overlay('Pause','Esc oder P setzt das Spiel fort.',[['Weiter',resume],['Neues Match',newMatch],['Hauptmenü',menu]]);dbgEl.hidden=!debugOn;dbgSync()}
+const hudName=k=>pname(k)+(online()&&k===net.slot?' (du)':'');
+function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>document.getElementById('nm'+k).textContent=hudName(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
 function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
 function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
-  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]]);ov.classList.add('demo')}
+  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')],['Online',onlineMenu]]);ov.classList.add('demo')}
 const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
 const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;
 opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()};
@@ -1440,6 +1448,93 @@ addEventListener('pointerdown',()=>{lastInput=performance.now();initAudio();if(d
 ov.addEventListener('click',e=>{if(demo&&state==='menu'&&e.target===ov)fadeMenu()});
 menu();
 
+/* ---------- Online-Spiel ----------
+   Host: rechnet wie gewohnt, schickt 20-mal pro Sekunde den Zustand (serializeState, ohne Geschoss-Spuren, gerundet)
+   und die Effekt-Ereignisse seit dem letzten Mal an den Gast. Eingaben des Gasts landen in net.remote.
+   Gast: rechnet nichts, setzt den empfangenen Zustand ein, spielt die Ereignisse ab und schickt seine Eingaben.
+   Beide fliegen mit der Belegung von Spieler 1 (W A S D) bzw. dem ersten Gamepad. */
+const NET_HZ=20;
+Object.assign(net,{ws:null,url:'',code:'',ev:[],lastSend:0,lastIn:'',lastInT:0,snap:null,snapNew:false,prevMode:null,prevFree:null,leaving:false,endShown:false});
+const defaultServer=()=>/^https?:$/.test(location.protocol)?`${location.protocol==='https:'?'wss':'ws'}://${location.host}`:(opts.server||'ws://localhost:8080');
+function onlineMenu(){
+  overlay('Online spielen','Einer eröffnet einen Raum und nennt den Code, der andere tritt mit dem Code bei. Beide fliegen mit W A S D oder dem Gamepad.',
+    [['Raum eröffnen',()=>netConnect('host')],['Raum beitreten',joinMenu],['Zurück',menu]],
+    `<label class="netf">Server <input type="text" id="netSrv" value="${esc(net.url||defaultServer())}" size="28" spellcheck="false"></label>`);
+  ov.classList.add('demo');
+}
+// Server-Adresse aus dem Feld übernehmen (und merken), bevor das Menü wechselt
+function readSrv(){const el=document.getElementById('netSrv');
+  if(el){net.url=el.value.trim()||defaultServer();if(!/^https?:$/.test(location.protocol)){opts.server=net.url;store.set('od-opts',opts)}}
+  return net.url||defaultServer()}
+function joinMenu(){
+  readSrv();
+  overlay('Raum beitreten','Code eingeben, den der Host sieht.',[['Beitreten',()=>{const c=(document.getElementById('netCode').value||'').trim().toUpperCase();if(c.length<4){joinMenu();return}netConnect('guest',c)}],['Zurück',onlineMenu]],
+    `<div class="netf"><input type="text" class="code" id="netCode" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CODE"></div>`);
+  ov.classList.add('demo');const el=document.getElementById('netCode');if(el)el.focus();
+}
+function netSay(title,text,buttons,extra){overlay(title,text,buttons||[['Hauptmenü',leaveOnline]],extra);ov.classList.add('demo')}
+function netConnect(role,code){
+  const url=readSrv();
+  netClose();net.leaving=false;
+  netSay('Verbinde …',url,[['Abbrechen',leaveOnline]]);
+  let ws;try{ws=new WebSocket(url)}catch(e){netSay('Keine Verbindung','Die Server-Adresse ist ungültig: '+url,[['Zurück',onlineMenu]]);return}
+  net.ws=ws;
+  ws.onopen=()=>ws.send(JSON.stringify(role==='host'?{t:'host'}:{t:'join',code}));
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netMsg(m)};
+  ws.onclose=()=>{if(net.ws!==ws||net.leaving)return;net.ws=null;
+    const was=net.role;netReset();netSay(was?'Verbindung verloren':'Keine Verbindung',was?'Die Verbindung zum Server ist abgebrochen.':`Der Server ${url} ist nicht erreichbar. Läuft er (npm start im Ordner server)?`,[['Zurück',onlineMenu]])};
+}
+function netMsg(m){
+  if(m.t==='room'){net.code=m.code;net.slot=0;hostWait()}
+  else if(m.t==='joined'){net.code=m.code;netBegin('guest',m.slot);netSay('Verbunden','Warte auf das Spiel …',[['Abbrechen',leaveOnline]])}
+  else if(m.t==='error')netSay('Beitreten nicht möglich',m.why,[['Nochmal',joinMenu],['Zurück',onlineMenu]]);
+  else if(m.t==='peer'&&net.code&&(net.role==='host'||!online())){
+    if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
+    else if(net.role==='host'){net.remote=[];state='pause';netSay('Mitspieler ist weg','Die Verbindung zum Mitspieler ist abgebrochen.',[['Auf Mitspieler warten',hostWait],['Hauptmenü',leaveOnline]])}}
+  else if(m.t==='in'&&net.role==='host')net.remote[m.slot]=m.c||{};
+  else if(m.t==='st'&&net.role==='guest'){net.snap=m;net.snapNew=true}
+  else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
+}
+function hostWait(){if(!online()){state='menu';demo=true}netSay('Raum eröffnet','Nenne deinem Mitspieler diesen Code. Das Spiel startet, sobald er beitritt.',[['Abbrechen',leaveOnline]],`<div class="netcode">${esc(net.code)}</div>`)}
+// Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
+function netBegin(role,slot){
+  if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
+  net.role=role;net.slot=slot;net.remote=[];demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
+}
+function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
+function netReset(){
+  netClose();net.role=null;net.code='';net.remote=[];net.snap=null;net.ev=[];
+  if(net.prevMode!=null){opts.mode=net.prevMode;opts.free=net.prevFree;net.prevMode=null}
+  setNames();
+}
+function leaveOnline(){net.leaving=true;netReset();menu()}
+// Pause gibt es online nicht (der andere spielt weiter): Esc zeigt nur ein kleines Menü
+function onlinePause(){if(!ov.hidden){ov.hidden=true;return}
+  overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]])}
+const netSend=m=>{if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m))};
+// Host: Ereignisse für den Gast mitschreiben, dann wie gewohnt abspielen
+function hostFx(list){if(net.role==='host'&&list.length)net.ev.push(...list);return list}
+function hostSend(){
+  if(!net.ws||state==='menu'||state==='pause')return;
+  const now=performance.now();if(now-net.lastSend<1000/NET_HZ)return;net.lastSend=now;
+  const st=JSON.stringify({t:'st',s:serializeState(),e:net.ev,free:!!opts.free},(k,v)=>k==='tr'?undefined:typeof v==='number'?Math.round(v*100)/100:v);
+  net.ev=[];if(net.ws.readyState===1)net.ws.send(st);
+}
+// Gast: neuesten Zustand einsetzen, Ereignisse abspielen, eigene Eingabe schicken
+function guestFrame(dt,pl){
+  const c=inp[net.slot]||{},js=JSON.stringify(c),now=performance.now();
+  if(js!==net.lastIn||now-net.lastInT>250){net.lastIn=js;net.lastInT=now;netSend({t:'in',c})}
+  if(net.snapNew){net.snapNew=false;const m=net.snap;opts.free=!!m.free;
+    if(!ov.hidden&&!net.endShown&&ovT.textContent==='Verbunden')ov.hidden=true;
+    applyState(m.s);for(const b of bullets)b.tr=b.tr||[];playFx(m.e||[])}
+  for(let n=Math.round(dt/DT);n>0;n--){stepN++;ambientFx()}
+  updateParts(dt);
+  // Matchende zeigt der Gast nur an; eine Revanche startet der Host
+  if(state==='matchEnd'&&!net.endShown){net.endShown=true;const w=wins.findIndex(x=>x>=WIN);
+    overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Der Host kann eine Revanche starten.`,[['Spiel verlassen',leaveOnline]])}
+  else if(state==='play'&&net.endShown){net.endShown=false;ov.hidden=true}
+}
+
 /* ---------- Hauptschleife ---------- */
 let last=performance.now(),acc=0;
 function frame(t){
@@ -1451,15 +1546,17 @@ function frame(t){
     return c==='bot'?(run?botInput(s,foe(s)):{}):c==='remote'?(net.remote[k]||{}):online()?input(0,pl,0):input(k,pl,opts.mode==='bot'?0:k)});
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
-  if(run){
+  if(net.role==='guest')guestFrame(dt,pl);   // Gast rechnet nicht selbst, er zeigt den Zustand des Hosts
+  else if(run){
     acc+=dt;while(acc>=DT){step();ambientFx();acc-=DT}
-    playFx(takeFx());
+    playFx(hostFx(takeFx()));
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand
     if(state==='roundEnd'&&(endT-=dt)<=0){endT=0;state='matchEnd';const w=wins.findIndex(x=>x>=WIN);
-      overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Noch ein Match?`,[['Revanche',newMatch],['Hauptmenü',menu]])}
+      overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Noch ein Match?`,[['Revanche',newMatch],online()?['Spiel verlassen',leaveOnline]:['Hauptmenü',menu]])}
   } else if(state==='menu'){simT+=dt}
-  playFx(takeFx()); // Ereignisse außerhalb der Simulation (z. B. aus dem Testmenü)
+  playFx(hostFx(takeFx())); // Ereignisse außerhalb der Simulation (z. B. aus dem Testmenü)
+  if(net.role==='host')hostSend();
   sunWarnCheck();updateLoops();draw();hud(pl);
   requestAnimationFrame(frame);
 }
