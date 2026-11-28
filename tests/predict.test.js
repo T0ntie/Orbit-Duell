@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const { load, suite } = require('./harness');
 const t = suite('Online: Vorhersage beim Gast (mit künstlicher Verzögerung)');
-const PORT = 20000 + Math.floor(Math.random() * 1000), DELAY = 60;
+const PORT = 20000 + Math.floor(Math.random() * 1000), DELAY = 200; // je Richtung und Abschnitt, also 400 ms Umweg (so lang wie beim Fehler mit DELAY=200)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const click = (g, text) => { const b = [...g.w.document.querySelectorAll('#ovB .btn')].find((x) => x.textContent === text); if (!b) throw new Error(`Knopf „${text}“ fehlt`); b.click(); };
 // ein Bild je 1/60 s, die echte Zeit läuft mit, damit die Verzögerung des Servers zur Spielzeit passt
@@ -45,9 +45,9 @@ const ang = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2
 
     // ruckelt nicht: Winkel ändert sich beim Dauerdrehen gleichmäßig (kein Rücksprung, kein großer Sprung)
     { let back = 0, jump = 0, prev = G.peek('ships[1].a'); G.down('KeyA');
-      await frames(both, 60, () => { calm(); const a = G.peek('ships[1].a'), d = ang(a, prev); prev = a; if (d > 0.005) back++; if (Math.abs(d) > 0.2) jump++; });
+      await frames(both, 240, () => { calm(); const a = G.peek('ships[1].a'), d = ang(a, prev); prev = a; if (d > 0.005) back++; if (Math.abs(d) > 0.12) jump++; });
       G.up('KeyA'); await frames(both, 40, calm);
-      t.check('Dauerdrehen ohne Rücksprünge', back <= 2 && jump === 0, `${back} Rücksprünge, ${jump} Sprünge`); }
+      t.check('4 s Dauerdrehen ohne Rücksprünge und Sprünge', back <= 2 && jump === 0, `${back} Rücksprünge, ${jump} Sprünge`); }
 
     // Schild: beim Gast sofort sichtbar, beim Host kurz danach; ohne Akku kein Schild
     G.down('KeyS'); await frames(both, 2, calm);

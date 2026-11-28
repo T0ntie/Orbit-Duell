@@ -1662,14 +1662,16 @@ function guestLerp(nx){
    Sekunden diese gilt. Die Drehung, die der Host noch nicht kennen kann, rechnet der Gast aus seinen eigenen Eingaben
    dazu. Der Schild erscheint sofort beim Drücken, sofern der Akku laut Host reicht. Treffer, Position, Schub und
    Schüsse bleiben beim Host. Abschalten: Testmenü „Online-Vorhersage“ (opts.pred). */
-const PRED_MAX=.6;
+const PRED_MAX=1; // höchstens so viele Sekunden Drehung vorausrechnen (reicht für ~450 ms je Richtung)
 function guestPredict(dt,c,now){
   const s=ships[net.slot],L=net.last,b=L&&L.s.ships[net.slot];
   if(opts.pred===false||!s||!b||!s.alive||s.pod||!b.alive||b.pod||state!=='play'){net.pA=null;return}
   // Drehung, die der Host im neuesten Zustand noch nicht kennt
-  const H=net.hist||[],a=L.ack&&L.ack[net.slot];let i=a?H.findIndex(h=>h.q===a[0]):0,sum=0,tot=0;if(i<0)i=0;
-  for(let j=i;j<H.length;j++){let d=(j+1<H.length?H[j+1].t:now)-H[j].t;if(a&&j===i)d-=a[1];d=Math.max(0,d);
-    d=Math.min(d,PRED_MAX-tot);if(d<=0)break;tot+=d;sum+=H[j].rot*d}
+  // Der Host rechnet mit Eingabe q schon skip Sekunden. Hat er die nächste Eingabe noch nicht, läuft diese Zeit in die
+  // folgenden Einträge weiter (sonst fehlt ein Stück Drehung und der Winkel springt).
+  const H=net.hist||[],a=L.ack&&L.ack[net.slot];let i=a?H.findIndex(h=>h.q===a[0]):0,sum=0,tot=0,skip=a?a[1]:0;if(i<0)i=0;
+  for(let j=i;j<H.length&&tot<PRED_MAX;j++){let d=(j+1<H.length?H[j+1].t:now)-H[j].t;const k=Math.min(d,skip);d-=k;skip-=k;
+    d=Math.min(d,PRED_MAX-tot);tot+=d;sum+=H[j].rot*d}
   const goal=b.a+sum*ROT,rot=(c.right?1:0)-(c.left?1:0);
   // sofort mit den eigenen Tasten drehen, dabei weich zum vorhergesagten Winkel ziehen (große Abweichung: springen)
   if(net.pA==null||Math.abs(angDiff(goal,net.pA))>1)net.pA=goal;
