@@ -168,7 +168,12 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
 | Munition / Raketen wählen | Q | Enter |
 
 Pause mit Esc oder P. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
-dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werden erkannt (nicht getestet).
+dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück.
+
+Gamepad (Standard-Belegung): Stick oder Steuerkreuz dreht, A/RT/Stick hoch = Schub, X/RB = Feuer, B/LB/LT = Schild
+(doppelt tippen = Schleudersitz), Y = Munition, Start = Pause/Weiter, Select = Bahnvorschau. In Menü und Pause wählt das
+Steuerkreuz einen Knopf, A bestätigt, im Hauptmenü blendet B oder Start das Menü aus. Mit simuliertem Gamepad getestet,
+mit echter Hardware noch von Hand zu prüfen.
 
 ## Grundsatz für die Computer-Stufen
 
