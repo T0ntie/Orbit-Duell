@@ -64,7 +64,10 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Die Kapsel ist nicht steuerbar und hat 10 s Sauerstoff (schrumpfender Ring, Signalton, unter 3 s rot)
 - Ist kein Frachter im Feld, kommt sofort einer. Er setzt ein leeres Ersatzschiff aus, das sich selbst zur Kapsel
   lenkt (Abfangpunkt, weicht der Sonne aus). Andocken = weiterspielen ohne Punktverlust, frisch ausgerüstet.
-- Kapsel abgeschossen: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst. Ersatzschiff abgeschossen:
+- Der Sauerstoff ist zugleich die Lebensanzeige der Kapsel: Treffer kosten Sauerstoff (Standard 1,8 s, Nadel 0,35 s,
+  Granate bis 3 s, Rakete 4 s, Streubombe bis 1,5 s, Mine bis 1,2 s) und stoßen die leichte Kapsel weg.
+  Leeren Treffer den Sauerstoff: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst.
+  Messung Ass gegen Ass (6 Partien): vorher 3 von 26 Ausstiegen gerettet (meist sofort abgeschossen), jetzt 11 von 22. Ersatzschiff abgeschossen:
   kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: ein Punkt Abzug.
 - Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine Rettungskapsel aus der Versorgung gibt einen neuen.
   Rettungskapseln kommen nur, wenn mindestens ein Spieler seinen Schleudersitz verbraucht hat.

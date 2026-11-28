@@ -22,12 +22,18 @@ const emergency = (g) => {
   t.check('Ohne Skriptfehler', g.errors.length === 0, g.errors[0] || '');
 }
 
-{ // Kapsel abgeschossen -> Punkt für den Gegner, Ersatzschiff zerstört sich selbst
+{ // Treffer kosten Sauerstoff und schieben die Kapsel; leeren Treffer den Sauerstoff: Punkt für den Gegner
   const g = load({ mode: 'duo' });
-  g.peek('eject(ships[0])'); g.run(1);
-  g.peek('bullets.push({x:ships[0].x+20,y:ships[0].y,vx:ships[0].vx-300,vy:ships[0].vy,o:1,t:AMMO[1],m:AMMO[1].m,age:1,life:2,tr:[]})');
-  g.run(3);
-  t.check('Abgeschossene Kapsel: Punkt für den Gegner', !g.peek('ships[0].alive') && g.peek('wins[1]') === 1, g.peek('msg.text'));
+  g.peek('eject(ships[0])'); g.peek('fr=null;drones=[];ships[0].drone=null'); g.run(1);
+  const shoot = () => { g.peek('bullets.push({x:ships[0].x+20,y:ships[0].y,vx:ships[0].vx-300,vy:ships[0].vy,o:1,t:AMMO[1],m:AMMO[1].m,age:1,life:2,tr:[]})'); g.run(3); };
+  const o0 = g.peek('ships[0].o2'), v0 = g.peek('[ships[0].vx,ships[0].vy]');
+  shoot();
+  const o1 = g.peek('ships[0].o2'), v1 = g.peek('[ships[0].vx,ships[0].vy]');
+  t.check('Ein Treffer zerstört die Kapsel nicht', g.peek('ships[0].alive&&ships[0].pod'));
+  t.check('Treffer kostet Sauerstoff (Standard ≈ 1,8 s)', Math.abs(o0 - o1 - 1.8 - 0.05) < 0.15, (o0 - o1).toFixed(2) + ' s');
+  t.check('Treffer schiebt die Kapsel', Math.hypot(v1[0] - v0[0], v1[1] - v0[1]) > 10, Math.hypot(v1[0] - v0[0], v1[1] - v0[1]).toFixed(0) + ' px/s');
+  let n = 1; while (g.peek('ships[0].alive') && n < 10) { shoot(); n++; }
+  t.check('Treffer leeren den Sauerstoff: Punkt für den Gegner', !g.peek('ships[0].alive') && g.peek('wins[1]') === 1, `${n} Treffer, ${g.peek('msg.text')}`);
   g.seconds(2.5);
   t.check('Ersatzschiff zerstört sich danach selbst', g.peek('drones.length') === 0);
 }

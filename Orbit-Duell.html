@@ -149,7 +149,7 @@ h1 span{color:var(--sun)}
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
     <div><h2>Munition</h2><p>Standardmunition ist unbegrenzt, Nadeln und Granaten gibt es aus Kapseln. Mit Q bzw. Enter wechselt ihr zwischen dem, was ihr habt. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten explodieren bei Kontakt oder nach 4 Sekunden: Die Druckwelle stößt alles im Umkreis weg, auch euch selbst. Der Schild hält den Schaden ab, aber nicht den Stoß. Der Rückstoß beim Abschuss ist heftig.</p></div>
     <div><h2>Punkte</h2><p>Wer den Gegner abschießt oder rammt, bekommt einen Punkt, wer zuerst 5 hat, gewinnt. Wer sich selbst zerstört, in der Sonne, mit dem eigenen Geschoss oder am Frachter, verliert einen Punkt. Nach 3 Sekunden kehrt man frisch ausgerüstet mit eingeschaltetem Schild zurück. Das Wrack wirft eine Kapsel aus dem Vorrat ab.</p></div>
-    <div><h2>Schleudersitz</h2><p>Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hat 10 Sekunden Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob der Schleudersitz bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Wird die Kapsel abgeschossen, bekommt der Gegner den Punkt, geht der Sauerstoff aus, verliert man einen. Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine grüne Rettungskapsel aus der Versorgung gibt einen neuen.</p></div>
+    <div><h2>Schleudersitz</h2><p>Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hat 10 Sekunden Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob der Schleudersitz bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Der Sauerstoff ist zugleich die Lebensanzeige: Treffer kosten Sauerstoff und stoßen die Kapsel weg. Leeren Treffer den Sauerstoff, bekommt der Gegner den Punkt, läuft er von selbst aus, verliert man einen. Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine grüne Rettungskapsel aus der Versorgung gibt einen neuen.</p></div>
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
@@ -478,7 +478,7 @@ function step(){
     for(const s of ships){
       if(!s.alive||b.life<=0)continue;if(b.o===s.i&&b.age<.35)continue;
       const dx=b.x-s.x,dy=b.y-s.y,d=Math.hypot(dx,dy)||1;
-      if(s.pod){if(d<POD_R+b.t.r){if(b.t.blast)explode(b);else{b.life=0;destroy(s,false,b.o)}}continue}
+      if(s.pod){if(d<POD_R+b.t.r){if(b.t.blast)explode(b);else{b.life=0;podHit(s,O2HIT[b.t.id]||2,b.o,(b.vx-s.vx)*b.m/POD_MASS,(b.vy-s.vy)*b.m/POD_MASS)}}continue}
       if(b.t.mine)continue;
       if(b.t.blast){if(d<(s.sh?SHIELD_R:SHIP_R)+b.t.r)explode(b);continue}
       if(s.sh&&d<SHIELD_R+b.t.r){const nx=dx/d,ny=dy/d;let rx=b.vx-s.vx,ry=b.vy-s.vy;const vn=rx*nx+ry*ny;
@@ -506,7 +506,7 @@ function explode(b){
   if(b.boom)return;b.boom=1;b.life=0;const B=b.t.blast,x=b.x,y=b.y;
   const kick=(o,rad,scale)=>{const dx=o.x-x,dy=o.y-y,d=Math.hypot(dx,dy);if(d>=B.R+rad)return 0;
     const f=Math.min(1,1-Math.max(0,d-rad)/B.R),a=d>.5?Math.atan2(dy,dx):rnd(0,6.283);o.vx+=Math.cos(a)*B.push*f*scale;o.vy+=Math.sin(a)*B.push*f*scale;return f};
-  for(const s of ships){if(!s.alive)continue;if(s.pod){if(Math.hypot(s.x-x,s.y-y)<B.R+POD_R)destroy(s,false,b.o);continue}
+  for(const s of ships){if(!s.alive)continue;if(s.pod){const f=kick(s,POD_R,POD_KICK);if(f)podHit(s,(O2HIT[b.t.id]||2)*f,b.o,0,0);continue}
     const f=kick(s,s.sh?SHIELD_R:SHIP_R,1);if(!f)continue;
     s.w+=rnd(-1,1)*SPIN_KICK*f*2;s.gl=.55;
     if(s.sh){ripples.push({s,ang:Math.atan2(y-s.y,x-s.x),t:0});sfx.clink(s.x,300,'granate')}else damage(s,B.dmg*f,b.o)}
@@ -573,7 +573,7 @@ function stepMissiles(){
     if(Math.hypot(m.x-CX,m.y-CY)<SUN_R+2){m.dead=true;burst(m.x,m.y,10,'fire',[255,200,90],70,.4,4);sfx.fizzle(m.x);continue}
     for(const s of ships){
       if(!s.alive||m.dead)continue;if(m.o===s.i&&m.age<.6)continue;
-      if(s.pod){if(Math.hypot(m.x-s.x,m.y-s.y)<POD_R+M.r){missileBoom(m,true);destroy(s,false,m.o)}continue}
+      if(s.pod){if(Math.hypot(m.x-s.x,m.y-s.y)<POD_R+M.r){missileBoom(m,true);podHit(s,O2HIT.rakete,m.o,(m.vx-s.vx)*M.m/POD_MASS,(m.vy-s.vy)*M.m/POD_MASS)}continue}
       const dx=m.x-s.x,dy=m.y-s.y,d=Math.hypot(dx,dy)||1;
       if(s.sh&&d<SHIELD_R+M.r){const nx=dx/d,ny=dy/d;let rx=m.vx-s.vx,ry=m.vy-s.vy;const vn=rx*nx+ry*ny;
         if(vn<0){const k=2*vn*M.m/SHIP_MASS;s.vx+=k*nx;s.vy+=k*ny;rx-=2*vn*nx;ry-=2*vn*ny;m.vx=s.vx+rx;m.vy=s.vy+ry;m.a=Math.atan2(ry,rx);
@@ -616,6 +616,15 @@ function updateParts(dt){
    als Wrack weiter. Die Kapsel hat keine Steuerung und 10 s Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus,
    das sich wie eine Lenkrakete zur Kapsel steuert. Andocken = weiterspielen ohne Punktverlust (ohne neuen Schleudersitz). */
 const POD_R=6,POD_O2=10,EJECT_TAP=.3;
+// Kapsel: Sauerstoff ist zugleich Lebensanzeige. Treffer kosten Sauerstoff (Sekunden je Waffe) und schieben die Kapsel weg.
+const POD_MASS=.3,POD_KICK=2,O2HIT={std:1.8,nadel:.35,granate:3,rakete:4,streu:1.5,mine:1.2};
+function podHit(s,cost,by,dvx,dvy){
+  if(!s.alive||!s.pod||dbgGod[s.i])return;
+  s.vx+=dvx;s.vy+=dvy;s.o2-=cost;s.hitT=.25;
+  burst(s.x,s.y,10,'spark',[255,235,200],180,.3,1,s.vx,s.vy);sfx.hit(s.x);
+  // Sauerstoff durch Treffer aufgebraucht: zählt wie ein Abschuss durch den Verursacher
+  if(s.o2<=0)destroy(s,false,by);
+}
 const DRONE={acc:260,turn:3.4,fuel:9};
 let hulks=[],drones=[];
 function eject(s){
@@ -634,7 +643,7 @@ function rescue(s,d){
 }
 function droneBoom(d){d.dead=true;burst(d.x,d.y,20,'fire',COL[d.o],110,.5,5);burst(d.x,d.y,16,'debris',COL[d.o],90,1.6,5,d.vx*.5,d.vy*.5);sfx.hit(d.x);const s=ships[d.o];if(s.drone===d)s.drone=null}
 function podStep(s){
-  s.o2-=DT;const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;s.x+=s.vx*DT;s.y+=s.vy*DT;edge(s,POD_R,.7);
+  s.o2-=DT;s.hitT=Math.max(0,s.hitT-DT);const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;s.x+=s.vx*DT;s.y+=s.vy*DT;edge(s,POD_R,.7);
   if((s.beepT-=DT)<=0){s.beepT=.15+.35*Math.max(0,s.o2)/POD_O2;sfx.o2beep(s.x,s.o2<3)}
   if(Math.hypot(s.x-CX,s.y-CY)<SUN_R+POD_R){destroy(s,true);return}
   if(s.o2<=0)destroy(s,false,-1,'Sauerstoff aus');
@@ -930,7 +939,7 @@ function drawPod(s,T){
   const c=COL[s.i],f=Math.max(0,s.o2)/POD_O2,low=s.o2<3;
   // Sauerstoff als schrumpfender Ring, unter 3 s rot blinkend
   ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(s.x,s.y,12,0,7);ctx.stroke();
-  ctx.strokeStyle=low?(Math.sin(T*14)>0?'rgba(255,80,80,.95)':'rgba(255,80,80,.35)'):rgba(c,.85);ctx.beginPath();ctx.arc(s.x,s.y,12,-Math.PI/2,-Math.PI/2+f*6.2832);ctx.stroke();
+  ctx.strokeStyle=s.hitT>0?'rgba(255,255,255,.95)':low?(Math.sin(T*14)>0?'rgba(255,80,80,.95)':'rgba(255,80,80,.35)'):rgba(c,.85);ctx.lineWidth=s.hitT>0?3:2;ctx.beginPath();ctx.arc(s.x,s.y,12,-Math.PI/2,-Math.PI/2+f*6.2832);ctx.stroke();
   const g=ctx.createRadialGradient(s.x-2,s.y-2,1,s.x,s.y,POD_R);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#8d96aa');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,POD_R,0,7);ctx.fill();
   ctx.strokeStyle=rgba(c,1);ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(s.x,s.y,POD_R-1.6,Math.PI*.15,Math.PI*.85);ctx.stroke();
