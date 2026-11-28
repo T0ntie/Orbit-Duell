@@ -189,12 +189,20 @@ der Host fliegt Spieler 1 (blau), der Gast Spieler 2 (orange).
 den Link in die Zwischenablage. Wer den Link öffnet, sieht „Einladung zu Raum ABCD“ und ist mit einem Klick auf
 „Beitreten“ im Spiel. Der Link zeigt immer auf den Spielserver, auch wenn der Host die Datei lokal geöffnet hat.
 
+**Vorhersage beim Gast:** Ohne Hilfe sähe der Gast sein eigenes Schiff um den Netzweg plus 0,1 s Glättung verspätet.
+Darum dreht er sein Schiff sofort mit den eigenen Tasten, und der eigene Schild erscheint sofort beim Drücken (wenn der
+Akku laut Host reicht). Dazu nummeriert der Gast seine Eingaben, der Host meldet mit jedem Zustand zurück, bis zu welcher
+Eingabe er gerechnet hat, und der Gast rechnet nur die noch unbekannte Drehung dazu und gleicht weich zum Host ab.
+Position, Schub, Schüsse, Treffer und Punkte entscheidet weiterhin allein der Host. Abschalten lässt sich die Vorhersage
+im Testmenü („Online-Vorhersage“, wird gespeichert; das Testmenü ist online gesperrt, also vorher lokal umstellen).
+
 ### Lokal testen (zwei Browserfenster auf einem Mac)
 
 ```bash
 cd server
 npm install        # einmalig, installiert die Websocket-Bibliothek ws
 npm start          # Server läuft auf http://localhost:8080/
+DELAY=40 npm start # wie oben, aber jede Nachricht wird 40 ms zurückgehalten (fühlt sich an wie eine weite Verbindung)
 ```
 
 1. http://localhost:8080/ in **zwei Fenstern nebeneinander** öffnen (nicht zwei Tabs im selben Fenster: ein verdeckter

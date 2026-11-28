@@ -166,7 +166,7 @@ h1 span{color:var(--sun)}
           <div class="dbgrow">Kapsel abwerfen:</div>
           <div class="dbgrow" id="dbgCaps"></div>
           <div class="dbgrow"><button class="dbtn" id="dbgFr">Frachter rufen</button><button class="dbtn" id="dbgFull">Voll ausrüsten</button><button class="dbtn" id="dbgKill">Gegner zerstören</button><button class="dbtn" id="dbgScore">Punkte auf 0</button></div>
-          <div class="dbgrow"><label><input type="checkbox" id="dbgGod"> Unverwundbar</label><label><input type="checkbox" id="dbgSlow"> Zeitlupe (halbe Geschwindigkeit)</label></div>
+          <div class="dbgrow"><label><input type="checkbox" id="dbgGod"> Unverwundbar</label><label><input type="checkbox" id="dbgSlow"> Zeitlupe (halbe Geschwindigkeit)</label><label><input type="checkbox" id="dbgPred"> Online-Vorhersage (Gast: Drehen und Schild sofort)</label></div>
           <div class="dbgrow" id="dbgMsg"></div>
         </div>
       </div>
@@ -1491,14 +1491,14 @@ opMute.onclick=()=>{initAudio();opMute.blur();opts.mute=!opts.mute;muteLook();st
 /* ---------- Testmenü (nur in der Pause; freischalten mit #debug in der Adresse oder Geheimwort "debug") ---------- */
 let debugOn=location.hash==='#debug',dbgP=0,timeScale=1;const dbgGod=[false,false];
 const dbgEl=document.getElementById('dbg'),dbgMsg=document.getElementById('dbgMsg'),tbadge=document.getElementById('tbadge');
-const dbgGodEl=document.getElementById('dbgGod'),dbgSlowEl=document.getElementById('dbgSlow');
+const dbgGodEl=document.getElementById('dbgGod'),dbgSlowEl=document.getElementById('dbgSlow'),dbgPredEl=document.getElementById('dbgPred');
 addEventListener('hashchange',()=>{if(location.hash==='#debug')setDebug(true)});
 function setDebug(on){debugOn=on;if(state==='pause')dbgEl.hidden=!on;dbgSync();if(on)dbgSay('Testmenü freigeschaltet')}
 function dbgSay(t){dbgMsg.textContent=t}
 function dbgSync(){
   [0,1].forEach(k=>document.getElementById('dbgP'+k).classList.toggle('sel',dbgP===k));
   document.getElementById('dbgP0').textContent=pname(0);document.getElementById('dbgP1').textContent=pname(1);
-  dbgGodEl.checked=dbgGod[dbgP];dbgSlowEl.checked=timeScale!==1;
+  dbgGodEl.checked=dbgGod[dbgP];dbgSlowEl.checked=timeScale!==1;dbgPredEl.checked=opts.pred!==false;
   tbadge.hidden=!(dbgGod[0]||dbgGod[1]||timeScale!==1);
 }
 document.getElementById('dbgCaps').innerHTML=Object.keys(CAPS).map(k=>`<button class="dbtn cap" data-k="${k}" style="--c:${rgba(CAPS[k].col,1)}">${esc(CAPS[k].name)}</button>`).join('');
@@ -1517,6 +1517,7 @@ dbgEl.addEventListener('click',e=>{
 });
 dbgGodEl.onchange=()=>{dbgGod[dbgP]=dbgGodEl.checked;dbgSync()};
 dbgSlowEl.onchange=()=>{timeScale=dbgSlowEl.checked?.5:1;dbgSync()};
+dbgPredEl.onchange=()=>{opts.pred=dbgPredEl.checked;store.set('od-opts',opts);dbgSay(opts.pred?'Online-Vorhersage an':'Online-Vorhersage aus (wie früher)')};
 /* ---------- Demo hinter dem Hauptmenü ---------- */
 const DEMO_IDLE=15000,demoHint=document.getElementById('demoHint');let lastInput=0;
 function fadeMenu(){ov.classList.add('fade');demoHint.classList.add('on');if(document.activeElement)document.activeElement.blur()}
@@ -1573,8 +1574,8 @@ function netMsg(m){
   else if(m.t==='peer'&&net.code&&(net.role==='host'||!online())){
     if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
     else if(net.role==='host'){net.remote=[];state='pause';netSay('Mitspieler ist weg','Die Verbindung zum Mitspieler ist abgebrochen.',[['Auf Mitspieler warten',hostWait],['Hauptmenü',leaveOnline]])}}
-  else if(m.t==='in'&&net.role==='host')net.remote[m.slot]=m.c||{};
-  else if(m.t==='st'&&net.role==='guest')net.buf.push(m);
+  else if(m.t==='in'&&net.role==='host'){net.remote[m.slot]=m.c||{};(net.ack||(net.ack=[]))[m.slot]=[m.q,simT]}
+  else if(m.t==='st'&&net.role==='guest'){net.buf.push(m);net.last=m}
   else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
 }
 function hostWait(note){if(!online()){state='menu';demo=true}const L=inviteLink();
@@ -1606,11 +1607,11 @@ function inviteMenu(c){net.invite=c;
 // Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
 function netBegin(role,slot){
   if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
-  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
+  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;net.last=null;net.hist=[];net.ack=[];net.pA=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
 }
 function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
 function netReset(){
-  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];
+  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;
   if(net.prevMode!=null){opts.mode=net.prevMode;opts.free=net.prevFree;net.prevMode=null}
   setNames();
 }
@@ -1625,7 +1626,8 @@ function hostFx(list){if(net.role==='host'&&list.length)net.ev.push(...list);ret
 function hostSend(){
   if(!net.ws||state==='menu'||state==='pause')return;
   const now=performance.now();if(now-net.lastSend<1000/NET_HZ)return;net.lastSend=now;
-  const st=JSON.stringify({t:'st',s:serializeState(),e:net.ev,free:!!opts.free},(k,v)=>k==='tr'?undefined:typeof v==='number'?Math.round(v*100)/100:v);
+  const ack=(net.ack||[]).map(a=>a&&[a[0],simT-a[1]]);
+  const st=JSON.stringify({t:'st',s:serializeState(),e:net.ev,free:!!opts.free,ack},(k,v)=>k==='tr'?undefined:typeof v==='number'?Math.round(v*100)/100:v);
   net.ev=[];if(net.ws.readyState===1)net.ws.send(st);
 }
 /* Gast: Glättung. Der Gast zeigt das Spiel NET_DELAY Sekunden hinter dem neuesten Zustand des Hosts und rechnet die
@@ -1647,9 +1649,33 @@ function guestLerp(nx){
     live.forEach((o,i)=>{const p=A[L][i];if(p)move(o,p,M.get(p.id),ang)})}
   if(fr&&A.fr&&B.fr)move(fr,A.fr,B.fr,0);
 }
+/* Gast: Vorhersage fürs eigene Schiff (Drehen und Schild). Der Gast zeigt sein Schiff sonst um Netzweg plus Glättung
+   verspätet. Darum dreht er es sofort mit den eigenen Tasten und gleicht nur sanft zum Host ab. Grundlage ist der
+   neueste Host-Zustand: Er meldet in ack, bis zu welcher Eingabe (Nummer q) er gerechnet hat und seit wie vielen
+   Sekunden diese gilt. Die Drehung, die der Host noch nicht kennen kann, rechnet der Gast aus seinen eigenen Eingaben
+   dazu. Der Schild erscheint sofort beim Drücken, sofern der Akku laut Host reicht. Treffer, Position, Schub und
+   Schüsse bleiben beim Host. Abschalten: Testmenü „Online-Vorhersage“ (opts.pred). */
+const PRED_MAX=.6;
+function guestPredict(dt,c,now){
+  const s=ships[net.slot],L=net.last,b=L&&L.s.ships[net.slot];
+  if(opts.pred===false||!s||!b||!s.alive||s.pod||!b.alive||b.pod||state!=='play'){net.pA=null;return}
+  // Drehung, die der Host im neuesten Zustand noch nicht kennt
+  const H=net.hist||[],a=L.ack&&L.ack[net.slot];let i=a?H.findIndex(h=>h.q===a[0]):0,sum=0,tot=0;if(i<0)i=0;
+  for(let j=i;j<H.length;j++){let d=(j+1<H.length?H[j+1].t:now)-H[j].t;if(a&&j===i)d-=a[1];d=Math.max(0,d);
+    d=Math.min(d,PRED_MAX-tot);if(d<=0)break;tot+=d;sum+=H[j].rot*d}
+  const goal=b.a+sum*ROT,rot=(c.right?1:0)-(c.left?1:0);
+  // sofort mit den eigenen Tasten drehen, dabei weich zum vorhergesagten Winkel ziehen (große Abweichung: springen)
+  if(net.pA==null||Math.abs(angDiff(goal,net.pA))>1)net.pA=goal;
+  else{net.pA+=rot*ROT*dt;net.pA+=angDiff(goal,net.pA)*Math.min(1,dt*8)}
+  s.a=net.pA;
+  // Schild: eigene Taste zählt sofort; Einschaltschild nach der Rückkehr und Auto-Schild kommen weiter vom Host
+  s.sh=(!!c.shield&&!b.lock&&b.bat>0)||b.spawnT>0||!!b.autoSh;
+}
 function guestFrame(dt,pl){
   const c=inp[net.slot]||{},js=JSON.stringify(c),now=performance.now();
-  if(js!==net.lastIn||now-net.lastInT>250){net.lastIn=js;net.lastInT=now;netSend({t:'in',c})}
+  net.clk=(net.clk||0)+dt; // Uhr der Bilder (wie die Simulationsuhr des Hosts), für die Vorhersage
+  if(js!==net.lastIn||now-net.lastInT>250){net.lastIn=js;net.lastInT=now;const q=net.q=(net.q||0)+1;
+    (net.hist||(net.hist=[])).push({q,rot:(c.right?1:0)-(c.left?1:0),t:net.clk});if(net.hist.length>200)net.hist.shift();netSend({t:'in',c,q})}
   if(net.buf.length){
     // Anzeigezeit läuft mit der Uhr und wird sanft an "neuester Zustand minus Verzögerung" angeglichen
     const target=net.buf[net.buf.length-1].s.simT-NET_DELAY;
@@ -1658,6 +1684,7 @@ function guestFrame(dt,pl){
     while(net.buf.length&&net.buf[0].s.simT<=net.rT)guestApply(net.buf.shift());
   }
   if(net.cur&&net.buf.length)guestLerp(net.buf[0]);
+  guestPredict(dt,c,net.clk);
   for(let n=Math.round(dt/DT);n>0;n--){stepN++;ambientFx();
     if(stepN%3===0)for(const b of bullets){b.tr.push(b.x,b.y);if(b.tr.length>16)b.tr.splice(0,2)}}
   updateParts(dt);
