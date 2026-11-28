@@ -51,6 +51,18 @@ So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nad
 Am Rand verlieren sie 70 % ihrer Geschwindigkeit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
+### Schleudersitz
+- Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn (mind. 130 px von der Sonne)
+  geschleudert, das Schiff fliegt als brennendes Wrack weiter. Der Vorrat ist verloren.
+- Die Kapsel ist nicht steuerbar und hat 10 s Sauerstoff (schrumpfender Ring, Signalton, unter 3 s rot)
+- Ist kein Frachter im Feld, kommt sofort einer. Er setzt ein leeres Ersatzschiff aus, das sich selbst zur Kapsel
+  lenkt (Abfangpunkt, weicht der Sonne aus). Andocken = weiterspielen ohne Punktverlust, frisch ausgerüstet.
+- Kapsel abgeschossen: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst. Ersatzschiff abgeschossen:
+  kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: ein Punkt Abzug.
+- Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
+- Computer-Gegner steigt bei aussichtslosem Sonnenkurs oder fast zerstört ohne Schild aus, mit einer Wahrscheinlichkeit
+  je Stufe: Rookie 15 %, Kadett 50 %, Pilot 85 %, Ass 97 % (einmal gewürfelt pro Notlage).
+
 ### Streubombe
 - Fliegt wie eine Granate (3 Stück pro Kapsel, Vorrat höchstens 6)
 - Fernzünder: erneuter Druck auf die Feuertaste zündet alle eigenen Streubomben im Flug, sonst nach 3 s oder bei Kontakt
@@ -109,10 +121,16 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 | Drehen | A / D | ← / → |
 | Feuer | Shift links | Shift rechts |
 | Schild | S | ↓ |
+| Schleudersitz | S doppelt tippen | ↓ doppelt tippen |
 | Munition / Raketen wählen | Q | Enter |
 
 Pause mit Esc oder P. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
 dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werden erkannt (nicht getestet).
+
+## Grundsatz für die Computer-Stufen
+
+Schwächere Stufen machen das Richtige seltener, aber nie gar nicht: Verhalten wird über Wahrscheinlichkeiten je Stufe
+gesteuert, damit auch der Rookie gelegentlich richtig reagiert.
 
 ## Anpassen
 
