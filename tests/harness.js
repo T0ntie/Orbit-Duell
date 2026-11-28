@@ -13,6 +13,16 @@ const { JSDOM } = require('jsdom');
 
 const GAME = path.join(__dirname, '..', 'Orbit-Duell.html');
 
+// kleiner Zufallsgenerator mit Startwert (für reproduzierbare Läufe)
+function mulberry32(a) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function load(opts = {}) {
   const html = fs.readFileSync(opts.file || GAME, 'utf8');
   const dom = new JSDOM(html, { runScripts: 'outside-only' });
@@ -35,6 +45,8 @@ function load(opts = {}) {
   const end = src.lastIndexOf('}');
   if (end < 0) throw new Error('Spielskript nicht erkannt');
   src = src.slice(0, end) + '\nwindow.__peek=(e)=>eval(e);\n' + src.slice(end);
+  // seed: fester Startwert für Math.random, dann läuft jede Partie bei gleichen Eingaben exakt gleich ab
+  if (opts.seed != null) w.Math.random = mulberry32(opts.seed);
   w.eval(src);
 
   const run = (frames = 1) => {
@@ -87,4 +99,4 @@ function suite(name) {
   return { check, info, results };
 }
 
-module.exports = { load, suite, GAME };
+module.exports = { load, suite, GAME, mulberry32 };
