@@ -35,6 +35,9 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `demo.test.js` | Demo hinter dem Hauptmenü: Ass gegen Ass läuft endlos, Menü blendet nach 15 s oder per Esc/Klick aus, erste Taste holt es zurück, Bahnvorschau, Spielstart und Hauptmenü wechseln korrekt |
 | `special.test.js` | Spezial-Ausrüstung: Anzeige und Ablauf, Auto-Schild wehrt ab, Zielhilfe korrigiert Schüsse |
 | `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz- und Minen-Wahrscheinlichkeit je Stufe, Turnier Computer gegen Computer (höhere Stufe gewinnt) |
+| `state.test.js` | Spielzustand als Paket: `serializeState()`/`applyState()` hin und zurück, Partie mit ständigem Übertragen verläuft identisch |
+| `fx.test.js` | Effekte als Ereignisliste: Partie ohne Effekte verläuft exakt gleich, Ereignisse sind reine Daten (JSON) |
+| `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 
 ## So funktioniert es
 
@@ -72,6 +75,17 @@ Neue Testdateien heißen `*.test.js` und werden von `run-all.js` automatisch mit
 - **Beobachtungszeit:** Wer Lebensdauern misst, muss Objekte ausklammern, die kurz vor Ende entstanden sind.
 - **Zahlen in Ausdrücken:** Werte, die in `peek`-Ausdrücke eingesetzt werden, in Klammern setzen (`(${x})`),
   sonst entstehen bei negativen Zahlen Ausdrücke wie `a--1`.
+
+## Fingerabdruck einer Partie (für Umbauten)
+
+`load({ seed })` setzt einen festen Startwert für den Zufall, dann läuft jede Partie bei gleichen Eingaben exakt gleich ab.
+`trace.js` spielt damit feste Szenarien und gibt Prüfsummen des Spielzustands aus. Bei einem reinen Umbau müssen die
+Ausgaben vorher und nachher gleich sein:
+
+```bash
+git show HEAD:Orbit-Duell.html > /tmp/alt.html
+node tests/trace.js /tmp/alt.html > /tmp/a.txt && node tests/trace.js > /tmp/b.txt && diff /tmp/a.txt /tmp/b.txt
+```
 
 ## Screenshots
 

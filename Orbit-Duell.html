@@ -21,12 +21,13 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;font-weight:70
 h1 span{color:var(--sun)}
 .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
 .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:6px 16px}
+.side{display:grid;gap:5px}
 .pl{display:grid;gap:5px}
-.pl.p2{text-align:right}
+.r .pl{text-align:right}
 .nm{font-weight:600;font-size:17px;display:flex;gap:10px;align-items:center}
-.p2 .nm{justify-content:flex-end}
+.r .nm{justify-content:flex-end}
 .am{font:500 13px "Chakra Petch",sans-serif;color:var(--ink);background:#161b3a;border:1px solid #2b3366;border-radius:6px;padding:1px 8px;white-space:nowrap}
-.p1 .nm{color:var(--p1)}.p2 .nm{color:var(--p2)}
+.nm{color:var(--c)}
 .wins{display:inline-flex;gap:4px}
 .wins i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor;opacity:.6}
 .wins i.on{background:currentColor;opacity:1}
@@ -108,9 +109,9 @@ h1 span{color:var(--sun)}
   <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Abschüsse schafft, gewinnt. Braucht eine Tastatur oder zwei Gamepads.</p>
 
   <div class="hud">
-    <div class="pl p1"><div class="nm"><span id="nm0">Spieler 1</span> <span class="ej" id="ej0" title="Schleudersitz bereit"></span> <span class="bf" id="bf0"></span> <span class="wins" id="w0"></span> <span class="am" id="am0"></span></div></div>
+    <div class="side" id="hudL"></div>
     <div class="mid"><strong id="score">0 : 0</strong> bis 5 <span class="tbadge" id="tbadge" hidden>TEST</span></div>
-    <div class="pl p2"><div class="nm"><span class="am" id="am1"></span> <span class="wins" id="w1"></span> <span class="bf" id="bf1"></span> <span class="ej" id="ej1" title="Schleudersitz bereit"></span> <span id="nm1">Spieler 2</span></div></div>
+    <div class="side r" id="hudR"></div>
   </div>
 
   <div class="arena" id="arena">
@@ -191,7 +192,7 @@ const FUEL_TIME=8;              // Sekunden Dauerschub mit vollem Tank
 const FUEL_RESTART=.2;          // leerer Tank: ab diesem Stand geht der Antrieb wieder
 const FUEL_BASE=.015,FUEL_SOLAR=.35,SOLAR_R=130; // Aufladung pro Sekunde: Grundwert + Sonnenenergie (näher = schneller)
 const fuelRate=r=>FUEL_BASE+FUEL_SOLAR*(SOLAR_R/Math.max(r,SUN_R+SHIP_R))**2;
-const COL=[[63,216,255],[255,138,61]];
+const COL=[[63,216,255],[255,138,61],[120,150,255],[235,235,245],[90,230,190],[255,215,90]]; // Spieler 1, 2, weitere für mehr Schiffe
 const ACTIONS=['thrust','left','right','fire','shield','ammo'];
 const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild',ammo:'Munition'};
 const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS',ammo:'KeyQ'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown',ammo:'Enter'}];
@@ -221,11 +222,12 @@ if(opts.human!==0&&opts.human!==1)opts.human=0;
 if(!Array.isArray(opts.cvc)||!opts.cvc.every(d=>DIFF[d]))opts.cvc=['ass','rookie'];
 // mode: 'bot' (Mensch gegen Computer), 'duo' (2 Spieler), 'cvc' (Computer gegen Computer)
 // demo = Ass gegen Ass läuft hinter dem Hauptmenü (eigener Zustand, ändert keine Einstellungen)
-let demo=false;
-const isBot=k=>demo||opts.mode==='cvc'||(opts.mode==='bot'&&k!==opts.human);
-const diffOf=k=>demo?'ass':opts.mode==='cvc'?opts.cvc[k]:opts.diff;
+let demo=false,nShips=2; // nShips = Anzahl Schiffe (Standard 2)
+// lokal gibt es zwei Tastatur-Belegungen: Schiffe ab Nummer 3 fliegt immer der Computer
+const isBot=k=>demo||opts.mode==='cvc'||k>=2||(opts.mode==='bot'&&k!==opts.human);
+const diffOf=k=>demo?'ass':opts.mode==='cvc'?opts.cvc[k]||opts.diff:opts.diff;
 const simOn=()=>state==='play'||state==='roundEnd'||(demo&&state==='menu');
-const pname=k=>demo?`Computer ${k+1} (Ass)`:opts.mode==='cvc'?`Computer ${k+1} (${DIFF[opts.cvc[k]].name})`:isBot(k)?`Computer (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
+const pname=k=>demo?`Computer ${k+1} (Ass)`:opts.mode==='cvc'?`Computer ${k+1} (${DIFF[diffOf(k)].name})`:isBot(k)?`Computer${nShips>2?' '+(k+1):''} (${DIFF[opts.diff].name})`:`Spieler ${k+1}`;
 
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovP=document.getElementById('ovP'),ovB=document.getElementById('ovB');
@@ -350,15 +352,21 @@ const sfx={
 };
 function updateLoops(){
   if(!AC||!loops.length)return;const t=AC.currentTime,run=simOn();
-  ships.forEach((s,k)=>{const L=loops[k];L.g.gain.setTargetAtTime(run&&s.alive&&s.thr?.16:0,t,.03);L.f.frequency.setTargetAtTime(420+vrand()*200,t,.05);
+  ships.forEach((s,k)=>{const L=loops[k];if(!L)return;L.g.gain.setTargetAtTime(run&&s.alive&&s.thr?.16:0,t,.03);L.f.frequency.setTargetAtTime(420+vrand()*200,t,.05);
     L.hg.gain.setTargetAtTime(run&&s.alive&&s.sh?.016:0,t,.04);
     if(run&&s.alive&&s.sh&&vrand()<.3)noise(t,vrnd(.008,.025),'highpass',vrnd(2500,5000),vrnd(.02,.07),s.x);if(L.p)L.p.pan.setTargetAtTime((s.x/W)*1.6-.8,t,.05)});
 }
 
 /* ---------- Spielzustand ---------- */
 const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
-const ships=[mkShip(0),mkShip(1)];
-let bullets=[],parts=[],ripples=[],wins=[0,0],state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
+// Schiffe als Liste: nShips Stück (Standard 2), Nummer i = Index in ships, wins[i] = Punkte von Schiff i
+const ships=Array.from({length:nShips},(_,k)=>mkShip(k));
+const zeroWins=()=>Array(nShips).fill(0);
+let bullets=[],parts=[],ripples=[],wins=zeroWins(),state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[];
+// Gegner eines Schiffs: der nächste lebende andere (gemessen ab x,y), sonst irgendein anderer (der dann nicht lebt)
+function foe(s,x=s.x,y=s.y){let best=null,bd=Infinity;
+  for(const o of ships){if(o===s)continue;if(!best)best=o;if(!o.alive)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<bd){bd=d;best=o}}
+  return best}
 
 /* Effekte (Sound, Partikel, Wellen, Wackeln) erzeugt die Simulation nicht selbst, sie meldet sie nur als Ereignis:
    fx('burst',...), fx('sfx',name,...), fx('ripple',schiff,winkel), fx('ring',x,y,R), fx('shake',stärke[,setzen]).
@@ -377,15 +385,18 @@ function fx(...e){fxQueue.push(e)}
 function takeFx(){const q=fxQueue;fxQueue=[];return q}
 function playFx(list){for(const e of list)FX[e[0]](...e.slice(1))}
 const hasAmmo=(s,j)=>{const A=AMMO[j];return !A.mag||opts.free||s.inv[A.id]>0};
+// Startplätze gleichmäßig auf einem Kreis, alle im selben Drehsinn (bei 2 Schiffen links und rechts der Sonne)
 function placeShips(){
-  const r=260,v=Math.sqrt(GM/r);
-  ships.forEach((s,k)=>{Object.assign(s,mkShip(k));const dx=k?r:-r;s.x=CX+dx;s.y=CY;s.vx=0;s.vy=(k?1:-1)*v;s.a=Math.atan2(s.vy,s.vx)});
+  ships.length=nShips;const r=260,v=Math.sqrt(GM/r),q=x=>Math.round(x*1e12)/1e12; // gerundet, damit 0 genau 0 ist
+  for(let k=0;k<nShips;k++){const s=ships[k]=Object.assign(ships[k]||mkShip(k),mkShip(k)),th=Math.PI+k*2*Math.PI/nShips,c=q(Math.cos(th)),sn=q(Math.sin(th));
+    s.x=CX+c*r;s.y=CY+sn*r;s.vx=-sn*v;s.vy=c*v;s.a=Math.atan2(s.vy,s.vx)}
 }
-function newMatch(){wins=[0,0];endT=0;placeShips();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
+function newMatch(){endT=0;placeShips();wins=zeroWins();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
 const RESPAWN_T=3,SPAWN_SHIELD_T=2;
-// Rückkehr nach einem Abschuss: frisch ausgerüstet, stabile Bahn gegenüber dem Gegner, Schild für 2 s an
+// Rückkehr nach einem Abschuss: frisch ausgerüstet, stabile Bahn gegenüber den Gegnern (ihrem Mittelpunkt), Schild für 2 s an
 function respawn(s){
-  const e=ships[1-s.i],ang=e.alive?Math.atan2(e.y-CY,e.x-CX)+Math.PI:rnd(0,6.283),r=260,v=Math.sqrt(GM/r);
+  const en=ships.filter(o=>o!==s&&o.alive),mx=en.reduce((a,o)=>a+o.x,0)/en.length,my=en.reduce((a,o)=>a+o.y,0)/en.length;
+  const ang=en.length?Math.atan2(my-CY,mx-CX)+Math.PI:rnd(0,6.283),r=260,v=Math.sqrt(GM/r);
   Object.assign(s,mkShip(s.i));s.x=CX+Math.cos(ang)*r;s.y=CY+Math.sin(ang)*r;
   s.vx=-(s.y-CY)/r*v;s.vy=(s.x-CX)/r*v;s.a=Math.atan2(s.vy,s.vx);s.spawnT=SPAWN_SHIELD_T;
   fx('burst',s.x,s.y,24,'fire',COL[s.i],80,.5,4);fx('sfx','start');
@@ -408,12 +419,12 @@ function destroy(s,sun,by,why){
   // Punkte: nur ein echter Abschuss (Geschoss oder Rammen des Gegners) zählt für den Gegner,
   // selbst verschuldet (Sonne, eigenes Geschoss, Frachter) kostet einen eigenen Punkt
   const k=!sun&&by!=null&&by>=0&&by!==s.i?by:null;
-  if(k!=null){wins[k]++;msg={text:`${pname(k)} trifft · ${wins[0]} : ${wins[1]}`,t:2.2}}
+  if(k!=null){wins[k]++;msg={text:`${pname(k)} trifft · ${wins.join(' : ')}`,t:2.2}}
   else{const had=wins[s.i];wins[s.i]=Math.max(0,had-1);msg={text:`${pname(s.i)} ${why||(sun?'verglüht':'zerstört sich selbst')}${had>0?' · 1 Punkt Abzug':''}`,t:2.4}}
   // das Wrack wirft eine Kapsel aus dem Vorrat ab (die Sorte, von der am meisten da ist)
   if(!sun){const ids=AMMO.filter(A=>A.mag&&s.inv[A.id]>0).sort((a,b)=>s.inv[b.id]/b.mag-s.inv[a.id]/a.mag);
     if(ids.length)dropCap(s.x,s.y,s.vx*.8+rnd(-20,20),s.vy*.8+rnd(-20,20),ids[0].id)}
-  if(demo){wins=[0,0];msg=null}
+  if(demo){wins=zeroWins();msg=null}
   if(!demo&&k!=null&&wins[k]>=WIN){state='roundEnd';endT=2.6}else s.respT=RESPAWN_T;
 }
 
@@ -472,8 +483,8 @@ function step(){
     s.hitT=Math.max(0,s.hitT-DT);s.collT=Math.max(0,s.collT-DT);
     if(Math.hypot(s.x-CX,s.y-CY)<SUN_R+SHIP_R-4)destroy(s,true);
   }
-  // Schiff gegen Schiff
-  const [A,B]=ships;
+  // Schiff gegen Schiff (alle Paare)
+  for(let i=0;i<ships.length;i++)for(let j=i+1;j<ships.length;j++){const A=ships[i],B=ships[j];
   if(A.alive&&B.alive&&!A.pod&&!B.pod){
     const ra=A.sh?SHIELD_R:SHIP_R,rb=B.sh?SHIELD_R:SHIP_R,dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;
     if(d<ra+rb){const nx=dx/d,ny=dy/d,vn=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny,ov2=(ra+rb-d)/2;
@@ -484,7 +495,7 @@ function step(){
           if(A.sh||B.sh)fx('sfx','clink',mx,-vn);else fx('sfx','crunch',mx);
           fx('burst',mx,my,14,'spark',[255,230,190],180,.4,1);A.collT=B.collT=.15;
           if(A.sh)fx('ripple',A.i,Math.atan2(ny,nx));if(B.sh)fx('ripple',B.i,Math.atan2(-ny,-nx))}}}
-  }
+  }}
   // Geschosse
   for(const b of bullets){
     b.age+=DT;b.life-=DT;if(b.t.blast&&b.life<=0&&!b.boom){explode(b);continue}
@@ -496,10 +507,10 @@ function step(){
     edge(b,b.t.r,b.t.bounce||.9);
     if(b.t.cluster&&!b.t.mine&&(b.beepT=(b.beepT||0)-DT)<=0){b.beepT=.3;fx('sfx','beep',b.x)}
     if(b.t.mine&&b.age>b.t.mine.arm){
-      // Freund-Feind-Kennung: nur das gegnerische Schiff (oder seine Rettungskapsel) löst aus
-      const e=ships[1-b.o];if(e.alive){const d=Math.hypot(e.x-b.x,e.y-b.y);
-        if(d<b.t.mine.trig){explode(b);continue}
-        if(d<140&&(b.tickT=(b.tickT||0)-DT)<=0){b.tickT=.12+d/140*.3;fx('sfx','tick',b.x)}}}
+      // Freund-Feind-Kennung: nur gegnerische Schiffe (oder ihre Rettungskapseln) lösen aus
+      let d=Infinity;for(const e of ships)if(e.i!==b.o&&e.alive)d=Math.min(d,Math.hypot(e.x-b.x,e.y-b.y));
+      if(d<b.t.mine.trig){explode(b);continue}
+      if(d<140&&(b.tickT=(b.tickT||0)-DT)<=0){b.tickT=.12+d/140*.3;fx('sfx','tick',b.x)}}
     if(Math.hypot(b.x-CX,b.y-CY)<SUN_R){b.life=0;fx('burst',b.x,b.y,5,'fire',[255,200,90],60,.3,3);continue}
     for(const s of ships){
       if(!s.alive||b.life<=0)continue;if(b.o===s.i&&b.age<.35)continue;
@@ -582,7 +593,7 @@ function stepMissiles(){
   for(const m of missiles){
     if(m.dead)continue;
     m.age+=DT;m.life-=DT;if(m.life<=0){missileBoom(m,false);continue}
-    const e=ships[1-m.o],g=grav(m.x,m.y);m.thr=false;m.lead=null;
+    const e=foe(ships[m.o],m.x,m.y),g=grav(m.x,m.y);m.thr=false;m.lead=null;
     if(m.fuel>0&&e.alive){
       // Abfangpunkt: wo ist der Gegner, wenn die Rakete ungefähr dort ankommt?
       const dx=e.x-m.x,dy=e.y-m.y,d=Math.hypot(dx,dy),sp=Math.hypot(m.vx,m.vy),t=Math.min(2,d/Math.max(120,sp+60));
@@ -663,7 +674,7 @@ function threatTime(s){
 }
 // Zielhilfe: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
 function updateAim(s){
-  const e=ships[1-s.i];if(!e.alive){s.aimSol=null;return}
+  const e=foe(s);if(!e.alive){s.aimSol=null;return}
   if(simT<(s.aimNext||0))return;s.aimNext=simT+.1;
   const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));s.aimSol={a:A.a,m:A.m};
 }
@@ -865,7 +876,7 @@ function applyState(st){
   st=clone(st);
   ({state,simT,stepN,endT,frT,wins,msg,missiles,hulks,drones,caps,fr}=st);
   bullets=st.bullets.map(b=>Object.assign(b,{t:AMMO[b.t]}));
-  ships.length=st.ships.length;
+  ships.length=nShips=st.ships.length;
   st.ships.forEach((d,k)=>{ships[k]=Object.assign(mkShip(k),d,{drone:d.drone>=0?drones[d.drone]:null})});
 }
 
@@ -1120,7 +1131,8 @@ function draw(){
    Er rechnet Flugbahnen unter Schwerkraft voraus, um zu zielen, auszuweichen und Treffer abzuwehren. */
 // jeder Computer-Gegner hat sein eigenes Gedächtnis (wichtig für Computer gegen Computer)
 const mkBot=()=>({next:0,aim:null,miss:1e9,danger:false,fireOK:true,seen:new WeakMap(),shieldOn:false});
-const bots=[mkBot(),mkBot()];
+const bots=[];
+const bot=i=>bots[i]||(bots[i]=mkBot());
 const angDiff=(a,b)=>{let d=(a-b)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return d};
 function path(x,y,vx,vy,n,h){const p=[];for(let k=0;k<n;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;if((x-CX)**2+(y-CY)**2<(SUN_R+6)**2){p.dead=true;break}p.push(x,y)}return p}
 function shotMiss(s,ang,ep){
@@ -1131,7 +1143,7 @@ function shotMiss(s,ang,ep){
   return best;
 }
 function incoming(s,D){
-  const B=bots[s.i];
+  const B=bot(s.i);
   // kürzeste Zeit bis zu einem Treffer, den der Bot "bemerkt" hat (Reaktionszeit + Aufmerksamkeit)
   let tmin=9;
   for(const b of bullets){
@@ -1150,8 +1162,7 @@ function incoming(s,D){
     let q=B.seen.get(m);if(!q){q={t:simT,ok:Math.random()<D.shield};B.seen.set(m,q)}
     if(q.ok&&simT-q.t>=D.react*.6)tmin=Math.min(tmin,t);
   }
-  const e=ships[1-s.i];
-  if(e.alive){const dx=e.x-s.x,dy=e.y-s.y,rvx=e.vx-s.vx,rvy=e.vy-s.vy,rv2=rvx*rvx+rvy*rvy;
+  for(const e of ships)if(e!==s&&e.alive){const dx=e.x-s.x,dy=e.y-s.y,rvx=e.vx-s.vx,rvy=e.vy-s.vy,rv2=rvx*rvx+rvy*rvy;
     if(rv2>80*80){const t=-(dx*rvx+dy*rvy)/rv2;if(t>0&&t<.6){const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my<(2*SHIP_R+6)**2&&Math.random()<D.shield)tmin=Math.min(tmin,t)}}}
   return tmin;
 }
@@ -1191,7 +1202,7 @@ function pickCapsule(s,D){
 }
 // Munitionswahl je nach Lage (nur was vorhanden ist)
 function chooseAmmo(s,e,D){
-  const B=bots[s.i];
+  const B=bot(s.i);
   if(!D.smart)return AMMO_DEFAULT;
   const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
   // Lenkrakete auf mittlere bis große Distanz, mit Pause zwischen zwei Raketen
@@ -1215,7 +1226,7 @@ function aimAt(s,ep){
   return{a:bA,m:bM};
 }
 function botInput(s,e){
-  const B=bots[s.i];
+  const B=bot(s.i);
   const D=DIFF[diffOf(s.i)],c={thrust:false,left:false,right:false,fire:false,shield:false,ammo:false,eject:false};
   if(!s.alive||s.pod)return c;
   if(simT>=B.next){
@@ -1278,16 +1289,25 @@ function botInput(s,e){
 }
 
 /* ---------- HUD und Overlay ---------- */
-const bfEl=[0,1].map(k=>document.getElementById('bf'+k)),ejEl=[0,1].map(k=>document.getElementById('ej'+k)),amEl=[0,1].map(k=>document.getElementById('am'+k)),wEl=[0,1].map(k=>document.getElementById('w'+k)),scoreEl=document.getElementById('score');
-let lastWins='';
+// Anzeige je Schiff: gerade Nummern links, ungerade rechts (bei 2 Schiffen wie gewohnt Spieler 1 links, Spieler 2 rechts)
+const scoreEl=document.getElementById('score');
+let bfEl=[],ejEl=[],amEl=[],wEl=[],hudN=0,lastWins='';
+function buildHud(){
+  const L=[],R=[];
+  ships.forEach((s,k)=>{const f=[`<span id="nm${k}">${esc(pname(k))}</span>`,`<span class="ej" id="ej${k}" title="Schleudersitz bereit"></span>`,`<span class="bf" id="bf${k}"></span>`,`<span class="wins" id="w${k}"></span>`,`<span class="am" id="am${k}"></span>`];
+    (k%2?R:L).push(`<div class="pl p${k+1}" style="--c:${rgba(COL[k%COL.length],1)}"><div class="nm">${(k%2?f.reverse():f).join(' ')}</div></div>`)});
+  document.getElementById('hudL').innerHTML=L.join('');document.getElementById('hudR').innerHTML=R.join('');
+  const el=p=>ships.map((s,k)=>document.getElementById(p+k));bfEl=el('bf');ejEl=el('ej');amEl=el('am');wEl=el('w');hudN=ships.length;lastWins='';
+}
 function hud(pl){
+  if(hudN!==ships.length)buildHud();
   ships.forEach((s,k)=>{ejEl[k].classList.toggle('off',!s.alive||s.pod||s.ejectUsed);
     const bt=s.alive&&!s.pod?Object.keys(BUFF).filter(b=>s[b]>0).map(b=>`${BUFF[b].name} ${Math.ceil(s[b])}`).join(' · '):'';if(bfEl[k].textContent!==bt)bfEl[k].textContent=bt;
     if(s.pod){const t=`Rettungskapsel · ${Math.max(0,Math.ceil(s.o2))} s`;if(amEl[k].textContent!==t)amEl[k].textContent=t;return}
     const cnt=j=>AMMO[j].mag&&!opts.free?' '+s.inv[AMMO[j].id]:'';
     let t=AMMO[s.ammo].name+cnt(s.ammo);AMMO.forEach((A,j)=>{if(j!==s.ammo&&A.mag&&!opts.free&&s.inv[A.id]>0)t+=' · '+A.name+cnt(j)});
     if(amEl[k].textContent!==t)amEl[k].textContent=t});
-  const w=demo?'demo':wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=demo?'Demo':`${wins[0]} : ${wins[1]}`}
+  const w=demo?'demo':wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=demo?'Demo':wins.join(' : ')}
   for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
 }
@@ -1299,11 +1319,11 @@ function overlay(title,text,buttons){
   ov.hidden=false;
 }
 function pause(){state='pause';overlay('Pause','Esc oder P setzt das Spiel fort.',[['Weiter',resume],['Neues Match',newMatch],['Hauptmenü',menu]]);dbgEl.hidden=!debugOn;dbgSync()}
-function setNames(){[0,1].forEach(k=>document.getElementById('nm'+k).textContent=pname(k));renderKeys()}
+function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>document.getElementById('nm'+k).textContent=pname(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
-function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots[0]=mkBot();bots[1]=mkBot();setNames();newMatch()}
-function menu(){state='menu';demo=true;bots[0]=mkBot();bots[1]=mkBot();wins=[0,0];msg=null;placeShips();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
+function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
+function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
   overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]]);ov.classList.add('demo')}
 const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
 const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;
@@ -1327,7 +1347,7 @@ function dbgSync(){
 }
 document.getElementById('dbgCaps').innerHTML=Object.keys(CAPS).map(k=>`<button class="dbtn cap" data-k="${k}" style="--c:${rgba(CAPS[k].col,1)}">${esc(CAPS[k].name)}</button>`).join('');
 dbgEl.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const s=ships[dbgP],e2=ships[1-dbgP];b.blur();
+  const b=e.target.closest('button');if(!b)return;const s=ships[dbgP],e2=foe(s);b.blur();
   if(b.dataset.p!=null){dbgP=+b.dataset.p;dbgSync();return}
   if(b.dataset.k){
     // Kapsel in einer Umlaufbahn direkt vor dem Schiff abwerfen
@@ -1337,7 +1357,7 @@ dbgEl.addEventListener('click',e=>{
   if(b.id==='dbgFull'){if(!s.alive||s.pod){dbgSay('Schiff gerade nicht im Spiel');return}
     AMMO.forEach(A=>{if(A.mag)s.inv[A.id]=A.cap});Object.assign(s,{hp:100,fuel:1,fuelLock:false,bat:1,lock:false,ejectUsed:false});dbgSay(`${pname(dbgP)} voll ausgerüstet`);return}
   if(b.id==='dbgKill'){if(!e2.alive){dbgSay('Gegner ist gerade nicht im Spiel');return}const w=[...wins];destroy(e2,false,-1,'__dbg');wins=w;msg={text:'Testmenü: Gegner zerstört',t:1.5};dbgSay('Gegner zerstört (ohne Punkte)');return}
-  if(b.id==='dbgScore'){wins=[0,0];dbgSay('Punkte zurückgesetzt');return}
+  if(b.id==='dbgScore'){wins=zeroWins();dbgSay('Punkte zurückgesetzt');return}
 });
 dbgGodEl.onchange=()=>{dbgGod[dbgP]=dbgGodEl.checked;dbgSync()};
 dbgSlowEl.onchange=()=>{timeScale=dbgSlowEl.checked?.5:1;dbgSync()};
@@ -1356,7 +1376,7 @@ function frame(t){
   const dt=Math.min(.05,(t-last)/1000)*timeScale;last=t;
   const pl=pads(),run=simOn();
   // im Solo-Modus bekommt der Mensch immer das erste Gamepad
-  inp=[0,1].map(k=>isBot(k)?(run?botInput(ships[k],ships[1-k]):{}):input(k,pl,opts.mode==='bot'?0:k));
+  inp=ships.map((s,k)=>isBot(k)?(run?botInput(s,foe(s)):{}):input(k,pl,opts.mode==='bot'?0:k));
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
   if(run){
@@ -1364,8 +1384,8 @@ function frame(t){
     playFx(takeFx());
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand
-    if(state==='roundEnd'&&(endT-=dt)<=0){endT=0;state='matchEnd';const w=wins[0]>=WIN?0:1;
-      overlay(`${pname(w)} gewinnt`,`Endstand ${wins[0]} : ${wins[1]}. Noch ein Match?`,[['Revanche',newMatch],['Hauptmenü',menu]])}
+    if(state==='roundEnd'&&(endT-=dt)<=0){endT=0;state='matchEnd';const w=wins.findIndex(x=>x>=WIN);
+      overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Noch ein Match?`,[['Revanche',newMatch],['Hauptmenü',menu]])}
   } else if(state==='menu'){simT+=dt}
   playFx(takeFx()); // Ereignisse außerhalb der Simulation (z. B. aus dem Testmenü)
   updateLoops();draw();hud(pl);
