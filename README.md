@@ -175,6 +175,51 @@ Gamepad (Standard-Belegung): Stick oder Steuerkreuz dreht, A/RT/Stick hoch = Sch
 Steuerkreuz einen Knopf, A bestätigt, im Hauptmenü blendet B oder Start das Menü aus. Mit simuliertem Gamepad getestet,
 mit echter Hardware noch von Hand zu prüfen.
 
+## Online spielen
+
+Ein Spieler ist **Host** (sein Browser rechnet das Spiel), der andere **Gast** (schickt nur seine Eingaben und zeigt,
+was der Host schickt). Dazwischen sitzt ein kleiner Server (`server/`), der Räume mit 4-stelligem Code verwaltet und
+Nachrichten weiterreicht. Er liefert auch das Spiel selbst aus. Beide fliegen mit W A S D bzw. dem ersten Gamepad.
+
+### Lokal testen (zwei Browserfenster auf einem Mac)
+
+```bash
+cd server
+npm install        # einmalig, installiert die Websocket-Bibliothek ws
+npm start          # Server läuft auf http://localhost:8080/
+```
+
+1. http://localhost:8080/ in **zwei Fenstern nebeneinander** öffnen (nicht zwei Tabs im selben Fenster: ein verdeckter
+   Tab bekommt vom Browser keine Bilder mehr, dann steht beim Host das Spiel).
+2. Fenster 1: **Online → Raum eröffnen**, Code ablesen.
+3. Fenster 2: **Online → Raum beitreten**, Code eingeben, Enter.
+4. Die Tastatur geht immer an das Fenster, das man zuletzt angeklickt hat. Zum Ausprobieren also abwechselnd klicken,
+   oder ein Gamepad pro Fenster bzw. ein zweites Gerät im selben WLAN verwenden: dort `http://<IP-des-Macs>:8080/`
+   öffnen (IP unter Systemeinstellungen → WLAN → Details; macOS fragt beim ersten Mal, ob Node Verbindungen annehmen darf).
+
+Die Seite kann auch weiterhin direkt als Datei geöffnet werden; dann steht im Online-Menü als Server
+`ws://localhost:8080`, das Feld lässt sich ändern.
+
+### Auf Fly.io veröffentlichen
+
+Einmalig: `brew install flyctl` und `fly auth login`. Dann im Hauptordner:
+
+```bash
+fly apps create orbit-duell      # Name muss weltweit frei sein, sonst anderen wählen und in fly.toml bei app eintragen
+fly deploy --ha=false            # genau eine Maschine, die Räume liegen im Speicher
+fly open                         # öffnet https://orbit-duell.fly.dev/
+```
+
+Danach öffnen beide die Fly-Adresse und gehen auf **Online**. Die Maschine schläft, wenn niemand verbunden ist, und wacht
+beim ersten Aufruf auf (dauert dann ein paar Sekunden). Neue Fassung veröffentlichen: wieder `fly deploy --ha=false`.
+
+### Grenzen (Stand Phase 2)
+
+- Der Gast sieht das Spiel etwa 0,1 s plus Netzlaufzeit verzögert; auch sein eigenes Schiff reagiert entsprechend später.
+- Das Fenster des Hosts muss sichtbar bleiben (Browser halten verdeckte Seiten an).
+- Bricht die Verbindung ab, ist die Partie vorbei; ein Wiederverbinden gibt es noch nicht.
+- Viele Geschosse machen die Nachrichten größer (ca. 2 KB bei 10, ca. 15 KB bei 100 Geschossen, 20-mal pro Sekunde).
+
 ## Grundsatz für die Computer-Stufen
 
 Schwächere Stufen machen das Richtige seltener, aber nie gar nicht: Verhalten wird über Wahrscheinlichkeiten je Stufe

@@ -40,6 +40,9 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |
 | `sunwarn.test.js` | Bahnvorschau warnt vor Sonnenkurs: Bahn rot, nach 1 s Piepen wie Einparkhilfe (feste Tonhöhe, Pausen immer kürzer, zuletzt Dauerton), Ende bei Korrektur, Einschlag oder Pause, nicht für Computer und ohne Vorschau |
+| `net.test.js` | Eingabequellen: lokal, über das Netz, Computer; online kein Pausieren bei Fensterwechsel |
+| `server.test.js` | Relay-Server (echter Prozess): Raum-Code, beitreten, voll, falscher Code, Weiterleiten, Abbrüche |
+| `online.test.js` | Ende zu Ende mit echtem Server: Host und Gast verbinden, Steuerung des Gasts, Schüsse und Effekte, Glättung, Matchende und Revanche, Abbrüche |
 
 ## So funktioniert es
 
