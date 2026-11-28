@@ -111,7 +111,8 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
 - 5 s eigener Antrieb: lenkt auf den Abfangpunkt des Gegners und gleicht dabei die Schwerkraft aus,
   danach ballistischer Flug (Lebensdauer 10 s). Treffer: 35 Schaden plus Impuls
 - Gestrichelte Ziellinie mit Markierung am Abfangpunkt, Warnton beim Verfolgten (schneller, je näher)
-- Prallt am Schild ab und lenkt danach weiter, solange Treibstoff da ist. Schüsse und Granaten zerstören sie,
+- Zerschellt am Schild: Explosion an der Schildhülle ohne Schaden, nur der Impuls der Rakete stößt das Schiff leicht an.
+  Eigener Klang (dumpfer Knall mit Schildklang statt Treffergeräusch). Schüsse und Granaten zerstören sie,
   in der Sonne verglüht sie, am Frachter explodiert sie
 
 ### Versorgung

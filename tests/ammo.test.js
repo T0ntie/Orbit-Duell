@@ -93,4 +93,30 @@ const still = (g, i, x, y, a = 0) => g.peek(`Object.assign(ships[${i}],{x:${x},y
   t.check('Lenkrakete trifft passives Ziel (≥ 4 von 6)', hits >= 4, `${hits}/${n}`);
 }
 
+{ // Lenkrakete zerschellt am Schild: explodiert, kein Schaden, kein Abprall, eigener Klang
+  let ok = 0, dmg = 0, snd = 0; const n = 4;
+  for (let k = 0; k < n; k++) {
+    const g = load({ mode: 'duo', free: true });
+    g.peek(`(()=>{const o=sfx.shieldBoom;sfx.shieldBoom=(...a)=>{window.__sb=(window.__sb||0)+1;return o(...a)}})()`);
+    g.seconds(k * 0.8); g.selectAmmo(0, 'Raketen');
+    g.tap('ShiftLeft', 2);
+    // Ziel hält den Schild, sobald die Rakete nahe ist
+    let shielded = false;
+    for (let f = 0; f < 60 * 9; f++) {
+      const near = g.peek('missiles.some(m=>m.o===0&&Math.hypot(m.x-ships[1].x,m.y-ships[1].y)<90)');
+      if (near && !shielded) { g.down('ArrowDown'); shielded = true; }
+      if (!near && shielded && g.peek('missiles.length===0')) { g.up('ArrowDown'); shielded = false; break; }
+      g.run(1);
+    }
+    if (shielded) g.up('ArrowDown');
+    g.run(5);
+    if (g.peek('missiles.length===0')) ok++;
+    if (g.peek('ships[1].hp<100')) dmg++;
+    snd += g.peek('window.__sb||0');
+  }
+  t.check('Rakete verschwindet am Schild (≥ 3 von 4)', ok >= 3, `${ok}/${n}`);
+  t.check('Kein Schaden durch Rakete am Schild', dmg === 0, `${dmg} beschädigt`);
+  t.check('Eigener Schild-Knall erklingt', snd >= 3, `${snd}×`);
+}
+
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
