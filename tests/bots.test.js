@@ -56,4 +56,20 @@ function vsSprayer(diff, secs) {
   }
 }
 
+{ // Minen: Bot legt sie, wenn ihn jemand auf gleicher Bahn verfolgt (Wahrscheinlichkeit je Stufe, alle 2 s gewürfelt)
+  for (const [d, min] of [['pilot', 0.75], ['rookie', 0.15]]) {
+    let laid = 0; const n = quick ? 6 : 12;
+    for (let k = 0; k < n; k++) {
+      const g = load({ mode: 'bot', diff: d });
+      g.peek("collect(ships[1],{kind:'mine',x:0,y:0})");
+      for (let i = 0; i < 60 * 8; i++) {
+        g.peek('(()=>{const b=ships[1],h=ships[0],sp=Math.hypot(b.vx,b.vy)||1;Object.assign(h,{x:b.x-b.vx/sp*120,y:b.y-b.vy/sp*120,vx:b.vx,vy:b.vy,hp:100})})()');
+        g.run(1);
+      }
+      if (g.peek('ships[1].inv.mine<6')) laid++;
+    }
+    t.check(`${d}: legt Minen gegen Verfolger (≥ ${Math.round(min * 100)} %)`, laid >= n * min, `${laid}/${n}`);
+  }
+}
+
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

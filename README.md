@@ -72,6 +72,17 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Blinkendes Licht und leises Piepen im Flug
 - Computer-Gegner (alle Stufen) setzt sie auf mittlere Distanz ein und zündet sie nahe am Gegner
 
+### Minen
+- Werden schnell hintereinander (4 pro Sekunde) nach hinten ausgesetzt, ohne eigenen Antrieb. Sie kreisen in der
+  Umlaufbahn des Schiffs weiter und verteilen sich durch eine kleine Varianz mit der Zeit zu einem Ring.
+- Scharf nach 1,5 s (rotes Licht), Stacheln in der Farbe des Besitzers (vor dem Scharfwerden blass)
+- Auslösen nur durch den Gegner (Freund-Feind-Kennung, 50 px), außerdem nach 15 s oder wenn sie getroffen werden;
+  Explosionen in der Nähe lösen Kettenreaktionen aus. 10 Nadeln, die alle treffen können.
+- Leises Ticken, wenn der Gegner in die Nähe kommt
+- 6 pro Kapsel, Vorrat höchstens 12, höchstens 8 gleichzeitig im Feld
+- Computer-Gegner legt Minen, wenn ihn jemand auf ähnlicher Bahn verfolgt (Wahrscheinlichkeit je Stufe,
+  alle 2 s gewürfelt: Rookie 20 %, Kadett 50 %, Pilot 85 %, Ass 95 %)
+
 ### Lenkraketen
 - Aus Kapseln (2 Stück pro Kapsel, Vorrat höchstens 4). Werden wie Munition mit Q bzw. Enter angewählt
   und mit der Feuertaste gezündet, nicht mit Schild
@@ -86,7 +97,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Kapseln nach Kategorien (Farbe und Rahmenform, kein Orange/Cyan wegen der Spielerfarben):
   | Kategorie | Farbe / Rahmen | Kapseln |
   |---|---|---|
-  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben |
+  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen |
   | Energie | Gelb/Bernstein, Kreis | Treibstoff (voll), Schildbatterie (voll) |
   | Überleben | Grün, abgerundetes Quadrat | Reparatur (+30), Rettungskapsel (neuer Schleudersitz) |
 - Die Container am Frachter tragen dieselben Farben.

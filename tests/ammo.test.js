@@ -59,6 +59,29 @@ const still = (g, i, x, y, a = 0) => g.peek(`Object.assign(ships[${i}],{x:${x},y
   t.check('Streubombe zündet nach 3 s selbst', fresh === 20, `${fresh} neue Nadeln`);
 }
 
+{ // Minen: schnell aussetzen, eigene Bahn, nur der Gegner löst aus, 10 Nadeln, nach 15 s von selbst
+  const g = load({ mode: 'duo', free: true });
+  g.park(1); g.selectAmmo(0, 'Minen');
+  const mines = () => g.peek("bullets.filter(b=>b.t.mine&&b.life>0)");
+  g.down('ShiftLeft'); g.seconds(1.05); g.up('ShiftLeft');
+  const n = mines().length;
+  t.check('Minen schnell hintereinander (≥ 4 in 1 s)', n >= 4, `${n} Minen`);
+  const s = g.peek('ships[0]'), m0 = mines()[0];
+  const behind = ((m0.x - s.x) * s.vx + (m0.y - s.y) * s.vy) < 0;
+  t.check('Minen werden nach hinten ausgesetzt', behind);
+  g.seconds(5); g.peek('ships[0].hp=100');
+  t.check('Eigenes Schiff löst nicht aus', mines().length === n && g.peek('ships[0].hp') === 100, `${mines().length} Minen nach 5 s`);
+  // Gegner direkt neben eine scharfe Mine setzen
+  const old = new Set(g.peek('bullets')), m = mines()[0];
+  g.peek(`Object.assign(ships[1],{alive:true,respT:0,x:${m.x}+30,y:${m.y},vx:${m.vx},vy:${m.vy},hp:100})`);
+  g.run(2);
+  const fresh = g.peek("bullets.filter(b=>b.t.id==='nadel')").filter((b) => !old.has(b)).length;
+  t.check('Gegner in der Nähe löst aus (10 Nadeln)', m.boom && fresh >= 10, `${fresh} neue Nadeln`);
+  g.park(1); g.seconds(11);
+  t.check('Übrige Minen explodieren nach 15 s', mines().length === 0, `${mines().length} übrig`);
+  t.check('Minen ohne Skriptfehler', g.errors.length === 0, g.errors[0] || '');
+}
+
 { // Lenkrakete trifft ein passives Ziel in der Umlaufbahn meistens
   let hits = 0; const n = 6;
   for (let k = 0; k < n; k++) {

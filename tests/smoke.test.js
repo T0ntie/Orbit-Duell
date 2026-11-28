@@ -18,7 +18,7 @@ const t = suite('Smoke: Grundfunktionen');
 
 { // Training: alle Munitionsarten wählbar und abfeuerbar
   const g = load({ mode: 'duo', free: true });
-  const names = ['Nadeln', 'Granate', 'Raketen', 'Streubombe', 'Standard'];
+  const names = ['Nadeln', 'Granate', 'Raketen', 'Streubombe', 'Minen', 'Standard'];
   for (const n of names) {
     const ok = g.selectAmmo(0, n);
     g.down('ShiftLeft'); g.seconds(1.5); g.up('ShiftLeft'); g.seconds(.5);
