@@ -106,10 +106,10 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
   alle 2 s gewürfelt: Rookie 20 %, Kadett 50 %, Pilot 85 %, Ass 95 %)
 
 ### Lenkraketen
-- Aus Kapseln (2 Stück pro Kapsel, Vorrat höchstens 4). Werden wie Munition mit Q bzw. Enter angewählt
+- Aus Kapseln (3 Stück pro Kapsel, Vorrat höchstens 6). Werden wie Munition mit Q bzw. Enter angewählt
   und mit der Feuertaste gezündet, nicht mit Schild
-- 3 s eigener Antrieb: lenkt auf den Abfangpunkt des Gegners und gleicht dabei die Schwerkraft aus,
-  danach ballistischer Flug (Lebensdauer 9 s). Treffer: 25 Schaden plus Impuls
+- 5 s eigener Antrieb: lenkt auf den Abfangpunkt des Gegners und gleicht dabei die Schwerkraft aus,
+  danach ballistischer Flug (Lebensdauer 10 s). Treffer: 35 Schaden plus Impuls
 - Gestrichelte Ziellinie mit Markierung am Abfangpunkt, Warnton beim Verfolgten (schneller, je näher)
 - Prallt am Schild ab und lenkt danach weiter, solange Treibstoff da ist. Schüsse und Granaten zerstören sie,
   in der Sonne verglüht sie, am Frachter explodiert sie

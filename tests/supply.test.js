@@ -31,7 +31,7 @@ const t = suite('Versorgung: Frachter und Kapseln');
   const col = (kind) => g.peek(`(()=>{const s=ships[0];collect(s,{kind:'${kind}',x:s.x,y:s.y});return s.lab.text})()`);
   t.check('Nadeln-Kapsel', col('nadel') === '+200 Nadeln' && g.peek('ships[0].inv.nadel') === 200);
   t.check('Granaten-Kapsel', col('granate') === '+6 Granaten');
-  t.check('Raketen-Kapsel', col('rakete') === '+2 Raketen');
+  t.check('Raketen-Kapsel', col('rakete') === '+3 Raketen');
   t.check('Streubomben-Kapsel', col('streu') === '+3 Streubomben');
   g.peek('ships[0].hp=40'); col('repair'); t.check('Reparatur +30', g.peek('ships[0].hp') === 70);
   g.peek('ships[0].fuel=.1;ships[0].fuelLock=true'); col('fuel'); t.check('Treibstoff füllt den Tank', g.peek('ships[0].fuel') === 1 && !g.peek('ships[0].fuelLock'));

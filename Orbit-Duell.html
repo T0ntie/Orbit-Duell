@@ -169,7 +169,7 @@ h1 span{color:var(--sun)}
     <div><h2>Schleudersitz</h2><p>Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hat 10 Sekunden Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob der Schleudersitz bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Der Sauerstoff ist zugleich die Lebensanzeige: Treffer kosten Sauerstoff und stoßen die Kapsel weg. Leeren Treffer den Sauerstoff, bekommt der Gegner den Punkt, läuft er von selbst aus, verliert man einen. Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine grüne Rettungskapsel aus der Versorgung gibt einen neuen.</p></div>
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
-    <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
+    <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (3 Stück, höchstens 6). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 5 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), gelb mit Kreis ist Energie (Treibstoff, Schildbatterie), grün mit Quadrat ist Überleben (Reparatur, Rettungskapsel), violett mit Raute ist Spezial-Ausrüstung (Auto-Schild, Zielhilfe). Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div><h2>Gamepad</h2><p>Stick oder Steuerkreuz dreht, A, RT oder Stick nach oben gibt Schub, X oder RB feuert, B, LB oder LT hält den Schild (Doppeltipp = Schleudersitz), Y wechselt die Munition. Start pausiert und setzt fort, Select schaltet die Bahnvorschau um. In Menü und Pause wählt das Steuerkreuz einen Knopf, A bestätigt. Im Hauptmenü blendet B oder Start das Menü aus, um der Demo zuzusehen.</p></div>
@@ -195,7 +195,7 @@ const AMMO=[
   {id:'nadel',  name:'Nadeln',  m:1/200,v:400,cd:.06, life:10,dmg:4.5,r:1.5,max:70,mag:200,cap:400,spread:.05,drag:200,bounce:.3},
   {id:'std',    name:'Standard',m:1/54, v:270,cd:.32, life:6, dmg:16, r:2,  max:40},
   {id:'granate',name:'Granate', m:1/9,  v:220,cd:1.1, life:4, dmg:0,  r:4,  max:6, mag:6,  cap:12,blast:{R:70,push:120,dmg:12}},
-  {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:9, dmg:25, r:4,  max:4, mag:2,  cap:4, missile:true},
+  {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:10,dmg:35, r:5,  max:6, mag:3,  cap:6, missile:true},
   {id:'streu',  name:'Streubombe',m:1/10,v:190,cd:1.2, life:3, dmg:0,  r:4,  max:3, mag:3,  cap:6, blast:{R:45,push:35,dmg:4},cluster:{n:20,v:150}},
   {id:'mine',   name:'Minen',     m:1/20,v:-22,cd:.25, life:15,dmg:0,  r:4,  max:8, mag:6,  cap:12,spread:.4,bounce:.5,blast:{R:35,push:25,dmg:3},cluster:{n:10,v:140},mine:{arm:1.5,trig:50}}];
 // mine = ohne Antrieb nach hinten ausgesetzt (v<0), scharf nach arm s, löst nur beim Gegner im Umkreis trig px aus
@@ -635,7 +635,7 @@ function stepMines(){
 /* ---------- Lenkraketen ----------
    Eigener Antrieb mit begrenztem Treibstoff, lenkt auf den Abfangpunkt des Gegners und gleicht dabei die Schwerkraft aus.
    Ist der Treibstoff leer, fliegt sie ballistisch weiter. Prallt am Schild ab, lässt sich abschießen, Granaten zerstören sie. */
-const MISSILE={m:1/12,v0:90,acc:260,turn:3.4,fuel:3,life:9,dmg:25,r:4,cd:.8,mag:2,cap:4};
+const MISSILE={m:1/12,v0:90,acc:260,turn:3.4,fuel:5,life:10,dmg:35,r:5,cd:.8,mag:3,cap:6};
 let missiles=[];
 function launchMissile(s){
   const ca=Math.cos(s.a),sa=Math.sin(s.a),M=MISSILE;
@@ -816,7 +816,7 @@ const CAT={waffe:'hex',energie:'circle',leben:'square',spezial:'diamond'};
 const CAPS={
   nadel:  {name:'Nadeln',          cat:'waffe',  col:[255,122,110],w:30},
   granate:{name:'Granaten',        cat:'waffe',  col:[232,57,77],  w:25},
-  rakete: {name:'Raketen',         cat:'waffe',  col:[255,79,138], w:14},
+  rakete: {name:'Raketen',         cat:'waffe',  col:[255,79,138], w:22},
   streu:  {name:'Streubomben',     cat:'waffe',  col:[255,160,172],w:14},
   mine:   {name:'Minen',           cat:'waffe',  col:[205,60,95],  w:12},
   fuel:   {name:'Treibstoff',      cat:'energie',col:[255,183,60], w:12},
@@ -1093,11 +1093,22 @@ function drawMissiles(T){
     if(m.lead){ctx.save();ctx.setLineDash([2,6]);ctx.strokeStyle=rgba(c,.35);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.lead[0],m.lead[1]);ctx.stroke();
       ctx.setLineDash([]);ctx.strokeStyle=rgba(c,.5);ctx.beginPath();ctx.arc(m.lead[0],m.lead[1],5+Math.sin(T*12)*1.2,0,7);ctx.stroke();ctx.restore()}
     ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.a);
-    if(m.thr){ctx.globalCompositeOperation='lighter';const L=9+vrand()*6,g=ctx.createLinearGradient(-6,0,-6-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.5,rgba(c,.7));g.addColorStop(1,rgba(c,0));
-      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(-6-L,0);ctx.lineTo(-6,2);ctx.fill();ctx.globalCompositeOperation='source-over'}
-    ctx.fillStyle=rgba(c,1);ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(-3,-1.6);ctx.lineTo(-3,1.6);ctx.lineTo(-6,4);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#e8ecf4';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(4,-1.8);ctx.lineTo(-6,-1.8);ctx.lineTo(-6,1.8);ctx.lineTo(4,1.8);ctx.closePath();ctx.fill();
-    ctx.fillStyle=rgba(c,1);ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(4,-1.8);ctx.lineTo(4,1.8);ctx.closePath();ctx.fill();
+    // größer und bedrohlicher: langer dunkler Rumpf, Gefechtskopf in Spielerfarbe, vier Leitwerke, blinkendes Suchlicht
+    if(m.thr){ctx.globalCompositeOperation='lighter';const L=16+vrand()*10,g=ctx.createLinearGradient(-10,0,-10-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.4,rgba(c,.8));g.addColorStop(1,rgba(c,0));
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-10,-3.2);ctx.lineTo(-10-L,0);ctx.lineTo(-10,3.2);ctx.fill();
+      const h=ctx.createRadialGradient(-10,0,0,-10,0,9);h.addColorStop(0,rgba(c,.5));h.addColorStop(1,rgba(c,0));ctx.fillStyle=h;ctx.beginPath();ctx.arc(-10,0,9,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
+    // Leitwerke hinten (groß) und vorne (klein)
+    ctx.fillStyle=rgba(c,1);ctx.beginPath();ctx.moveTo(-10,-7);ctx.lineTo(-4,-2.6);ctx.lineTo(-4,2.6);ctx.lineTo(-10,7);ctx.lineTo(-8,0);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(2,-4.6);ctx.lineTo(6,-2.4);ctx.lineTo(6,2.4);ctx.lineTo(2,4.6);ctx.closePath();ctx.fill();
+    // Rumpf, dunkel mit hellem Rand
+    ctx.fillStyle='#3a3f52';ctx.strokeStyle='#c9cfdf';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(7,-2.6);ctx.lineTo(-10,-2.6);ctx.lineTo(-10,2.6);ctx.lineTo(7,2.6);ctx.closePath();ctx.fill();ctx.stroke();
+    // Warnstreifen
+    ctx.fillStyle=rgba(c,.9);ctx.fillRect(-6.5,-2.6,1.6,5.2);ctx.fillRect(-3.5,-2.6,1.6,5.2);
+    // Gefechtskopf
+    ctx.fillStyle=rgba(c,1);ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(7,-2.6);ctx.lineTo(7,2.6);ctx.closePath();ctx.fill();
+    // Suchlicht blinkt, solange die Rakete lenkt
+    if(m.fuel>0&&Math.sin(T*18+m.id)>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,70,70,.95)';ctx.beginPath();ctx.arc(9.5,0,1.6,0,7);ctx.fill();
+      ctx.fillStyle='rgba(255,60,60,.25)';ctx.beginPath();ctx.arc(9.5,0,5,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
     ctx.restore()}
 }
 function drawPod(s,T){
