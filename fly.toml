@@ -1,0 +1,25 @@
+# Fly.io-Konfiguration für den Orbit-Duell-Server (Online-Partien).
+# Der App-Name muss bei Fly.io weltweit eindeutig sein; ist "orbit-duell" vergeben, hier einen anderen eintragen.
+# Wichtig: genau EINE Maschine laufen lassen (fly deploy --ha=false), denn die Räume liegen im Speicher.
+app = "orbit-duell"
+primary_region = "fra"
+
+[build]
+  dockerfile = "server/Dockerfile"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"    # schläft, wenn niemand verbunden ist (kostet dann nichts)
+  auto_start_machines = true     # wacht beim ersten Aufruf wieder auf
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 200
+    hard_limit = 250
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
