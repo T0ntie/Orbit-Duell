@@ -60,6 +60,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Kapsel abgeschossen: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst. Ersatzschiff abgeschossen:
   kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: ein Punkt Abzug.
 - Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine Rettungskapsel aus der Versorgung gibt einen neuen.
+  Rettungskapseln kommen nur, wenn mindestens ein Spieler seinen Schleudersitz verbraucht hat.
   Das Symbol neben dem Namen (Kreis mit Pfeil) zeigt, ob der Schleudersitz bereit ist. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
 - Computer-Gegner steigt bei aussichtslosem Sonnenkurs oder fast zerstört ohne Schild aus, mit einer Wahrscheinlichkeit
   je Stufe: Rookie 15 %, Kadett 50 %, Pilot 85 %, Ass 97 % (einmal gewürfelt pro Notlage).
@@ -151,6 +152,14 @@ dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werd
 
 Schwächere Stufen machen das Richtige seltener, aber nie gar nicht: Verhalten wird über Wahrscheinlichkeiten je Stufe
 gesteuert, damit auch der Rookie gelegentlich richtig reagiert.
+
+## Testmenü (geheim)
+
+Im Pausenmenü gibt es ein verstecktes Testmenü. Freischalten mit `#debug` am Ende der Artefakt-Adresse
+oder indem man in der Pause „debug“ tippt. Darin: Kapsel jeder Art direkt vor dem gewählten Schiff abwerfen,
+Frachter rufen, Schiff voll ausrüsten (Vorrat, Hülle, Tank, Schild, Schleudersitz), Gegner ohne Punkte zerstören,
+Punkte auf 0, Unverwundbarkeit und Zeitlupe (halbe Geschwindigkeit). Solange Unverwundbarkeit oder Zeitlupe aktiv ist,
+zeigt oben ein „TEST“-Abzeichen.
 
 ## Tests
 
