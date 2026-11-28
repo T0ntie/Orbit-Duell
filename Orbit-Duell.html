@@ -55,7 +55,7 @@ h1 span{color:var(--sun)}
 .mid strong{color:var(--ink);font-size:20px;font-weight:600;margin-right:4px}
 .arena{position:relative;aspect-ratio:3/2;border:1px solid var(--line);background:#000;overflow:hidden}
 .arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,4,10,.62);backdrop-filter:blur(3px);padding:16px}
+.ov{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:rgba(3,4,10,.62);backdrop-filter:blur(3px);padding:16px}
 .ov[hidden]{display:none}
 .ov{transition:opacity .8s,background .5s}
 .ov.demo{background:rgba(3,4,10,.34);backdrop-filter:none}
@@ -65,7 +65,7 @@ h1 span{color:var(--sun)}
 .demoHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:500 14px "Chakra Petch",sans-serif;color:rgba(232,236,255,.8);background:rgba(5,6,13,.55);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}
 .demoHint.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ov,.demoHint{transition:none}}
-.card{background:rgba(11,14,28,.94);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card{max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:rgba(11,14,28,.94);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .card h2{font-size:32px;line-height:1.05;margin:0 0 8px}
 .card p{margin:0 0 16px;color:var(--mute);font-size:15px}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
