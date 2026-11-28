@@ -38,6 +38,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `state.test.js` | Spielzustand als Paket: `serializeState()`/`applyState()` hin und zurück, Partie mit ständigem Übertragen verläuft identisch |
 | `fx.test.js` | Effekte als Ereignisliste: Partie ohne Effekte verläuft exakt gleich, Ereignisse sind reine Daten (JSON) |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
+| `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |
 
 ## So funktioniert es
 

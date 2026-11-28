@@ -64,6 +64,7 @@ h1 span{color:var(--sun)}
 .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
 .btn{font:600 16px "Chakra Petch",sans-serif;min-height:44px;padding:0 22px;border-radius:10px;border:1px solid #2b3366;background:#161b3a;color:var(--ink);cursor:pointer}
 .btn.go{background:var(--sun);border-color:var(--sun);color:#1a1000}
+.btn.padsel{outline:2px solid #fff;outline-offset:3px}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
@@ -159,6 +160,7 @@ h1 span{color:var(--sun)}
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), gelb mit Kreis ist Energie (Treibstoff, Schildbatterie), grün mit Quadrat ist Überleben (Reparatur, Rettungskapsel), violett mit Raute ist Spezial-Ausrüstung (Auto-Schild, Zielhilfe). Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
+    <div><h2>Gamepad</h2><p>Stick oder Steuerkreuz dreht, A, RT oder Stick nach oben gibt Schub, X oder RB feuert, B, LB oder LT hält den Schild (Doppeltipp = Schleudersitz), Y wechselt die Munition. Start pausiert und setzt fort, Select schaltet die Bahnvorschau um. In Menü und Pause wählt das Steuerkreuz einen Knopf, A bestätigt. Im Hauptmenü blendet B oder Start das Menü aus, um der Demo zuzusehen.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
 </div>
@@ -278,8 +280,28 @@ function input(k,pl,pi=k){
   const p=pl[pi];
   if(p){const bt=n=>!!(p.buttons[n]&&p.buttons[n].pressed),ax=p.axes[0]||0,ay=p.axes[1]||0;
     c.left=c.left||ax<-.4||bt(14);c.right=c.right||ax>.4||bt(15);
-    c.thrust=c.thrust||bt(0)||bt(7)||bt(12)||ay<-.6;c.fire=c.fire||bt(2)||bt(5);c.shield=c.shield||bt(1)||bt(4)||bt(6)||bt(13)}
+    c.thrust=c.thrust||bt(0)||bt(7)||bt(12)||ay<-.6;c.fire=c.fire||bt(2)||bt(5);c.shield=c.shield||bt(1)||bt(4)||bt(6)||bt(13);c.ammo=c.ammo||bt(3)}
   return c;
+}
+/* Gamepad für Menü und Pause (Standard-Belegung): Start = Pause/Weiter, Select/View = Bahnvorschau,
+   A = Knopf im Menü bestätigen, Steuerkreuz links/rechts = Knopf wählen, B oder Start im Hauptmenü = Menü ausblenden
+   (Demo zusehen), danach holt jeder Knopf das Menü zurück. Ausgelöst wird nur beim Drücken, nicht beim Halten. */
+const padPrev={};let padSel=-1;
+function markPadSel(){[...ovB.children].forEach((el,i)=>el.classList.toggle('padsel',i===padSel))}
+function padUI(pl){
+  for(const p of pl){
+    const now=p.buttons.map(b=>!!(b&&b.pressed)),was=padPrev[p.index]||[];padPrev[p.index]=now;
+    const hit=n=>now[n]&&!was[n];if(!now.some((v,n)=>v&&!was[n]))continue;
+    lastInput=performance.now();initAudio();
+    const menuDemo=demo&&state==='menu';
+    if(menuDemo&&ov.classList.contains('fade')){showMenu();continue}
+    if(menuDemo&&(hit(1)||hit(9))){fadeMenu();continue}
+    if(hit(9)){if(state==='play'||state==='roundEnd'){pause();continue}if(state==='pause'){resume();continue}}
+    if(hit(8)&&state==='play'){opts.prev=!opts.prev;opPrev.checked=opts.prev;store.set('od-opts',opts)}
+    if(!ov.hidden&&!rebinding){const bs=[...ovB.children];if(!bs.length)continue;
+      if(hit(14)||hit(15)){padSel=Math.max(0,Math.min(bs.length-1,(padSel<0?0:padSel)+(hit(15)?1:-1)));markPadSel()}
+      if(hit(0)){(bs[padSel]||bs[0]).click()}}
+  }
 }
 function keyName(c){
   const m={ShiftLeft:'Shift links',ShiftRight:'Shift rechts',ControlLeft:'Strg links',ControlRight:'Strg rechts',AltLeft:'Alt',AltRight:'Alt Gr',Space:'Leertaste',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Tab:'Tab',CapsLock:'Feststell',Backspace:'Rücktaste',NumpadEnter:'Num Enter'};
@@ -1314,6 +1336,7 @@ function hud(pl){
 function overlay(title,text,buttons){
   dbgEl.hidden=true;ov.classList.remove('fade','demo');demoHint.classList.remove('on');
   ovT.textContent=title;ovP.textContent=text;
+  padSel=-1;
   ovB.innerHTML=buttons.map((b,i)=>`<button class="btn${i===0?' go':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
   [...ovB.children].forEach((el,i)=>el.onclick=()=>{initAudio();if(document.activeElement)document.activeElement.blur();ov.hidden=true;buttons[i][1]()});
   ov.hidden=false;
@@ -1374,7 +1397,7 @@ menu();
 let last=performance.now(),acc=0;
 function frame(t){
   const dt=Math.min(.05,(t-last)/1000)*timeScale;last=t;
-  const pl=pads(),run=simOn();
+  const pl=pads();padUI(pl);const run=simOn();
   // im Solo-Modus bekommt der Mensch immer das erste Gamepad
   inp=ships.map((s,k)=>isBot(k)?(run?botInput(s,foe(s)):{}):input(k,pl,opts.mode==='bot'?0:k));
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
