@@ -241,6 +241,8 @@ const boundCodes=()=>new Set(binds.flatMap(b=>ACTIONS.map(a=>b[a])));
 addEventListener('keydown',e=>{
   lastInput=performance.now();initAudio();
   if(demo&&state==='menu'&&ov.classList.contains('fade')){e.preventDefault();showMenu();return}
+  // Esc blendet das Hauptmenü aus, um der Demo zuzusehen
+  if(demo&&state==='menu'&&e.code==='Escape'&&!rebinding){e.preventDefault();fadeMenu();return}
   if(rebinding){e.preventDefault();
     if(e.code==='Escape')keyMsg('Umbelegen abgebrochen');
     else{const {k,a}=rebinding,old=binds[k][a];let sw='';
@@ -960,7 +962,7 @@ function draw(){
   ctx.drawImage(stars,0,0,W,H);
   if(shake>.2){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=.9}
   drawSun(T);
-  if(opts.prev&&state!=='menu')drawPreview();
+  if(opts.prev&&(state!=='menu'||demo))drawPreview();
   for(const p of parts)if(p.type==='smoke'){const k=p.life/p.max;ctx.fillStyle=`rgba(130,130,150,${.28*k})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.8-k),0,7);ctx.fill()}
   ctx.globalCompositeOperation='lighter';
   for(const b of bullets){const c=COL[b.o],f=Math.min(1,b.life),id=b.t.id;
@@ -1194,7 +1196,7 @@ const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
 function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots[0]=mkBot();bots[1]=mkBot();setNames();newMatch()}
 function menu(){state='menu';demo=true;bots[0]=mkBot();bots[1]=mkBot();wins=[0,0];msg=null;placeShips();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
-  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]]);ov.classList.add('demo')}
+  overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')]]);ov.classList.add('demo')}
 const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
 const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;
 opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()};
@@ -1236,6 +1238,8 @@ const DEMO_IDLE=15000,demoHint=document.getElementById('demoHint');let lastInput
 function fadeMenu(){ov.classList.add('fade');demoHint.classList.add('on');if(document.activeElement)document.activeElement.blur()}
 function showMenu(){ov.classList.remove('fade');demoHint.classList.remove('on');lastInput=performance.now()}
 addEventListener('pointerdown',()=>{lastInput=performance.now();initAudio();if(demo&&state==='menu'&&ov.classList.contains('fade'))showMenu()});
+// Klick neben die Menükarte (auf den Kampf) blendet das Menü aus
+ov.addEventListener('click',e=>{if(demo&&state==='menu'&&e.target===ov)fadeMenu()});
 menu();
 
 /* ---------- Hauptschleife ---------- */

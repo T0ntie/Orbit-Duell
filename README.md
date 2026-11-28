@@ -12,7 +12,8 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 ### Spielmodi
 - **Demo im Hauptmenü:** Beim Start und nach „Hauptmenü“ läuft hinter dem Menü ein endloser Kampf Ass gegen Ass
   (mit Ton, ohne Punkte, oben steht „Demo“). Nach 15 s ohne Eingabe blendet sich das Menü aus, die erste Taste oder
-  der erste Klick holt es zurück, ohne etwas zu starten. Gespeicherte Einstellungen bleiben unberührt.
+  der erste Klick holt es zurück, ohne etwas zu starten. Esc oder ein Klick neben die Menükarte blendet es sofort aus.
+  Die Bahnvorschau gilt auch für die Demo. Gespeicherte Einstellungen bleiben unberührt.
 - **Gegen Computer**, wahlweise als Spieler 1 (W A S D) oder Spieler 2 (Pfeiltasten)
 - **2 Spieler** an einer Tastatur
 - Computer-Stufen: Rookie, Kadett, Pilot, Ass

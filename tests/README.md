@@ -32,7 +32,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `supply.test.js` | Frachter kommt rechtzeitig, Kapseln werden nahe der Sonne abgeworfen und überleben in der Umlaufbahn, Wirkung jeder Kapsel, weicher Stoß und Autopilot des Frachters, Frachter abschießen |
 | `eject.test.js` | Doppeltipp löst aus, sichere Bahn aus zufälligen Notlagen, Rettungsquote, Punkte bei Abschuss der Kapsel und bei Sauerstoffmangel, Rettungskapsel |
 | `debug.test.js` | Testmenü (Freischalten, Kapseln, Ausrüsten, Unverwundbar, Zeitlupe), Rettungskapseln nur bei Bedarf |
-| `demo.test.js` | Demo hinter dem Hauptmenü: Ass gegen Ass läuft endlos, Menü blendet nach 15 s aus, erste Taste holt es zurück, Spielstart und Hauptmenü wechseln korrekt |
+| `demo.test.js` | Demo hinter dem Hauptmenü: Ass gegen Ass läuft endlos, Menü blendet nach 15 s oder per Esc/Klick aus, erste Taste holt es zurück, Bahnvorschau, Spielstart und Hauptmenü wechseln korrekt |
 | `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz- und Minen-Wahrscheinlichkeit je Stufe, Turnier Computer gegen Computer (höhere Stufe gewinnt) |
 
 ## So funktioniert es

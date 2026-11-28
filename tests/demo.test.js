@@ -16,6 +16,19 @@ const t = suite('Demo im Hauptmenü');
   t.check('Menü nach 15 s ausgeblendet, Hinweis sichtbar', g.$('#ov').classList.contains('fade') && g.$('#demoHint').classList.contains('on'));
   g.tap('Enter');
   t.check('Erste Taste holt nur das Menü zurück (startet nichts)', !g.$('#ov').classList.contains('fade') && g.peek('state') === 'menu' && g.peek('demo'));
+  // Esc und Klick neben die Karte blenden das Menü aus
+  g.tap('Escape');
+  t.check('Esc blendet das Menü aus', g.$('#ov').classList.contains('fade') && g.peek('state') === 'menu');
+  g.tap('KeyW');
+  t.check('Danach holt eine Taste es zurück', !g.$('#ov').classList.contains('fade'));
+  g.$('#ov').dispatchEvent(new g.w.MouseEvent('click', { bubbles: true }));
+  t.check('Klick neben die Menükarte blendet aus', g.$('#ov').classList.contains('fade'));
+  g.tap('KeyW');
+  // Bahnvorschau wird auch in der Demo gezeichnet
+  g.peek("window.__pc=0;{const o=drawPreview;drawPreview=function(){window.__pc++;return o()}}");
+  g.peek('opts.prev=true'); g.run(10);
+  t.check('Bahnvorschau in der Demo', g.w.__pc > 0, `${g.w.__pc} Bilder`);
+  g.peek('opts.prev=false');
   // Demo läuft endlos weiter, auch nach Abschüssen
   g.seconds(120);
   t.check('Demo läuft endlos (kein Match-Ende)', g.peek('state') === 'menu' && g.peek('demo'));
