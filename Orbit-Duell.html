@@ -85,6 +85,11 @@ h1 span{color:var(--sun)}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 .opts{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 .opts label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.volw{display:flex;gap:6px;align-items:center}
+.mute{font-size:18px;line-height:1;width:36px;height:36px;border-radius:8px;border:1px solid #2b3366;background:#161b3a;cursor:pointer;padding:0}
+.mute.on{border-color:var(--sun);background:rgba(255,193,77,.15)}
+.mute:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+#opVol.muted{opacity:.4}
 .opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--sun)}
 .opts input[type=range]{width:110px;accent-color:var(--sun)}
 .dbg{border-top:1px dashed #2b3366;margin-top:14px;padding-top:12px;text-align:left}
@@ -153,7 +158,7 @@ h1 span{color:var(--sun)}
           <label><span id="opSideL">Du fliegst</span> <select id="opSide"><option value="0">Spieler 1 (W A S D)</option><option value="1">Spieler 2 (Pfeiltasten)</option></select></label>
           <label class="lc">Computer <select id="opDiff"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
           <label class="lc">Zuschauen <select id="opC0"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select> gegen <select id="opC1"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
-          <label>Lautstärke <input type="range" id="opVol" min="0" max="1" step="0.05" value="0.7"></label>
+          <span class="volw"><label>Lautstärke <input type="range" id="opVol" min="0" max="1" step="0.05" value="0.7"></label><button type="button" class="mute" id="opMute" title="Ton aus" aria-label="Ton aus" aria-pressed="false"></button></span>
         </div>
         <div class="dbg" id="dbg" hidden>
           <h3>Testmenü</h3>
@@ -281,6 +286,11 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const ov=document.getElementById('ov'),ovT=document.getElementById('ovT'),ovP=document.getElementById('ovP'),ovB=document.getElementById('ovB');
 const opPrev=document.getElementById('opPrev'),opVol=document.getElementById('opVol');
 opPrev.checked=opts.prev;opVol.value=opts.vol;
+// Ton aus: Lautstärke bleibt gespeichert, ein zweiter Klick stellt sie wieder her
+const opMute=document.getElementById('opMute'),volGain=()=>opts.mute?0:opts.vol;
+function muteLook(){opMute.textContent=opts.mute?'🔇':'🔊';opMute.classList.toggle('on',!!opts.mute);opMute.setAttribute('aria-pressed',opts.mute?'true':'false');
+  opMute.title=opMute.ariaLabel=opts.mute?'Ton wieder an':'Ton aus';opVol.classList.toggle('muted',!!opts.mute)}
+muteLook();
 let scale=1;
 function resize(){const r=cv.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));scale=cv.width/W}
 const ro=new ResizeObserver(resize);ro.observe(cv);
@@ -388,7 +398,7 @@ renderKeys();
 let AC=null,master=null,noiseBuf=null;const loops=[],whistles=[];
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return}
-  try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=opts.vol;master.connect(AC.destination);
+  try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=volGain();master.connect(AC.destination);
     noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=vrand()*2-1;
     for(let k=0;k<2;k++){const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const g=AC.createGain();g.gain.value=0;const p=AC.createStereoPanner?AC.createStereoPanner():null;
       n.connect(f);f.connect(g);if(p){g.connect(p);p.connect(master)}else g.connect(master);n.start();
@@ -1469,7 +1479,8 @@ opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()
 function resume(){ov.hidden=true;state=endT>0?'roundEnd':'play';last=performance.now();acc=0;initAudio()}
 opPrev.onchange=()=>{opts.prev=opPrev.checked;store.set('od-opts',opts)};
 const opFree=document.getElementById('opFree');opFree.checked=!!opts.free;opFree.onchange=()=>{opts.free=opFree.checked;store.set('od-opts',opts)};
-opVol.oninput=()=>{opts.vol=+opVol.value;store.set('od-opts',opts);if(master)master.gain.value=opts.vol};
+opVol.oninput=()=>{opts.vol=+opVol.value;opts.mute=false;muteLook();store.set('od-opts',opts);if(master)master.gain.value=volGain()};
+opMute.onclick=()=>{initAudio();opMute.blur();opts.mute=!opts.mute;muteLook();store.set('od-opts',opts);if(master)master.gain.value=volGain()};
 /* ---------- Testmenü (nur in der Pause; freischalten mit #debug in der Adresse oder Geheimwort "debug") ---------- */
 let debugOn=location.hash==='#debug',dbgP=0,timeScale=1;const dbgGod=[false,false];
 const dbgEl=document.getElementById('dbg'),dbgMsg=document.getElementById('dbgMsg'),tbadge=document.getElementById('tbadge');

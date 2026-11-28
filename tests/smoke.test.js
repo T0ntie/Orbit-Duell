@@ -48,4 +48,16 @@ const t = suite('Smoke: Grundfunktionen');
   t.check('Standardbelegung stellt zurück', kbd(0, 'thrust') === 'W' && kbd(1, 'thrust') === '↑');
 }
 
+{ // Ton aus und wieder an, Lautstärke bleibt erhalten
+  const g = load({});
+  g.$('#opVol').value = '0.4'; g.$('#opVol').dispatchEvent(new g.w.Event('input'));
+  g.$('#opMute').click();
+  t.check('Ton aus: Knopf an, Lautstärke gemerkt', g.peek('opts.mute') === true && g.peek('volGain()') === 0 && g.peek('opts.vol') === 0.4 && g.$('#opMute').getAttribute('aria-pressed') === 'true');
+  g.$('#opMute').click();
+  t.check('Ton wieder an: alte Lautstärke', g.peek('opts.mute') === false && g.peek('volGain()') === 0.4);
+  g.$('#opMute').click(); g.$('#opVol').value = '0.6'; g.$('#opVol').dispatchEvent(new g.w.Event('input'));
+  t.check('Regler bewegen schaltet den Ton wieder an', g.peek('opts.mute') === false && g.peek('volGain()') === 0.6);
+  t.check('Ton-Knopf ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+}
+
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
