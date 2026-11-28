@@ -61,6 +61,7 @@ h1 span{color:var(--sun)}
 .ov.demo{background:rgba(3,4,10,.34);backdrop-filter:none}
 .ov.demo .card{background:rgba(11,14,28,.82)}
 .ov.fade{opacity:0;pointer-events:none}
+.ov.online .lc{display:none}
 .demoHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:500 14px "Chakra Petch",sans-serif;color:rgba(232,236,255,.8);background:rgba(5,6,13,.55);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}
 .demoHint.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ov,.demoHint{transition:none}}
@@ -137,9 +138,9 @@ h1 span{color:var(--sun)}
         <div class="opts">
           <label><input type="checkbox" id="opPrev"> Bahnvorschau (B)</label>
           <label><input type="checkbox" id="opFree"> Alle Munition frei (Training)</label>
-          <label>Du fliegst <select id="opSide"><option value="0">Spieler 1 (W A S D)</option><option value="1">Spieler 2 (Pfeiltasten)</option></select></label>
-          <label>Computer <select id="opDiff"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
-          <label>Zuschauen <select id="opC0"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select> gegen <select id="opC1"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
+          <label><span id="opSideL">Du fliegst</span> <select id="opSide"><option value="0">Spieler 1 (W A S D)</option><option value="1">Spieler 2 (Pfeiltasten)</option></select></label>
+          <label class="lc">Computer <select id="opDiff"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
+          <label class="lc">Zuschauen <select id="opC0"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select> gegen <select id="opC1"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
           <label>Lautstärke <input type="range" id="opVol" min="0" max="1" step="0.05" value="0.7"></label>
         </div>
         <div class="dbg" id="dbg" hidden>
@@ -1400,7 +1401,8 @@ function hud(pl){
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
 }
 function overlay(title,text,buttons,extra=''){
-  dbgEl.hidden=true;ov.classList.remove('fade','demo');demoHint.classList.remove('on');
+  dbgEl.hidden=true;ov.classList.remove('fade','demo','online');demoHint.classList.remove('on');
+  sideLabels(false);
   ovT.textContent=title;ovP.textContent=text;document.getElementById('ovX').innerHTML=extra;
   padSel=-1;
   ovB.innerHTML=buttons.map((b,i)=>`<button class="btn${i===0?' go':''}" data-i="${i}">${esc(b[0])}</button>`).join('');
@@ -1412,7 +1414,7 @@ function pause(){if(online()){onlinePause();return}state='pause';overlay('Pause'
 const hudName=k=>pname(k)+(online()&&k===net.slot?' (du)':'');
 function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>document.getElementById('nm'+k).textContent=hudName(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
-opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames()};
+opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames();if(ovT.textContent==='Online spielen'){readSrv();onlineMenu()}};
 function startMode(m){demo=false;opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
 function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
   overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')],['Online',onlineMenu]]);ov.classList.add('demo')}
@@ -1470,10 +1472,10 @@ const NET_HZ=20;
 Object.assign(net,{ws:null,url:'',code:'',ev:[],lastSend:0,lastIn:'',lastInT:0,buf:[],cur:null,rT:0,nx:null,nxMap:null,prevMode:null,prevFree:null,leaving:false,endShown:false});
 const defaultServer=()=>/^https?:$/.test(location.protocol)?`${location.protocol==='https:'?'wss':'ws'}://${location.host}`:(opts.server||'ws://localhost:8080');
 function onlineMenu(){
-  overlay('Online spielen','Einer eröffnet einen Raum und nennt den Code, der andere tritt mit dem Code bei. Du steuerst mit '+(opts.human?'den Pfeiltasten':'W A S D')+' (einstellbar unter „Du fliegst“) oder dem Gamepad.',
+  overlay('Online spielen','Einer eröffnet einen Raum und nennt den Code, der andere tritt mit dem Code bei. Du steuerst mit '+(opts.human?'den Pfeiltasten':'W A S D')+' (einstellbar unten bei „Deine Tasten“) oder dem Gamepad.',
     [['Raum eröffnen',()=>netConnect('host')],['Raum beitreten',joinMenu],['Zurück',menu]],
     `<label class="netf">Server <input type="text" id="netSrv" value="${esc(net.url||defaultServer())}" size="28" spellcheck="false"></label>`);
-  ov.classList.add('demo');
+  onlineLook();
 }
 // Server-Adresse aus dem Feld übernehmen (und merken), bevor das Menü wechselt
 function readSrv(){const el=document.getElementById('netSrv');
@@ -1483,9 +1485,13 @@ function joinMenu(){
   readSrv();
   overlay('Raum beitreten','Code eingeben, den der Host sieht.',[['Beitreten',()=>{const c=(document.getElementById('netCode').value||'').trim().toUpperCase();if(c.length<4){joinMenu();return}netConnect('guest',c)}],['Zurück',onlineMenu]],
     `<div class="netf"><input type="text" class="code" id="netCode" maxlength="4" autocomplete="off" spellcheck="false" placeholder="CODE"></div>`);
-  ov.classList.add('demo');const el=document.getElementById('netCode');if(el)el.focus();
+  onlineLook();const el=document.getElementById('netCode');if(el)el.focus();
 }
-function netSay(title,text,buttons,extra){overlay(title,text,buttons||[['Hauptmenü',leaveOnline]],extra);ov.classList.add('demo')}
+function netSay(title,text,buttons,extra){overlay(title,text,buttons||[['Hauptmenü',leaveOnline]],extra);onlineLook()}
+// Online-Bildschirme: Computer- und Zuschau-Auswahl ausblenden, „Du fliegst“ wählt nur die Tasten
+function onlineLook(){ov.classList.add('demo','online');sideLabels(true)}
+function sideLabels(on){document.getElementById('opSideL').textContent=on?'Deine Tasten':'Du fliegst';
+  const o=document.getElementById('opSide').options;o[0].textContent=on?'W A S D':'Spieler 1 (W A S D)';o[1].textContent=on?'Pfeiltasten':'Spieler 2 (Pfeiltasten)'}
 function netConnect(role,code){
   const url=readSrv();
   netClose();net.leaving=false;
