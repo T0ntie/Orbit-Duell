@@ -92,6 +92,8 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 - Die Container am Frachter tragen dieselben Farben.
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
+- Kapseln werden nur im Abschnitt der Strecke abgeworfen, der höchstens 360 px von der Sonne entfernt ist, und
+  kollidieren in den ersten 1,5 s nicht mit dem Frachter. So stoßen ihre Umlaufbahnen nicht an den Rand.
 - Der Frachter ist ein modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk, Solarflügel).
   Abgeworfene Container fehlen sichtbar.
 - Er hat die sechsfache Schiffsmasse und eine längliche Kollisionsform. Bei Zusammenstößen und Treffern wird er
@@ -138,6 +140,12 @@ dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück. Gamepads werd
 
 Schwächere Stufen machen das Richtige seltener, aber nie gar nicht: Verhalten wird über Wahrscheinlichkeiten je Stufe
 gesteuert, damit auch der Rookie gelegentlich richtig reagiert.
+
+## Tests
+
+Im Ordner `tests/` liegen automatische Tests, die das Spiel ohne Bildschirm laufen lassen und Regeln, Physik und
+Computer-Gegner prüfen, dazu ein Screenshot-Werkzeug. Einrichten mit `cd tests && npm install`, ausführen mit
+`node tests/run-all.js` (oder `quick`). Details und Arbeitsablauf in [tests/README.md](tests/README.md).
 
 ## Anpassen
 

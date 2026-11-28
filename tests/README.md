@@ -1,0 +1,99 @@
+# Tests für Orbit-Duell
+
+Automatische Tests, die das echte `Orbit-Duell.html` ohne Bildschirm laufen lassen und Spielregeln, Physik
+und Computer-Gegner prüfen. Dazu ein Werkzeug für Screenshots einzelner Szenen.
+
+## Einrichten
+
+Benötigt [Node.js](https://nodejs.org) (Version 18 oder neuer).
+
+```bash
+cd tests
+npm install        # installiert jsdom (einmalig)
+```
+
+## Ausführen
+
+```bash
+node tests/run-all.js          # alle Tests, ca. 1 Minute
+node tests/run-all.js quick    # statistische Tests mit weniger Durchläufen, ca. 35 Sekunden
+node tests/eject.test.js       # einzelne Testdatei
+```
+
+Jede Prüfung meldet `OK` oder `FAIL` mit dem gemessenen Wert in Klammern. Zeilen mit `·` sind reine Messwerte
+ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
+
+## Was geprüft wird
+
+| Datei | Inhalt |
+|---|---|
+| `smoke.test.js` | Match gegen Computer läuft fehlerfrei, alle Munitionsarten wählbar, Tasten umbelegen nur in der Pause |
+| `ammo.test.js` | Rückstoß = Masse × Geschwindigkeit, Granaten-Druckwelle (auch durch den Schild), Nadeln schwenken in Umlaufbahnen ein, Streubombe (Fernzünder und Selbstzündung, 20 Nadeln), Lenkrakete trifft |
+| `supply.test.js` | Frachter kommt rechtzeitig, Kapseln werden nahe der Sonne abgeworfen und überleben in der Umlaufbahn, Wirkung jeder Kapsel, weicher Stoß und Autopilot des Frachters, Frachter abschießen |
+| `eject.test.js` | Doppeltipp löst aus, sichere Bahn aus zufälligen Notlagen, Rettungsquote, Punkte bei Abschuss der Kapsel und bei Sauerstoffmangel, Rettungskapsel |
+| `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz-Wahrscheinlichkeit je Stufe |
+
+## So funktioniert es
+
+`harness.js` lädt das Spiel in [jsdom](https://github.com/jsdom/jsdom), einem Browser-Nachbau für Node:
+
+- **Zeichnen:** Die Canvas wird durch einen Platzhalter ersetzt, der alle Zeichenbefehle schluckt. Gerechnet wird ganz normal.
+- **Zeit:** Die Uhr wird von außen gesteuert. `run(n)` spielt n Bilder à 1/60 s ab (die Physik rechnet intern mit 120 Hz),
+  `seconds(s)` entsprechend. Zwei Minuten Spiel dauern so wenige Sekunden.
+- **Eingaben:** echte Tastatur-Ereignisse (`down('KeyW')`, `up(...)`, `tap(...)`), also derselbe Weg wie beim Spielen,
+  inklusive Tastenbelegung und Doppeltipp-Erkennung.
+- **Einblick:** `peek('ausdruck')` wertet einen Ausdruck im Inneren des Spielskripts aus und sieht alle internen
+  Variablen und Funktionen, z. B. `peek('wins')`, `peek('ships[0].hp')`, `peek('eject(ships[0])')`, `peek('caps=[]')`.
+  Dafür wird beim Laden nur eine Zeile an das Ende des Spielskripts angehängt. Der Spielcode selbst bleibt unverändert.
+
+```js
+const { load, suite } = require('./harness');
+const t = suite('Mein Test');
+const g = load({ mode: 'duo', free: true });   // mode: 'duo' | 'bot', optional diff, side, free (Trainingsmodus)
+g.park(1);                                      // Spieler 2 aus dem Weg nehmen
+g.selectAmmo(0, 'Granate');                     // per Q durchschalten
+g.down('ShiftLeft'); g.seconds(1); g.up('ShiftLeft');
+t.check('Beispiel', g.peek('bullets.length') > 0);
+process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
+```
+
+Neue Testdateien heißen `*.test.js` und werden von `run-all.js` automatisch mitgenommen.
+
+### Stolperfallen
+
+- **Anlauf:** In den ersten Bildern nach dem Start rechnet die Simulation noch keine Schritte. `load({mode})` wartet
+  deshalb 30 Bilder. Wer direkt nach dem Start Tasten drückt, verliert sonst Eingaben.
+- **Zufall:** Viele Abläufe sind zufällig (Frachter, Kapseln, Computer-Gegner). Statistische Prüfungen haben deshalb
+  großzügige Grenzen und werten mehrere Durchläufe gemeinsam. Ein einzelnes `FAIL` bei einer statistischen Prüfung
+  erst nochmal laufen lassen, bevor man nach einem Fehler sucht.
+- **Beobachtungszeit:** Wer Lebensdauern misst, muss Objekte ausklammern, die kurz vor Ende entstanden sind.
+- **Zahlen in Ausdrücken:** Werte, die in `peek`-Ausdrücke eingesetzt werden, in Klammern setzen (`(${x})`),
+  sonst entstehen bei negativen Zahlen Ausdrücke wie `a--1`.
+
+## Screenshots
+
+`screenshot.py` öffnet das Spiel in einem echten, unsichtbaren Chrome. Dort wird wirklich gezeichnet, man sieht also
+genau, was Spieler sehen. Benötigt Python mit Playwright (`pip install playwright && playwright install chromium`).
+
+```bash
+python3 tests/screenshot.py --out frachter.png --setup "spawnFreighter();fr.x=600;fr.y=200" --wait 200 --clip 520,150,160,100
+python3 tests/screenshot.py --out hud.png --element .hud
+```
+
+`--setup` läuft im Inneren des Spielskripts (wie `peek`), `--clip` nimmt Spielkoordinaten (Feld 1200 × 800).
+
+## Grenzen
+
+Nicht abgedeckt: Sound, Spielgefühl und Fairness (die Testgegner sind sehr einfach), echte Tastatur-Hardware,
+Gamepads und die Leistung auf echten Geräten. Das bleibt Sache von echten Partien.
+
+## Arbeitsablauf bei Änderungen
+
+1. Änderung in `Orbit-Duell.html`
+2. Syntax prüfen: Skript aus der HTML ziehen und `node --check` (oder einfach einen Test laufen lassen)
+3. `node tests/run-all.js quick`, bei Änderungen an Computer-Gegner oder Physik zusätzlich die vollständigen Tests
+4. Bei optischen Änderungen ein Screenshot der betroffenen Szene
+5. Für neue Funktionen einen Test ergänzen, README im Hauptordner aktualisieren, committen
+
+Grundsatz für die Computer-Stufen: Schwächere Stufen machen das Richtige seltener, aber nie gar nicht. Neues
+Bot-Verhalten bekommt eine Wahrscheinlichkeit je Stufe, und `bots.test.js` prüft sie.

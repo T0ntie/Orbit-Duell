@@ -624,7 +624,7 @@ const CAPS={
   battery:{name:'Schildbatterie',  cat:'energie',col:[255,236,120],w:18},
   repair: {name:'Reparatur',       cat:'leben',  col:[80,225,120], w:15},
   rettung:{name:'Rettungskapsel',  cat:'leben',  col:[175,250,140],w:7}};
-const CAP_M=1/10,CAP_R=8,CAP_LIFE=20,FR_SPEED=160,FR_HP=60,FR_EVERY=[15,25],FR_FIRST=[8,12];
+const DROP_R=360,CAP_M=1/10,CAP_R=8,CAP_LIFE=20,FR_SPEED=160,FR_HP=60,FR_EVERY=[15,25],FR_FIRST=[8,12];
 // Frachter: endliche Masse (Schiff = 1), weicher Stoß, längliche Kollisionsform entlang der Längsachse
 const FR_MASS=6,FR_E=.3,FR_HALF0=-27,FR_HALF1=26,FR_R=10.5,FR_AUTOPILOT=.8;
 // nächster Punkt auf der Längsachse des Frachters -> Normale und Abstand
@@ -642,10 +642,13 @@ function dropCap(x,y,vx,vy,kind){caps.push({x,y,vx,vy,kind:kind||pickCap(),life:
 function orbitVel(x,y,vx,vy,spread){const dx=x-CX,dy=y-CY,r=Math.hypot(dx,dy)||1,sg=Math.sign(dx*vy-dy*vx)||1,v=Math.sqrt(GM/r)*rnd(1-spread,1+spread);
   return[-dy/r*v*sg+rnd(-10,10),dx/r*v*sg+rnd(-10,10)]}
 function spawnFreighter(){
-  const horiz=Math.random()<.65,dir=Math.random()<.5?1:-1,off=(Math.random()<.5?-1:1)*rnd(170,(horiz?H:W)/2-60);
+  // Abstand der Flugbahn zur Sonne: mindestens 170 px (Sicherheit), höchstens 320 px (damit Kapseln eine Kreisbahn finden, die nicht an den Rand stößt)
+  const horiz=Math.random()<.65,dir=Math.random()<.5?1:-1,off=(Math.random()<.5?-1:1)*rnd(170,320);
   fr=horiz?{x:dir>0?-40:W+40,y:CY+off,vx:FR_SPEED*dir,vy:0}:{x:CX+off,y:dir>0?-40:H+40,vx:0,vy:FR_SPEED*dir};
   Object.assign(fr,{hp:FR_HP,hitT:0,trav:0,len:(horiz?W:H)+80,drops:[],cvx:fr.vx,cvy:fr.vy,ang:Math.atan2(fr.vy,fr.vx),puffT:0});
-  const n=Math.random()<.5?1:2;for(let i=0;i<n;i++)fr.drops.push(rnd(.2,.8));fr.drops.sort((a,b)=>a-b);
+  // Abwurf nur im Abschnitt der Strecke, der höchstens DROP_R von der Sonne entfernt ist (Strecke wird in Pixeln gezählt)
+  const n=Math.random()<.5?1:2,s0=(horiz?W:H)/2+40,h=Math.sqrt(Math.max(0,DROP_R*DROP_R-off*off));
+  for(let i=0;i<n;i++)fr.drops.push(s0+rnd(-.85,.85)*h);fr.drops.sort((a,b)=>a-b);
   sfx.ding();
 }
 function collect(s,k){
@@ -674,12 +677,13 @@ function stepSupply(){
     // Steuerdüsen halten gegen die Schwerkraft: Ausstoß Richtung Sonne, stärker je näher
     {const g=grav(fr.x,fr.y),gm=Math.hypot(g[0],g[1]);if((fr.puffT-=DT)<=0){fr.puffT=Math.max(.03,.5-gm/60);const gx=g[0]/gm,gy=g[1]/gm,h=frHit(fr.x+gx*40,fr.y+gy*40);
       parts.push({x:h.qx+gx*FR_R,y:h.qy+gy*FR_R,vx:fr.vx+gx*rnd(60,110)+rnd(-12,12),vy:fr.vy+gy*rnd(60,110)+rnd(-12,12),life:rnd(.2,.35),max:.35,size:3.2,type:'fire',c:[190,220,255]})}}
-    while(fr.drops.length&&fr.trav/fr.len>=fr.drops[0]){fr.drops.shift();dropCap(fr.x,fr.y,...orbitVel(fr.x,fr.y,fr.vx,fr.vy,.08));sfx.drop(fr.x)}
+    while(fr.drops.length&&fr.trav>=fr.drops[0]){fr.drops.shift();dropCap(fr.x,fr.y,...orbitVel(fr.x,fr.y,fr.vx,fr.vy,.08));sfx.drop(fr.x)}
     // Schiffe prallen am (sehr schweren) Frachter ab
     for(const s of ships){if(!s.alive||s.pod)continue;const r=frBounce(s,SHIP_MASS,(s.sh?SHIELD_R:SHIP_R)+FR_R,FR_E);
       if(r&&r.vn<0&&s.collT<=0){s.collT=.15;if(s.sh){sfx.clink(s.x,-r.vn);ripples.push({s,ang:Math.atan2(-r.h.ny,-r.h.nx),t:0})}
         else{sfx.crunch(s.x);damage(s,Math.max(0,(-r.vn-50)*.12),-1);burst(r.h.qx+r.h.nx*FR_R,r.h.qy+r.h.ny*FR_R,10,'spark',[255,230,190],150,.35,1)}}}
-    for(const k of caps)if(k.life>0)frBounce(k,CAP_M,CAP_R+FR_R,.6);
+    // frisch abgeworfene Kapseln starten im Frachter: erst nach 1,5 s mit ihm kollidieren lassen
+    for(const k of caps)if(k.life>0&&CAP_LIFE-k.life>1.5)frBounce(k,CAP_M,CAP_R+FR_R,.6);
     if(fr&&(fr.trav>fr.len+200||fr.x<-120||fr.x>W+120||fr.y<-120||fr.y>H+120)&&fr.trav>200)fr=null;
   }
   for(const k of caps){

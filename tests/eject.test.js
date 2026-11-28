@@ -1,0 +1,72 @@
+// Schleudersitz: Auslösen, sichere Bahn, Rettung, Punkte-Regeln, Sauerstoff, Rettungskapsel.
+'use strict';
+const { load, suite } = require('./harness');
+const t = suite('Schleudersitz und Rettung');
+
+// Schiff 0 in eine zufällige Notlage setzen (irgendwo zwischen 60 und 400 px, grob auf die Sonne zu)
+const emergency = (g) => {
+  const r = 60 + Math.random() * 340, an = Math.random() * 6.283, sp = 50 + Math.random() * 250, va = an + Math.PI + (Math.random() - .5) * 1.5;
+  g.peek(`Object.assign(ships[0],{x:${600 + Math.cos(an) * r},y:${400 + Math.sin(an) * r},vx:${Math.cos(va) * sp},vy:${Math.sin(va) * sp}})`);
+};
+
+{ // Doppeltipp auf Schild löst aus; Rettung ohne Punktverlust; danach kein Sitz mehr
+  const g = load({ mode: 'duo' });
+  g.peek('wins[0]=2');
+  g.tap('KeyS', 3); g.tap('KeyS', 2);
+  t.check('Doppeltipp auf S löst den Schleudersitz aus', g.peek('ships[0].pod'), g.peek('msg&&msg.text'));
+  t.check('Ein Frachter ist unterwegs', !!g.peek('fr'));
+  let tt = 0; for (; tt < 60 * 11 && g.peek('ships[0].pod'); tt++) g.run(1);
+  t.check('Kapsel wird gerettet', g.peek('ships[0].alive&&!ships[0].pod'), (tt / 60).toFixed(1) + ' s');
+  t.check('Kein Punktverlust bei Rettung', g.peek('wins[0]') === 2);
+  t.check('Ersatzschiff hat keinen Schleudersitz', g.peek('ships[0].ejectUsed') && g.$('#ej0').classList.contains('off'));
+  t.check('Ohne Skriptfehler', g.errors.length === 0, g.errors[0] || '');
+}
+
+{ // Kapsel abgeschossen -> Punkt für den Gegner, Ersatzschiff zerstört sich selbst
+  const g = load({ mode: 'duo' });
+  g.peek('eject(ships[0])'); g.run(1);
+  g.peek('bullets.push({x:ships[0].x+20,y:ships[0].y,vx:ships[0].vx-300,vy:ships[0].vy,o:1,t:AMMO[1],m:AMMO[1].m,age:1,life:2,tr:[]})');
+  g.run(3);
+  t.check('Abgeschossene Kapsel: Punkt für den Gegner', !g.peek('ships[0].alive') && g.peek('wins[1]') === 1, g.peek('msg.text'));
+  g.seconds(2.5);
+  t.check('Ersatzschiff zerstört sich danach selbst', g.peek('drones.length') === 0);
+}
+
+{ // Sauerstoff aus -> Punktabzug
+  const g = load({ mode: 'duo' });
+  g.peek('wins[0]=1;eject(ships[0])');
+  let tt = 0; for (; tt < 60 * 12 && g.peek('ships[0].alive'); tt++) { g.peek('fr=null;drones=[];ships[0].drone=null'); g.run(1); }
+  t.check('Sauerstoff reicht 10 s', Math.abs(tt / 60 - 10) < 0.2, (tt / 60).toFixed(1) + ' s');
+  t.check('Sauerstoff aus: ein Punkt Abzug', g.peek('wins[0]') === 0, g.peek('msg.text'));
+}
+
+{ // Sichere Umlaufbahn aus zufälligen Notlagen (ohne Rettung 9,5 s überleben)
+  let ok = 0; const n = 30;
+  for (let k = 0; k < n; k++) {
+    const g = load({ mode: 'duo' }); g.park(1); emergency(g); g.peek('eject(ships[0])');
+    for (let i = 0; i < 60 * 9.5 && g.peek('ships[0].alive'); i++) { g.peek('fr=null;drones=[];ships[0].drone=null'); g.run(1); }
+    if (g.peek('ships[0].alive')) ok++;
+  }
+  t.check('Kapsel landet in sicherer Bahn (alle)', ok === n, `${ok}/${n}`);
+}
+
+{ // Rettungsquote ohne Eingriff des Gegners
+  let ok = 0; const n = 30, ts = [];
+  for (let k = 0; k < n; k++) {
+    const g = load({ mode: 'duo' }); g.park(1); emergency(g); g.peek('eject(ships[0])');
+    let tt = 0; for (; tt < 60 * 11 && g.peek('ships[0].pod&&ships[0].alive'); tt++) g.run(1);
+    if (g.peek('ships[0].alive&&!ships[0].pod')) { ok++; ts.push(tt / 60); }
+  }
+  ts.sort((a, b) => a - b);
+  t.check('Rettungsquote ≥ 85 %', ok >= n * 0.85, `${ok}/${n}, Median ${(ts[ts.length >> 1] || 0).toFixed(1)} s`);
+}
+
+{ // Rettungskapsel gibt nach Gebrauch einen neuen Sitz
+  const g = load({ mode: 'duo' });
+  g.peek('ships[0].ejectUsed=true'); g.run(1);
+  t.check('Anzeige: Sitz verbraucht', g.$('#ej0').classList.contains('off'));
+  g.peek("collect(ships[0],{kind:'rettung',x:0,y:0})"); g.run(1);
+  t.check('Rettungskapsel: Sitz wieder bereit', !g.peek('ships[0].ejectUsed') && !g.$('#ej0').classList.contains('off'));
+}
+
+process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

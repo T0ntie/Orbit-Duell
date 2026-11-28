@@ -1,0 +1,12 @@
+{
+  "name": "orbit-duell-tests",
+  "private": true,
+  "description": "Automatische Tests für Orbit-Duell (jsdom)",
+  "scripts": {
+    "test": "node run-all.js",
+    "quick": "node run-all.js quick"
+  },
+  "dependencies": {
+    "jsdom": "^24.0.0"
+  }
+}
