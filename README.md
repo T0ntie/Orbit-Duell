@@ -189,6 +189,11 @@ der Host fliegt Spieler 1 (blau), der Gast Spieler 2 (orange).
 den Link in die Zwischenablage. Wer den Link öffnet, sieht „Einladung zu Raum ABCD“ und ist mit einem Klick auf
 „Beitreten“ im Spiel. Der Link zeigt immer auf den Spielserver, auch wenn der Host die Datei lokal geöffnet hat.
 
+**Anpassbarer Puffer:** Der Gast misst laufend, wie gleichmäßig die Zustände ankommen, und hält den Glättungspuffer so klein
+wie möglich (55–250 ms statt fest 100 ms): bei stabiler Verbindung reagiert alles etwas schneller, bei wackeliger ruckelt
+nichts. Den aktuellen Wert zeigt beim Gast das Online-Menü (Esc). Mit ausgeschalteter Vorhersage gilt wie früher fest 100 ms.
+Lokal wackelige Verbindung nachstellen: `DELAY=40 JITTER=60 npm start` (zufällig bis zu 60 ms zusätzlich).
+
 **Mitspieler weg:** Bricht die Verbindung des Gasts ab, bleibt der Raum offen. Der Host sieht im Dialog gleich Code und
 Einladungslink. Tritt jemand wieder bei, startet ein neues Match (der alte Spielstand wird nicht fortgesetzt).
 

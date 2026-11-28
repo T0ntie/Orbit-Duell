@@ -11,7 +11,7 @@
 //   Gast verlässt Raum    -> Host bekommt {t:'peer',slot,on:false}
 //   Host verlässt Raum    -> Gäste bekommen {t:'bye',why}, der Raum ist danach weg
 //
-// Start: npm start (Port aus PORT, sonst 8080). Test mit Verzögerung: DELAY=40 npm start (40 ms je Richtung und Abschnitt)
+// Start: npm start (Port aus PORT, sonst 8080). Test mit Verzögerung: DELAY=40 npm start (40 ms je Richtung und Abschnitt), wackelig: DELAY=40 JITTER=60 npm start
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -22,7 +22,7 @@ const GAME = process.env.GAME_FILE || path.join(__dirname, '..', 'Orbit-Duell.ht
 const PLAYERS = 2;                                  // Host + 1 Gast
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';  // ohne leicht verwechselbare Zeichen (I, O, 0, 1)
 
-function createServer({ port = 8080, log = console.log, delay = 0 } = {}) {
+function createServer({ port = 8080, log = console.log, delay = 0, jitter = 0 } = {}) {
   const rooms = new Map(); // code -> { host, guests: [ws|null] }
 
   const server = http.createServer((req, res) => {
@@ -41,7 +41,11 @@ function createServer({ port = 8080, log = console.log, delay = 0 } = {}) {
   const wss = new WebSocketServer({ server, maxPayload: 512 * 1024 });
   // DELAY (ms): jede Nachricht künstlich zurückhalten, um lokal eine weite Verbindung nachzustellen (Host->Server->Gast und zurück)
   const now = (ws, m) => { if (ws && ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
-  const send = delay > 0 ? (ws, m) => setTimeout(() => now(ws, m), delay) : now;
+  // JITTER (ms): zusätzlich eine zufällige Verzögerung bis zu diesem Wert (wackelige Verbindung); Reihenfolge bleibt erhalten
+  const send = delay > 0 || jitter > 0 ? (ws, m) => {
+    if (!ws) return; const t = Date.now(), at = Math.max(t + delay + Math.random() * jitter, ws.nextAt || 0); ws.nextAt = at;
+    setTimeout(() => now(ws, m), at - t);
+  } : now;
   const newCode = () => { let c; do { c = Array.from({ length: 4 }, () => ALPHA[Math.floor(Math.random() * ALPHA.length)]).join(''); } while (rooms.has(c)); return c; };
 
   wss.on('connection', (ws) => {
@@ -101,5 +105,5 @@ function createServer({ port = 8080, log = console.log, delay = 0 } = {}) {
   return { server, wss, rooms, close };
 }
 
-if (require.main === module) createServer({ port: Number(process.env.PORT) || 8080, delay: Number(process.env.DELAY) || 0 });
+if (require.main === module) createServer({ port: Number(process.env.PORT) || 8080, delay: Number(process.env.DELAY) || 0, jitter: Number(process.env.JITTER) || 0 });
 module.exports = { createServer };

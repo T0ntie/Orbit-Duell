@@ -1579,7 +1579,7 @@ function netMsg(m){
   else if(m.t==='in'&&net.role==='host'){net.remote[m.slot]=m.c||{};
     // kurze Tastendrücke merken, auch wenn Drücken und Loslassen im selben Bild ankommen
     const L=(net.latch||(net.latch=[]))[m.slot]||(net.latch[m.slot]={});for(const a of LATCH)if(m.c&&m.c[a])L[a]=true;(net.ack||(net.ack=[]))[m.slot]=[m.q,simT]}
-  else if(m.t==='st'&&net.role==='guest'){net.buf.push(m);net.last=m}
+  else if(m.t==='st'&&net.role==='guest'){net.buf.push(m);net.last=m;netJitter(m)}
   else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
 }
 // Gast ist weg: Raum bleibt offen, Code und Link stehen gleich da, damit er (oder jemand anders) wieder beitreten kann
@@ -1618,11 +1618,11 @@ function inviteMenu(c){net.invite=c;
 // Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
 function netBegin(role,slot){
   if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
-  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
+  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;net.jit=[];net.dly=NET_DELAY;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
 }
 function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
 function netReset(){
-  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;
+  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;net.jit=[];net.dly=NET_DELAY;
   if(net.prevMode!=null){opts.mode=net.prevMode;opts.free=net.prevFree;net.prevMode=null}
   setNames();
 }
@@ -1630,7 +1630,7 @@ function leaveOnline(){net.leaving=true;netReset();menu()}
 checkInvite();addEventListener('hashchange',checkInvite);
 // Pause gibt es online nicht (der andere spielt weiter): Esc zeigt nur ein kleines Menü
 function onlinePause(){if(!ov.hidden){ov.hidden=true;return}
-  overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]])}
+  overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.${net.role==='guest'?` Glättungspuffer: ${Math.round(bufDelay()*1000)} ms.`:''}`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]])}
 const LATCH=['fire','ammo','shield'];
 // Host: Eingabe des Gasts für Schiff k, kurze Drücke seit dem letzten Bild zählen mit
 function remoteInput(k){const c=Object.assign({},net.remote[k]||{}),L=net.latch&&net.latch[k];if(L)for(const a in L)c[a]=true;return c}
@@ -1648,6 +1648,19 @@ function hostSend(){
    Positionen zwischen zwei Zuständen weich aus (Interpolation), statt 20-mal pro Sekunde zu springen. Erreicht die
    Anzeigezeit einen Zustand, wird er eingesetzt und seine Ereignisse (Sound, Partikel) werden abgespielt. */
 const NET_DELAY=.1,lerp=(a,b,f)=>a+(b-a)*f;
+/* Anpassbarer Puffer: Der Gast misst, wie unregelmäßig die Zustände ankommen (Ankunftszeit minus Host-Uhr, über die
+   letzten ~3 s). Puffer = Abstand zweier Zustände + Schwankung (95 %) + kleine Reserve, zwischen 55 und 250 ms.
+   Stabile Verbindung: kleiner Puffer, alles reagiert schneller. Wackelige: größerer Puffer, dafür kein Ruckeln.
+   Wächst sofort, schrumpft langsam. Mit opts.pred===false gilt wie früher fest NET_DELAY. */
+const BUF_MIN=.055,BUF_MAX=.25;
+function netJitter(m){
+  const J=net.jit||(net.jit=[]);J.push((net.clk||0)-m.s.simT);if(J.length>60)J.shift();
+  if(J.length<10){net.dly=NET_DELAY;return}
+  const srt=[...J].sort((a,b)=>a-b),spread=srt[Math.floor(srt.length*.95)]-srt[0];
+  const want=Math.max(BUF_MIN,Math.min(BUF_MAX,1/NET_HZ+spread+.012));
+  net.dly=want>(net.dly||NET_DELAY)?want:Math.max(want,(net.dly||NET_DELAY)-.002);
+}
+const bufDelay=()=>opts.pred===false?NET_DELAY:(net.dly||NET_DELAY);
 function guestApply(m){
   const trs=new Map(bullets.map(b=>[b.id,b.tr]));      // Geschoss-Spuren zeichnet der Gast selbst weiter
   applyState(m.s);for(const b of bullets)b.tr=trs.get(b.id)||[];
@@ -1719,7 +1732,7 @@ function guestFrame(dt,pl){
     (net.hist||(net.hist=[])).push({q,rot:(c.right?1:0)-(c.left?1:0),t:net.clk});if(net.hist.length>200)net.hist.shift();netSend({t:'in',c,q})}
   if(net.buf.length){
     // Anzeigezeit läuft mit der Uhr und wird sanft an "neuester Zustand minus Verzögerung" angeglichen
-    const target=net.buf[net.buf.length-1].s.simT-NET_DELAY;
+    const target=net.buf[net.buf.length-1].s.simT-bufDelay();
     if(!net.cur||Math.abs(net.rT-target)>.3)net.rT=target;else net.rT+=dt+(target-net.rT)*.05;
     if(!net.cur)guestApply(net.buf.shift());
     while(net.buf.length&&net.buf[0].s.simT<=net.rT)guestApply(net.buf.shift());
