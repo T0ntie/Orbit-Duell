@@ -33,6 +33,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `eject.test.js` | Doppeltipp löst aus, sichere Bahn aus zufälligen Notlagen, Rettungsquote, Punkte bei Abschuss der Kapsel und bei Sauerstoffmangel, Rettungskapsel |
 | `debug.test.js` | Testmenü (Freischalten, Kapseln, Ausrüsten, Unverwundbar, Zeitlupe), Rettungskapseln nur bei Bedarf |
 | `demo.test.js` | Demo hinter dem Hauptmenü: Ass gegen Ass läuft endlos, Menü blendet nach 15 s oder per Esc/Klick aus, erste Taste holt es zurück, Bahnvorschau, Spielstart und Hauptmenü wechseln korrekt |
+| `special.test.js` | Spezial-Ausrüstung: Anzeige und Ablauf, Auto-Schild wehrt ab, Zielhilfe korrigiert Schüsse |
 | `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz- und Minen-Wahrscheinlichkeit je Stufe, Turnier Computer gegen Computer (höhere Stufe gewinnt) |
 
 ## So funktioniert es

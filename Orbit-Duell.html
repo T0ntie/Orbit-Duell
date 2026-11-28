@@ -33,6 +33,8 @@ h1 span{color:var(--sun)}
 .ej{display:inline-block;width:11px;height:11px;margin-top:6px;border-radius:50%;border:2px solid currentColor;position:relative;opacity:.9}
 .ej::after{content:'';position:absolute;left:50%;top:-8px;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:5px solid currentColor}
 .ej.off{opacity:.15}
+.bf{font:600 13px "Chakra Petch",sans-serif;color:#d79bff;white-space:nowrap}
+.bf:empty{display:none}
 .bar{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;color:var(--mute)}
 .p2 .bar{grid-template-columns:minmax(0,1fr) 52px}
 .p2 .bar b{order:2;text-align:left}
@@ -106,9 +108,9 @@ h1 span{color:var(--sun)}
   <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Abschüsse schafft, gewinnt. Braucht eine Tastatur oder zwei Gamepads.</p>
 
   <div class="hud">
-    <div class="pl p1"><div class="nm"><span id="nm0">Spieler 1</span> <span class="ej" id="ej0" title="Schleudersitz bereit"></span> <span class="wins" id="w0"></span> <span class="am" id="am0"></span></div></div>
+    <div class="pl p1"><div class="nm"><span id="nm0">Spieler 1</span> <span class="ej" id="ej0" title="Schleudersitz bereit"></span> <span class="bf" id="bf0"></span> <span class="wins" id="w0"></span> <span class="am" id="am0"></span></div></div>
     <div class="mid"><strong id="score">0 : 0</strong> bis 5 <span class="tbadge" id="tbadge" hidden>TEST</span></div>
-    <div class="pl p2"><div class="nm"><span class="am" id="am1"></span> <span class="wins" id="w1"></span> <span class="ej" id="ej1" title="Schleudersitz bereit"></span> <span id="nm1">Spieler 2</span></div></div>
+    <div class="pl p2"><div class="nm"><span class="am" id="am1"></span> <span class="wins" id="w1"></span> <span class="bf" id="bf1"></span> <span class="ej" id="ej1" title="Schleudersitz bereit"></span> <span id="nm1">Spieler 2</span></div></div>
   </div>
 
   <div class="arena" id="arena">
@@ -149,11 +151,12 @@ h1 span{color:var(--sun)}
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
     <div><h2>Munition</h2><p>Standardmunition ist unbegrenzt, Nadeln und Granaten gibt es aus Kapseln. Mit Q bzw. Enter wechselt ihr zwischen dem, was ihr habt. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten explodieren bei Kontakt oder nach 4 Sekunden: Die Druckwelle stößt alles im Umkreis weg, auch euch selbst. Der Schild hält den Schaden ab, aber nicht den Stoß. Der Rückstoß beim Abschuss ist heftig.</p></div>
     <div><h2>Punkte</h2><p>Wer den Gegner abschießt oder rammt, bekommt einen Punkt, wer zuerst 5 hat, gewinnt. Wer sich selbst zerstört, in der Sonne, mit dem eigenen Geschoss oder am Frachter, verliert einen Punkt. Nach 3 Sekunden kehrt man frisch ausgerüstet mit eingeschaltetem Schild zurück. Das Wrack wirft eine Kapsel aus dem Vorrat ab.</p></div>
+    <div><h2>Spezial-Ausrüstung</h2><p>Violette Kapseln mit Rautenrahmen wirken eine Zeit lang. Auto-Schild (20 s): Der Schild schaltet sich kurz vor jedem Einschlag selbst ein, solange der Akku reicht. Zielhilfe (30 s): Zeigt das Schiff ungefähr in die richtige Richtung, lenkt die Kanone den Schuss auf die berechnete Bahn. Die violette Markierung zeigt, wohin man zielen muss, und leuchtet hell, sobald die Kanone sie erreicht. Wer abgeschossen wird, verliert die Ausrüstung.</p></div>
     <div><h2>Schleudersitz</h2><p>Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hat 10 Sekunden Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob der Schleudersitz bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Der Sauerstoff ist zugleich die Lebensanzeige: Treffer kosten Sauerstoff und stoßen die Kapsel weg. Leeren Treffer den Sauerstoff, bekommt der Gegner den Punkt, läuft er von selbst aus, verliert man einen. Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine grüne Rettungskapsel aus der Versorgung gibt einen neuen.</p></div>
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (2 Stück, höchstens 4). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 3 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
-    <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), gelb mit Kreis ist Energie (Treibstoff, Schildbatterie), grün mit Quadrat ist Überleben (Reparatur, Rettungskapsel). Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
+    <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), gelb mit Kreis ist Energie (Treibstoff, Schildbatterie), grün mit Quadrat ist Überleben (Reparatur, Rettungskapsel), violett mit Raute ist Spezial-Ausrüstung (Auto-Schild, Zielhilfe). Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
@@ -349,7 +352,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
+const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
 const ships=[mkShip(0),mkShip(1)];
 let bullets=[],parts=[],ripples=[],wins=[0,0],state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
 
@@ -416,8 +419,11 @@ function step(){
     const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;
     const sp=Math.hypot(s.vx,s.vy);if(sp>700){s.vx*=700/sp;s.vy*=700/sp}
     s.x+=s.vx*DT;s.y+=s.vy*DT;
+    // Spezial-Ausrüstung herunterzählen; Auto-Schild: kurz vor einem Einschlag selbst einschalten
+    if(s.aShield>0)s.aShield=Math.max(0,s.aShield-DT);if(s.aAim>0){s.aAim=Math.max(0,s.aAim-DT);updateAim(s)}else s.aimSol=null;
+    let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)}s.autoSh=autoSh;
     if(s.spawnT>0){s.spawnT-=DT;s.sh=true}
-    else if(c.shield&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
+    else if((c.shield||autoSh)&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
     else{s.sh=false;s.bat=Math.min(1,s.bat+DT/6);if(s.lock&&s.bat>=1)s.lock=false}
     s.cd-=DT;
     // Munition wechseln (nur beim Drücken, nicht beim Halten)
@@ -435,7 +441,9 @@ function step(){
     else if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);
       if(!opts.free){s.inv.rakete--;if(s.inv.rakete<=0){s.inv.rakete=0;s.ammo=AMMO_DEFAULT;s.lab={text:'Raketen leer',t:1.5}}}}
     else if(!A.missile&&c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
-      const fa=s.a+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
+      // Zielhilfe: liegt die berechnete Richtung innerhalb von ±20°, schießt die Kanone dorthin
+      const aimed=s.aAim>0&&s.aimSol&&!A.mine&&Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE;
+      const fa=(aimed?s.aimSol.a:s.a)+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
       const off=A.v<0?-15:17;
       s.cd=A.cd;bullets.push({x:s.x+ca*off,y:s.y+sa*off,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
       const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;sfx.shot(s.x,A.id);
@@ -611,6 +619,24 @@ function updateParts(dt){
   for(const s of ships)if(s.lab&&(s.lab.t-=dt)<=0)s.lab=null;
 }
 
+/* ---------- Spezial-Ausrüstung (violett, wirkt immer nur eine Zeit lang) ----------
+   Auto-Schild: Schild schaltet sich kurz vor einem Einschlag selbst ein (Reflex wie das Ass), Akku-Regeln bleiben.
+   Zielhilfe: Die Kanone korrigiert Schüsse innerhalb von ±20° auf die berechnete Bahn zum Gegner; Zielmarkierung zeigt die Richtung. */
+const BUFF={aShield:{t:20,name:'Auto-Schild'},aAim:{t:30,name:'Zielhilfe'}},AIM_CONE=.35;
+// kürzeste Zeit bis zu einem Einschlag (ohne Würfeln/Verzögerung: das ist der Reflex des Automaten)
+function threatTime(s){
+  let tmin=9;const chk=(dx,dy,rvx,rvy,R)=>{const rv2=rvx*rvx+rvy*rvy;if(rv2<100)return;const t=-(dx*rvx+dy*rvy)/rv2;if(t<0||t>.8)return;const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my<R*R)tmin=Math.min(tmin,t)};
+  for(const b of bullets){if(b.life<=0||(b.o===s.i&&(b.age<.35||b.t.mine)))continue;chk(b.x-s.x,b.y-s.y,b.vx-s.vx,b.vy-s.vy,SHIP_R+(b.t.blast?b.t.blast.R*.6:8))}
+  for(const m of missiles)if(!(m.o===s.i&&m.age<.6))chk(m.x-s.x,m.y-s.y,m.vx-s.vx,m.vy-s.vy,SHIP_R+12);
+  return tmin;
+}
+// Zielhilfe: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
+function updateAim(s){
+  const e=ships[1-s.i];if(!e.alive){s.aimSol=null;return}
+  if(simT<(s.aimNext||0))return;s.aimNext=simT+.1;
+  const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));s.aimSol={a:A.a,m:A.m};
+}
+
 /* ---------- Schleudersitz und Rettung ----------
    Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt
    als Wrack weiter. Die Kapsel hat keine Steuerung und 10 s Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus,
@@ -687,7 +713,7 @@ function stepRescue(){
    Abgeworfene Kapseln übernehmen seine Geschwindigkeit und finden durch die Schwerkraft selbst in eine Bahn. */
 // Kapseln nach Kategorien: Waffen = Rottöne (Sechseck), Energie = Gelb/Bernstein (Kreis), Überleben = Grün (abgerundetes Quadrat).
 // Bewusst kein Orange und kein Cyan, damit nichts mit den Spielerfarben verwechselt wird.
-const CAT={waffe:'hex',energie:'circle',leben:'square'};
+const CAT={waffe:'hex',energie:'circle',leben:'square',spezial:'diamond'};
 const CAPS={
   nadel:  {name:'Nadeln',          cat:'waffe',  col:[255,122,110],w:30},
   granate:{name:'Granaten',        cat:'waffe',  col:[232,57,77],  w:25},
@@ -697,7 +723,9 @@ const CAPS={
   fuel:   {name:'Treibstoff',      cat:'energie',col:[255,183,60], w:12},
   battery:{name:'Schildbatterie',  cat:'energie',col:[255,236,120],w:18},
   repair: {name:'Reparatur',       cat:'leben',  col:[80,225,120], w:15},
-  rettung:{name:'Rettungskapsel',  cat:'leben',  col:[175,250,140],w:7}};
+  rettung:{name:'Rettungskapsel',  cat:'leben',  col:[175,250,140],w:7},
+  aShield:{name:'Auto-Schild',     cat:'spezial',col:[180,140,255],w:6},
+  aAim:   {name:'Zielhilfe',       cat:'spezial',col:[220,120,255],w:6}};
 const DROP_R=360,CAP_M=1/10,CAP_R=8,CAP_LIFE=20,FR_SPEED=160,FR_HP=60,FR_EVERY=[15,25],FR_FIRST=[8,12];
 // Frachter: endliche Masse (Schiff = 1), weicher Stoß, längliche Kollisionsform entlang der Längsachse
 const FR_MASS=6,FR_E=.3,FR_HALF0=-27,FR_HALF1=26,FR_R=10.5,FR_AUTOPILOT=.8;
@@ -734,6 +762,7 @@ function collect(s,k){
   else if(k.kind==='repair'){const b=s.hp;s.hp=Math.min(100,s.hp+30);t=`+${Math.round(s.hp-b)} Hülle`}
   else if(k.kind==='fuel'){s.fuel=1;s.fuelLock=false;t='Tank voll'}
   else if(k.kind==='rakete'){const b=s.inv.rakete;s.inv.rakete=Math.min(MISSILE.cap,b+MISSILE.mag);t=s.inv.rakete>b?`+${s.inv.rakete-b} Raketen`:'Raketen voll'}
+  else if(BUFF[k.kind]){s[k.kind]=BUFF[k.kind].t;t=`${BUFF[k.kind].name} ${BUFF[k.kind].t} s`}
   else if(k.kind==='rettung'){if(s.ejectUsed){s.ejectUsed=false;t='+1 Schleudersitz'}else t='Schleudersitz vorhanden'}
   else{s.bat=1;s.lock=false;t='Schild geladen'}
   s.lab={text:t,t:1.6};s.gl=.55;sfx.pickup(s.x);burst(k.x,k.y,18,'fire',C.col,90,.45,3,s.vx,s.vy);
@@ -803,6 +832,21 @@ function drawSun(T){
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,SUN_R,0,7);ctx.fill();
 }
 const HULL=[[17,0],[5,-4],[-5,-11],[-11,-11],[-7,-4],[-9,0],[-7,4],[-11,11],[-5,11],[5,4]];
+function drawBuffs(s,T){
+  if(!(s.aShield>0||s.aAim>0))return;
+  // violettes Leuchten, sichtbar auch für den Gegner (blinkt in den letzten 3 s)
+  const rest=Math.max(s.aShield,s.aAim),bl=rest<3&&Math.sin(T*16)<0?.35:1;
+  ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(s.x,s.y,6,s.x,s.y,22);
+  g.addColorStop(0,`rgba(200,130,255,${.0})`);g.addColorStop(.6,`rgba(200,130,255,${.16*bl})`);g.addColorStop(1,'rgba(200,130,255,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,22,0,7);ctx.fill();
+  // Zielmarkierung: Richtung der berechneten Schussbahn; hell, wenn die Kanone sie erreicht (innerhalb ±20°)
+  if(s.aAim>0&&s.aimSol){const ok=Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE,a=s.aimSol.a;
+    ctx.strokeStyle=`rgba(225,150,255,${(ok?.95:.35)*bl})`;ctx.lineWidth=ok?2:1.3;ctx.beginPath();
+    ctx.moveTo(s.x+Math.cos(a)*38,s.y+Math.sin(a)*38);ctx.lineTo(s.x+Math.cos(a)*52,s.y+Math.sin(a)*52);ctx.stroke();
+    const tx=s.x+Math.cos(a)*56,ty=s.y+Math.sin(a)*56,n=-Math.sin(a),m=Math.cos(a);
+    ctx.beginPath();ctx.moveTo(tx+Math.cos(a)*5,ty+Math.sin(a)*5);ctx.lineTo(tx+n*3.5,ty+m*3.5);ctx.lineTo(tx-n*3.5,ty-m*3.5);ctx.closePath();ctx.fillStyle=`rgba(225,150,255,${(ok?.95:.35)*bl})`;ctx.fill()}
+  ctx.restore();
+}
 function drawShip(s,T){
   const m=s.hp<50?(50-s.hp)/50*.55:0,c=COL[s.i].map(v=>v*(1-m)+105*m|0);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
   if(s.thr){ctx.globalCompositeOperation='lighter';const L=16+Math.random()*10;const g=ctx.createLinearGradient(-9,0,-9-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.4,rgba(c,.8));g.addColorStop(1,rgba(c,0));
@@ -864,6 +908,8 @@ function glyph(kind,c){
   else if(kind==='granate'){ctx.arc(-.5,.8,3,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(1.4,-1.6);ctx.lineTo(3.2,-4.2);ctx.stroke()}
   else if(kind==='repair'){ctx.lineWidth=2.2;ctx.moveTo(-3.5,0);ctx.lineTo(3.5,0);ctx.moveTo(0,-3.5);ctx.lineTo(0,3.5);ctx.stroke()}
   else if(kind==='fuel'){ctx.moveTo(0,-4.2);ctx.quadraticCurveTo(3.8,.6,0,3.8);ctx.quadraticCurveTo(-3.8,.6,0,-4.2);ctx.fill()}
+  else if(kind==='aShield'){ctx.arc(0,0,3.6,Math.PI*1.1,Math.PI*1.9);ctx.lineWidth=1.6;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(-1.6,2.2);ctx.lineTo(.4,1.6);ctx.lineTo(-.6,4.2);ctx.lineWidth=1.2;ctx.stroke()}
+  else if(kind==='aAim'){ctx.arc(0,0,3.2,0,7);ctx.lineWidth=1.3;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-4.8);ctx.lineTo(0,-2);ctx.moveTo(0,4.8);ctx.lineTo(0,2);ctx.moveTo(-4.8,0);ctx.lineTo(-2,0);ctx.moveTo(4.8,0);ctx.lineTo(2,0);ctx.stroke()}
   else if(kind==='mine'){ctx.arc(0,0,2.4,0,7);ctx.fill();ctx.beginPath();for(let i=0;i<4;i++){const a=i/4*6.2832+.785;ctx.moveTo(Math.cos(a)*2.4,Math.sin(a)*2.4);ctx.lineTo(Math.cos(a)*4.8,Math.sin(a)*4.8)}ctx.lineWidth=1.5;ctx.stroke()}
   else if(kind==='rettung'){ctx.arc(0,1,2.6,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-3,-2.2);ctx.lineTo(0,-4.8);ctx.lineTo(3,-2.2);ctx.lineWidth=1.5;ctx.stroke()}
   else if(kind==='streu'){ctx.arc(0,0,2,0,7);ctx.fill();ctx.beginPath();for(let i=0;i<8;i++){const a=i/8*6.2832;ctx.moveTo(Math.cos(a)*3.2,Math.sin(a)*3.2);ctx.lineTo(Math.cos(a)*4.8,Math.sin(a)*4.8)}ctx.lineWidth=1.2;ctx.stroke()}
@@ -877,6 +923,7 @@ function drawCaps(T){
     // Rahmenform nach Kategorie (zweites Merkmal neben der Farbe, hilft bei Farbsehschwäche)
     ctx.rotate(k.rot);ctx.beginPath();const shp=CAT[C.cat];
     if(shp==='circle')ctx.arc(0,0,CAP_R,0,7);
+    else if(shp==='diamond'){const q=CAP_R*1.05;ctx.moveTo(0,-q);ctx.lineTo(q,0);ctx.lineTo(0,q);ctx.lineTo(-q,0)}
     else if(shp==='square'){const q=CAP_R*.82,rr=2.5;ctx.moveTo(-q+rr,-q);ctx.arcTo(q,-q,q,q,rr);ctx.arcTo(q,q,-q,q,rr);ctx.arcTo(-q,q,-q,-q,rr);ctx.arcTo(-q,-q,q,-q,rr)}
     else for(let i=0;i<6;i++){const an=i*Math.PI/3;ctx.lineTo(Math.cos(an)*CAP_R,Math.sin(an)*CAP_R)}ctx.closePath();
     ctx.fillStyle='#161a33';ctx.fill();ctx.strokeStyle=rgba(C.col,.95);ctx.lineWidth=1.6;ctx.stroke();ctx.rotate(-k.rot);
@@ -1004,6 +1051,7 @@ function draw(){
     if(q<.25){ctx.fillStyle=`rgba(255,220,170,${.35*(1-q*4)})`;ctx.beginPath();ctx.arc(r.x,r.y,r.R*.6,0,7);ctx.fill()}
     ctx.strokeStyle=`rgba(255,235,210,${.85*(1-q)})`;ctx.lineWidth=4*(1-q)+1;ctx.beginPath();ctx.arc(r.x,r.y,r.R*(.15+.95*q),0,7);ctx.stroke();ctx.globalCompositeOperation='source-over'}
   drawFreighter(T);drawCaps(T);drawMissiles(T);drawRescue(T);
+  for(const s of ships)if(s.alive&&!s.pod)drawBuffs(s,T);
   for(const s of ships)if(s.alive){if(s.pod)drawPod(s,T);else{drawShip(s,T);drawGauge(s,T)}}
   ctx.font='600 15px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   for(const s of ships)if(s.alive&&s.lab){ctx.globalAlpha=Math.min(1,s.lab.t*2);ctx.fillStyle=rgba(COL[s.i],1);ctx.fillText(s.lab.text,s.x,s.y-GAUGE_R-12);ctx.globalAlpha=1}
@@ -1070,6 +1118,7 @@ function capValue(s,k){
     case 'streu':  return s.inv.streu<AMMO[4].cap?2.2:0;
     case 'mine':   return s.inv.mine<AMMO[5].cap?2:0;
     case 'rettung':return s.ejectUsed?2.5:0;
+    case 'aShield':case 'aAim':return s[k.kind]>3?0:1.8;
   }return 0;
 }
 // Lohnende Kapsel suchen: beide Bahnen 2 s vorausrechnen, nächste Annäherung bestimmen,
@@ -1180,10 +1229,11 @@ function botInput(s,e){
 }
 
 /* ---------- HUD und Overlay ---------- */
-const ejEl=[0,1].map(k=>document.getElementById('ej'+k)),amEl=[0,1].map(k=>document.getElementById('am'+k)),wEl=[0,1].map(k=>document.getElementById('w'+k)),scoreEl=document.getElementById('score');
+const bfEl=[0,1].map(k=>document.getElementById('bf'+k)),ejEl=[0,1].map(k=>document.getElementById('ej'+k)),amEl=[0,1].map(k=>document.getElementById('am'+k)),wEl=[0,1].map(k=>document.getElementById('w'+k)),scoreEl=document.getElementById('score');
 let lastWins='';
 function hud(pl){
   ships.forEach((s,k)=>{ejEl[k].classList.toggle('off',!s.alive||s.pod||s.ejectUsed);
+    const bt=s.alive&&!s.pod?Object.keys(BUFF).filter(b=>s[b]>0).map(b=>`${BUFF[b].name} ${Math.ceil(s[b])}`).join(' · '):'';if(bfEl[k].textContent!==bt)bfEl[k].textContent=bt;
     if(s.pod){const t=`Rettungskapsel · ${Math.max(0,Math.ceil(s.o2))} s`;if(amEl[k].textContent!==t)amEl[k].textContent=t;return}
     const cnt=j=>AMMO[j].mag&&!opts.free?' '+s.inv[AMMO[j].id]:'';
     let t=AMMO[s.ammo].name+cnt(s.ammo);AMMO.forEach((A,j)=>{if(j!==s.ammo&&A.mag&&!opts.free&&s.inv[A.id]>0)t+=' · '+A.name+cnt(j)});

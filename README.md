@@ -58,6 +58,17 @@ So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nad
 Am Rand verlieren sie 70 % ihrer Geschwindigkeit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
+### Spezial-Ausrüstung (violett, Raute)
+Grundregel: Spezial-Ausrüstung wirkt immer nur eine Zeit lang (dauerhaft sind nur Munition und Vorräte). Wer abgeschossen
+wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am Schiff (blinkt in den letzten 3 s).
+- **Auto-Schild (20 s):** Der Schild schaltet sich kurz vor jedem Einschlag selbst ein (Reflex wie das Ass) und gleich
+  wieder aus. Die Akku-Regeln bleiben, ohne Akku hilft auch der Automat nicht.
+- **Zielhilfe (30 s):** Die Steuerung bleibt komplett beim Spieler. Zeigt das Schiff höchstens 20° neben die berechnete
+  Schussbahn zum Gegner, lenkt die Kanone den Schuss auf diese Bahn (gilt für alle Munition außer Minen; Raketen lenken
+  ohnehin selbst). Eine violette Markierung zeigt die Richtung und leuchtet hell, sobald die Kanone sie erreicht.
+  Test: bei 15° Abweichung 6 von 6 Treffern mit, 0 von 6 ohne Zielhilfe.
+- Der Computer-Gegner sammelt sie ebenfalls und profitiert genauso (auch ein Rookie bekommt Ass-Reflexe bzw. -Zielgenauigkeit).
+
 ### Schleudersitz
 - Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn (mind. 130 px von der Sonne)
   geschleudert, das Schiff fliegt als brennendes Wrack weiter. Der Vorrat ist verloren.
@@ -111,6 +122,7 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
   | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen |
   | Energie | Gelb/Bernstein, Kreis | Treibstoff (voll), Schildbatterie (voll) |
   | Überleben | Grün, abgerundetes Quadrat | Reparatur (+30), Rettungskapsel (neuer Schleudersitz) |
+  | Spezial | Violett, Raute | Auto-Schild (20 s), Zielhilfe (30 s) |
 - Die Container am Frachter tragen dieselben Farben.
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
@@ -185,8 +197,11 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 ## Nächste Schritte
 
-1. Alien-UFO, das beide Spieler beschießt
-2. Doppelstern als Prototyp ausprobieren
-3. Spezial-Ausrüstung als vierte Kapsel-Kategorie (Violett): Tarnung, Schildverstärker, Turbo, Traktorstrahl, Störsender
-4. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
-   Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
+1. Statistik nach dem Match (Trefferquote, Kapseln, Rettungen, Selbstzerstörungen)
+2. Alien-UFO, das beide Spieler beschießt
+3. Doppelstern als Prototyp, weitere Spielfelder (Planet mit Mond, schwarzes Loch, Asteroidengürtel), einstellbare Regeln
+4. Ideen für später: Geschoss gegen Geschoss, Schiffsmasse abhängig vom Tank, Schaden an Bauteilen, Schiffsklassen,
+   Zeitlupe beim entscheidenden Treffer, bis zu vier Spieler mit Gamepads, Netzwerkspiel (eigenes Projekt)
+
+Noch von Hand zu prüfen: Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo), Gamepads, Leistung bei vielen
+Objekten, Spielgefühl der Computer-Stufen gegen Menschen. Bewusst nicht vorhanden: Touch-Steuerung.
