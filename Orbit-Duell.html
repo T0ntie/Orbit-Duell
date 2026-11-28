@@ -198,6 +198,10 @@ const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS
 const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const rnd=(a,b)=>a+Math.random()*(b-a);
+// eigener Zufall für Effekte (Partikel, Sound, Wackeln, Flammen): so hängt der Spielablauf nicht davon ab, was angezeigt
+// oder abgespielt wird. Math.random bleibt der Simulation und den Computer-Gegnern vorbehalten.
+const vrand=(a=>()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(Math.random()*4294967296|0);
+const vrnd=(a,b)=>a+vrand()*(b-a);
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let binds=store.get('od-binds');
@@ -235,7 +239,7 @@ const ro=new ResizeObserver(resize);ro.observe(cv);
 const stars=document.createElement('canvas');stars.width=2400;stars.height=1600;
 {const s=stars.getContext('2d');s.fillStyle='#03040b';s.fillRect(0,0,2400,1600);
  [[500,400,700,'rgba(30,60,140,.16)'],[1900,1250,800,'rgba(120,40,30,.12)'],[1700,300,500,'rgba(20,90,110,.10)']].forEach(([x,y,r,c])=>{const g=s.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');s.fillStyle=g;s.fillRect(0,0,2400,1600)});
- for(let i=0;i<900;i++){const a=Math.random();const sz=a>.97?2.4:a>.85?1.5:1;s.fillStyle=`rgba(${200+rnd(0,55)|0},${210+rnd(0,45)|0},255,${rnd(.15,.9)})`;s.beginPath();s.arc(rnd(0,2400),rnd(0,1600),sz,0,7);s.fill()}
+ for(let i=0;i<900;i++){const a=vrand();const sz=a>.97?2.4:a>.85?1.5:1;s.fillStyle=`rgba(${200+vrnd(0,55)|0},${210+vrnd(0,45)|0},255,${vrnd(.15,.9)})`;s.beginPath();s.arc(vrnd(0,2400),vrnd(0,1600),sz,0,7);s.fill()}
  s.strokeStyle='rgba(255,193,77,.06)';s.setLineDash([4,14]);[150,260,380].forEach(r=>{s.beginPath();s.arc(1200,800,r*2,0,7);s.stroke()});}
 
 /* ---------- Eingabe ---------- */
@@ -298,7 +302,7 @@ let AC=null,master=null,noiseBuf=null;const loops=[];
 function initAudio(){
   if(AC){if(AC.state==='suspended')AC.resume();return}
   try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=opts.vol;master.connect(AC.destination);
-    noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=vrand()*2-1;
     for(let k=0;k<2;k++){const n=AC.createBufferSource();n.buffer=noiseBuf;n.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;const g=AC.createGain();g.gain.value=0;const p=AC.createStereoPanner?AC.createStereoPanner():null;
       n.connect(f);f.connect(g);if(p){g.connect(p);p.connect(master)}else g.connect(master);n.start();
       const o1=AC.createOscillator(),o2=AC.createOscillator(),hg=AC.createGain();o1.type='triangle';o2.type='sine';o1.frequency.value=k?150:180;o2.frequency.value=(k?150:180)*1.51;hg.gain.value=0;o1.connect(hg);o2.connect(hg);if(p)hg.connect(p);else hg.connect(master);o1.start();o2.start();
@@ -307,13 +311,13 @@ function initAudio(){
 }
 function out(node,x){if(AC.createStereoPanner&&x!=null){const p=AC.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,(x/W)*1.6-.8));node.connect(p);p.connect(master)}else node.connect(master)}
 function env(g,t,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(a,.0002),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d)}
-function noise(t,d,type,freq,a,x,q){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=AC.createGain();env(g,t,a,d);s.connect(f);f.connect(g);out(g,x);s.start(t,Math.random()*1.2);s.stop(t+d+.05);return f}
+function noise(t,d,type,freq,a,x,q){const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;const g=AC.createGain();env(g,t,a,d);s.connect(f);f.connect(g);out(g,x);s.start(t,vrand()*1.2);s.stop(t+d+.05);return f}
 function tone(t,type,f0,f1,d,a,x){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);const g=AC.createGain();env(g,t,a,d);o.connect(g);out(g,x);o.start(t);o.stop(t+d+.05)}
 const sfx={
   clink(x,int,kind='std'){if(!AC)return;const t=AC.currentTime,v=Math.min(1,.4+int/500);
-    if(kind==='granate'){const base=rnd(190,240);[1,2.02,2.76,4.13,5.4].forEach((m,i)=>tone(t,'sine',base*m*rnd(.997,1.003),0,[1.6,1.1,.8,.5,.35][i],.32/(i+1),x));noise(t,.06,'lowpass',900,.35,x);return}
-    const base=kind==='nadel'?rnd(2300,2900):rnd(1150,1650),g=kind==='nadel'?.45:1;
-    [1,2.76,5.4,8.93].forEach((m,i)=>{const f=base*m*rnd(.995,1.005);if(f<16000)tone(t,'sine',f,0,[.42,.26,.14,.08][i]*(kind==='nadel'?.6:1),.2*v*g/(i+1),x)});
+    if(kind==='granate'){const base=vrnd(190,240);[1,2.02,2.76,4.13,5.4].forEach((m,i)=>tone(t,'sine',base*m*vrnd(.997,1.003),0,[1.6,1.1,.8,.5,.35][i],.32/(i+1),x));noise(t,.06,'lowpass',900,.35,x);return}
+    const base=kind==='nadel'?vrnd(2300,2900):vrnd(1150,1650),g=kind==='nadel'?.45:1;
+    [1,2.76,5.4,8.93].forEach((m,i)=>{const f=base*m*vrnd(.995,1.005);if(f<16000)tone(t,'sine',f,0,[.42,.26,.14,.08][i]*(kind==='nadel'?.6:1),.2*v*g/(i+1),x)});
     noise(t,.025,'highpass',5000,.25*v*g,x)},
   shot(x,kind='std'){if(!AC)return;const t=AC.currentTime;
     if(kind==='nadel'){tone(t,'triangle',2600,1300,.035,.03,x);return}
@@ -332,9 +336,9 @@ const sfx={
   tick(x){if(!AC)return;tone(AC.currentTime,'square',2600,0,.015,.025,x)},
   beep(x){if(!AC)return;tone(AC.currentTime,'sine',2100,0,.03,.025,x)},
   cluster(x){if(!AC)return;const t=AC.currentTime;noise(t,.05,'bandpass',2500,.45,x,1);tone(t,'sine',220,70,.25,.35,x);
-    for(let i=0;i<7;i++)noise(t+.04+i*.035+rnd(0,.02),.025,'bandpass',rnd(3500,6000),.12,x,3)},
+    for(let i=0;i<7;i++)noise(t+.04+i*.035+vrnd(0,.02),.025,'bandpass',vrnd(3500,6000),.12,x,3)},
   warn(x){if(!AC)return;tone(AC.currentTime,'square',1480,0,.05,.035,x)},
-  patter(x){if(!AC)return;const t=AC.currentTime;noise(t,.03,'bandpass',rnd(3500,5000),.14,x,3);tone(t,'square',rnd(2600,3200),1800,.025,.03,x)},
+  patter(x){if(!AC)return;const t=AC.currentTime;noise(t,.03,'bandpass',vrnd(3500,5000),.14,x,3);tone(t,'square',vrnd(2600,3200),1800,.025,.03,x)},
   blast(x){if(!AC)return;const t=AC.currentTime;
     // tiefer Wumms: dumpfer Stoß, Sub-Bass und gedämpftes Rauschen, keine Höhen
     tone(t,'sine',150,45,.18,.9,x);tone(t,'sine',70,24,1.1,.85,x);tone(t+.02,'triangle',55,30,.6,.25,x);
@@ -346,9 +350,9 @@ const sfx={
 };
 function updateLoops(){
   if(!AC||!loops.length)return;const t=AC.currentTime,run=simOn();
-  ships.forEach((s,k)=>{const L=loops[k];L.g.gain.setTargetAtTime(run&&s.alive&&s.thr?.16:0,t,.03);L.f.frequency.setTargetAtTime(420+Math.random()*200,t,.05);
+  ships.forEach((s,k)=>{const L=loops[k];L.g.gain.setTargetAtTime(run&&s.alive&&s.thr?.16:0,t,.03);L.f.frequency.setTargetAtTime(420+vrand()*200,t,.05);
     L.hg.gain.setTargetAtTime(run&&s.alive&&s.sh?.016:0,t,.04);
-    if(run&&s.alive&&s.sh&&Math.random()<.3)noise(t,rnd(.008,.025),'highpass',rnd(2500,5000),rnd(.02,.07),s.x);if(L.p)L.p.pan.setTargetAtTime((s.x/W)*1.6-.8,t,.05)});
+    if(run&&s.alive&&s.sh&&vrand()<.3)noise(t,vrnd(.008,.025),'highpass',vrnd(2500,5000),vrnd(.02,.07),s.x);if(L.p)L.p.pan.setTargetAtTime((s.x/W)*1.6-.8,t,.05)});
 }
 
 /* ---------- Spielzustand ---------- */
@@ -357,16 +361,21 @@ const ships=[mkShip(0),mkShip(1)];
 let bullets=[],parts=[],ripples=[],wins=[0,0],state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[{},{}];
 
 /* Effekte (Sound, Partikel, Wellen, Wackeln) erzeugt die Simulation nicht selbst, sie meldet sie nur als Ereignis:
-   fx('burst',...), fx('sfx',name,...), fx('part',p), fx('ripple',schiff,winkel), fx('ring',x,y,R), fx('shake',stärke[,setzen]).
-   Ein Ereignis ist ein Array aus reinen Daten und lässt sich später auch über das Netz an die Gäste schicken. */
+   fx('burst',...), fx('sfx',name,...), fx('ripple',schiff,winkel), fx('ring',x,y,R), fx('shake',stärke[,setzen]).
+   Ein Ereignis ist ein Array aus reinen Daten. Die Hauptschleife holt die Liste nach den Simulationsschritten ab und
+   spielt sie ab (takeFx/playFx); später kann der Host dieselbe Liste an die Gäste schicken.
+   Dauer-Effekte (Triebwerksflammen, Rauchspuren, Glut) ergeben sich aus dem Zustand, siehe ambientFx(). */
 const FX={
   burst:(...a)=>burst(...a),
   sfx:(n,...a)=>sfx[n](...a),
-  part:p=>parts.push(p),
   ripple:(i,ang)=>ripples.push({i,ang,t:0}),
   ring:(x,y,R)=>rings.push({x,y,t:0,R}),
   shake:(v,set)=>{shake=set?v:Math.max(shake,v)}};
-function fx(...e){FX[e[0]](...e.slice(1))}
+let fxQueue=[];
+function fx(...e){fxQueue.push(e)}
+// gesammelte Ereignisse abholen (leert die Liste) und abspielen
+function takeFx(){const q=fxQueue;fxQueue=[];return q}
+function playFx(list){for(const e of list)FX[e[0]](...e.slice(1))}
 const hasAmmo=(s,j)=>{const A=AMMO[j];return !A.mag||opts.free||s.inv[A.id]>0};
 function placeShips(){
   const r=260,v=Math.sqrt(GM/r);
@@ -388,7 +397,7 @@ function edge(o,r,e){let b=0;
   return b}
 // by = Index des Verursachers (Gegner bekommt den Punkt), -1 oder eigener Index = selbst verschuldet
 function damage(s,d,by){if(d<=0||!s.alive||dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
-function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:rnd(.5,1)*life,max:life,size,type,c,rot:rnd(0,6),vr:rnd(-8,8)})}}
+function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=vrnd(0,6.283),v=vrnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:vrnd(.5,1)*life,max:life,size,type,c,rot:vrnd(0,6),vr:vrnd(-8,8)})}}
 function destroy(s,sun,by,why){
   if(!s.alive||(dbgGod[s.i]&&why!=='__dbg'))return;s.alive=false;s.hp=0;const wasPod=s.pod;s.pod=false;fx('shake',wasPod?4:sun?8:14,1);
   const c=COL[s.i];
@@ -425,8 +434,7 @@ function step(){
     if(s.thr){s.fuel-=DT/FUEL_TIME;if(s.fuel<=0){s.fuel=0;s.fuelLock=true}}
     else{s.fuel=Math.min(1,s.fuel+fuelRate(rS)*DT);if(s.fuelLock&&s.fuel>=FUEL_RESTART)s.fuelLock=false}
     s.emptyT-=DT;if(c.thrust&&s.fuelLock&&s.emptyT<=0){s.emptyT=.28;fx('sfx','empty',s.x)}
-    if(s.thr){s.vx+=ca*THRUST/SHIP_MASS*DT;s.vy+=sa*THRUST/SHIP_MASS*DT;
-      if(Math.random()<.55)fx('part',{x:s.x-ca*10,y:s.y-sa*10,vx:s.vx-ca*rnd(110,200)+rnd(-25,25),vy:s.vy-sa*rnd(110,200)+rnd(-25,25),life:rnd(.2,.38),max:.38,size:4,type:'fire',c:COL[s.i]})}
+    if(s.thr){s.vx+=ca*THRUST/SHIP_MASS*DT;s.vy+=sa*THRUST/SHIP_MASS*DT;}
     const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;
     const sp=Math.hypot(s.vx,s.vy);if(sp>700){s.vx*=700/sp;s.vy*=700/sp}
     s.x+=s.vx*DT;s.y+=s.vy*DT;
@@ -492,7 +500,6 @@ function step(){
       const e=ships[1-b.o];if(e.alive){const d=Math.hypot(e.x-b.x,e.y-b.y);
         if(d<b.t.mine.trig){explode(b);continue}
         if(d<140&&(b.tickT=(b.tickT||0)-DT)<=0){b.tickT=.12+d/140*.3;fx('sfx','tick',b.x)}}}
-    if(b.t.id==='granate'&&Math.random()<.25)fx('part',{x:b.x,y:b.y,vx:b.vx*.2+rnd(-20,20),vy:b.vy*.2+rnd(-20,20),life:.35,max:.35,size:2.5,type:'fire',c:[255,170,80]});
     if(Math.hypot(b.x-CX,b.y-CY)<SUN_R){b.life=0;fx('burst',b.x,b.y,5,'fire',[255,200,90],60,.3,3);continue}
     for(const s of ships){
       if(!s.alive||b.life<=0)continue;if(b.o===s.i&&b.age<.35)continue;
@@ -584,8 +591,7 @@ function stepMissiles(){
       // gewünschte Geschwindigkeit Richtung Abfangpunkt, Differenz zur aktuellen = Lenkrichtung, Schwerkraft wird ausgeglichen
       let ax=ux/ul*want-m.vx-g[0]*.5,ay=uy/ul*want-m.vy-g[1]*.5;
       const da=angDiff(Math.atan2(ay,ax),m.a);m.a+=Math.max(-M.turn*DT,Math.min(M.turn*DT,da));
-      if(Math.abs(da)<.7){m.thr=true;m.vx+=Math.cos(m.a)*M.acc*DT;m.vy+=Math.sin(m.a)*M.acc*DT;m.fuel-=DT;
-        if(stepN%3===0)fx('part',{x:m.x-Math.cos(m.a)*7,y:m.y-Math.sin(m.a)*7,vx:m.vx*.3+rnd(-10,10),vy:m.vy*.3+rnd(-10,10),life:.6,max:.6,size:2.5,type:'smoke',c:[200,200,210]})}
+      if(Math.abs(da)<.7){m.thr=true;m.vx+=Math.cos(m.a)*M.acc*DT;m.vy+=Math.sin(m.a)*M.acc*DT;m.fuel-=DT;}
     }else if(m.fuel<=0){const sp=Math.hypot(m.vx,m.vy);if(sp>1)m.a+=angDiff(Math.atan2(m.vy,m.vx),m.a)*.03}
     m.vx+=g[0]*DT;m.vy+=g[1]*DT;m.x+=m.vx*DT;m.y+=m.vy*DT;
     edge(m,M.r,.8);
@@ -613,6 +619,20 @@ function stepMissiles(){
     if(dm<450&&(s.warnT-=DT)<=0){s.warnT=.1+dm/450*.45;fx('sfx','warn',s.x)}}
 }
 
+/* Dauer-Effekte ergeben sich aus dem Zustand und entstehen auf der Anzeigeseite, einmal pro Simulationsschritt:
+   Triebwerksflammen, Granaten-Glut, Raketenrauch, brennende Wracks, Steuerdüsen des Frachters. */
+let frPuffT=0;
+function ambientFx(){
+  for(const s of ships)if(s.alive&&!s.pod&&s.thr&&vrand()<.55){const ca=Math.cos(s.a),sa=Math.sin(s.a);
+    parts.push({x:s.x-ca*10,y:s.y-sa*10,vx:s.vx-ca*vrnd(110,200)+vrnd(-25,25),vy:s.vy-sa*vrnd(110,200)+vrnd(-25,25),life:vrnd(.2,.38),max:.38,size:4,type:'fire',c:COL[s.i]})}
+  for(const b of bullets)if(b.t.id==='granate'&&b.life>0&&vrand()<.25)parts.push({x:b.x,y:b.y,vx:b.vx*.2+vrnd(-20,20),vy:b.vy*.2+vrnd(-20,20),life:.35,max:.35,size:2.5,type:'fire',c:[255,170,80]});
+  if(stepN%3===0)for(const m of missiles)if(m.thr)parts.push({x:m.x-Math.cos(m.a)*7,y:m.y-Math.sin(m.a)*7,vx:m.vx*.3+vrnd(-10,10),vy:m.vy*.3+vrnd(-10,10),life:.6,max:.6,size:2.5,type:'smoke',c:[200,200,210]});
+  if(stepN%2===0)for(const h of hulks)parts.push({x:h.x,y:h.y,vx:h.vx*.3+vrnd(-20,20),vy:h.vy*.3+vrnd(-20,20),life:.5,max:.5,size:4,type:'fire',c:[255,150,60]});
+  // Steuerdüsen halten gegen die Schwerkraft: Ausstoß Richtung Sonne, stärker je näher
+  if(!fr){frPuffT=0;return}
+  const g=grav(fr.x,fr.y),gm=Math.hypot(g[0],g[1]);if((frPuffT-=DT)<=0){frPuffT=Math.max(.03,.5-gm/60);const gx=g[0]/gm,gy=g[1]/gm,h=frHit(fr.x+gx*40,fr.y+gy*40);
+    parts.push({x:h.qx+gx*FR_R,y:h.qy+gy*FR_R,vx:fr.vx+gx*vrnd(60,110)+vrnd(-12,12),vy:fr.vy+gy*vrnd(60,110)+vrnd(-12,12),life:vrnd(.2,.35),max:.35,size:3.2,type:'fire',c:[190,220,255]})}
+}
 function updateParts(dt){
   for(const p of parts){p.life-=dt;
     if(p.type==='debris'){const g=grav(p.x,p.y);p.vx+=g[0]*dt;p.vy+=g[1]*dt;p.rot+=p.vr*dt;if(Math.hypot(p.x-CX,p.y-CY)<SUN_R)p.life=0}
@@ -624,8 +644,8 @@ function updateParts(dt){
   for(const s of ships){
     // Anzeige-Ringe: dezent, hell bei Treffer, Schild, Sperre oder wenig Hülle
     const tg=(s.sh||s.hp<30||s.fuel<.25||s.fuelLock)?.45:(s.lock||(s.fuel<1&&Math.hypot(s.x-CX,s.y-CY)<190))?.3:.15;s.gl=s.gl>tg?Math.max(tg,s.gl-dt*.5):tg;
-    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=rnd(.15,.6);burst(s.x+rnd(-6,6),s.y+rnd(-6,6),rnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
-  for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+rnd(-4,4),y:s.y+rnd(-4,4),vx:s.vx*.4+rnd(-15,15),vy:s.vy*.4+rnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
+    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=vrnd(.15,.6);burst(s.x+vrnd(-6,6),s.y+vrnd(-6,6),vrnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
+  for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+vrnd(-4,4),y:s.y+vrnd(-4,4),vx:s.vx*.4+vrnd(-15,15),vy:s.vy*.4+vrnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
   if(msg&&(msg.t-=dt)<=0)msg=null;
   for(const s of ships)if(s.lab&&(s.lab.t-=dt)<=0)s.lab=null;
 }
@@ -687,7 +707,6 @@ function podStep(s){
 }
 function stepRescue(){
   for(const h of hulks){const g=grav(h.x,h.y);h.vx+=g[0]*DT;h.vy+=g[1]*DT;h.x+=h.vx*DT;h.y+=h.vy*DT;h.a+=h.w*DT;h.t+=DT;
-    if(stepN%2===0)fx('part',{x:h.x,y:h.y,vx:h.vx*.3+rnd(-20,20),vy:h.vy*.3+rnd(-20,20),life:.5,max:.5,size:4,type:'fire',c:[255,150,60]});
     if(Math.hypot(h.x-CX,h.y-CY)<SUN_R+8||h.t>5||h.x<-60||h.x>W+60||h.y<-60||h.y>H+60){h.dead=true;fx('burst',h.x,h.y,40,'spark',COL[h.i],280,.6,1);fx('burst',h.x,h.y,20,'fire',[255,170,80],120,.7,6);fx('sfx','sizzle',h.x)}}
   hulks=hulks.filter(h=>!h.dead);
   // Frachter setzt ein Ersatzschiff aus, sobald er im Feld ist
@@ -760,7 +779,7 @@ function spawnFreighter(){
   // Abstand der Flugbahn zur Sonne: mindestens 170 px (Sicherheit), höchstens 320 px (damit Kapseln eine Kreisbahn finden, die nicht an den Rand stößt)
   const horiz=Math.random()<.65,dir=Math.random()<.5?1:-1,off=(Math.random()<.5?-1:1)*rnd(170,320);
   fr=horiz?{x:dir>0?-40:W+40,y:CY+off,vx:FR_SPEED*dir,vy:0}:{x:CX+off,y:dir>0?-40:H+40,vx:0,vy:FR_SPEED*dir};
-  Object.assign(fr,{hp:FR_HP,hitT:0,trav:0,len:(horiz?W:H)+80,drops:[],cvx:fr.vx,cvy:fr.vy,ang:Math.atan2(fr.vy,fr.vx),puffT:0});
+  Object.assign(fr,{hp:FR_HP,hitT:0,trav:0,len:(horiz?W:H)+80,drops:[],cvx:fr.vx,cvy:fr.vy,ang:Math.atan2(fr.vy,fr.vx)});
   // Abwurf nur im Abschnitt der Strecke, der höchstens DROP_R von der Sonne entfernt ist (Strecke wird in Pixeln gezählt)
   const n=Math.random()<.5?1:2,s0=(horiz?W:H)/2+40,h=Math.sqrt(Math.max(0,DROP_R*DROP_R-off*off));
   for(let i=0;i<n;i++)fr.drops.push(s0+rnd(-.85,.85)*h);fr.drops.sort((a,b)=>a-b);
@@ -790,9 +809,6 @@ function stepSupply(){
     // Autopilot: nach einem Stoß langsam zurück auf Reisegeschwindigkeit (die Seitenversetzung bleibt)
     const ap=Math.min(1,FR_AUTOPILOT*DT);fr.vx+=(fr.cvx-fr.vx)*ap;fr.vy+=(fr.cvy-fr.vy)*ap;
     fr.x+=fr.vx*DT;fr.y+=fr.vy*DT;fr.trav+=FR_SPEED*DT;fr.hitT=Math.max(0,fr.hitT-DT);
-    // Steuerdüsen halten gegen die Schwerkraft: Ausstoß Richtung Sonne, stärker je näher
-    {const g=grav(fr.x,fr.y),gm=Math.hypot(g[0],g[1]);if((fr.puffT-=DT)<=0){fr.puffT=Math.max(.03,.5-gm/60);const gx=g[0]/gm,gy=g[1]/gm,h=frHit(fr.x+gx*40,fr.y+gy*40);
-      fx('part',{x:h.qx+gx*FR_R,y:h.qy+gy*FR_R,vx:fr.vx+gx*rnd(60,110)+rnd(-12,12),vy:fr.vy+gy*rnd(60,110)+rnd(-12,12),life:rnd(.2,.35),max:.35,size:3.2,type:'fire',c:[190,220,255]})}}
     while(fr.drops.length&&fr.trav>=fr.drops[0]){fr.drops.shift();dropCap(fr.x,fr.y,...orbitVel(fr.x,fr.y,fr.vx,fr.vy,.08));fx('sfx','drop',fr.x)}
     // Schiffe prallen am (sehr schweren) Frachter ab
     for(const s of ships){if(!s.alive||s.pod)continue;const r=frBounce(s,SHIP_MASS,(s.sh?SHIELD_R:SHIP_R)+FR_R,FR_E);
@@ -882,7 +898,7 @@ function drawBuffs(s,T){
 }
 function drawShip(s,T){
   const m=s.hp<50?(50-s.hp)/50*.55:0,c=COL[s.i].map(v=>v*(1-m)+105*m|0);ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
-  if(s.thr){ctx.globalCompositeOperation='lighter';const L=16+Math.random()*10;const g=ctx.createLinearGradient(-9,0,-9-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.4,rgba(c,.8));g.addColorStop(1,rgba(c,0));
+  if(s.thr){ctx.globalCompositeOperation='lighter';const L=16+vrand()*10;const g=ctx.createLinearGradient(-9,0,-9-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.4,rgba(c,.8));g.addColorStop(1,rgba(c,0));
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-8,-3.5);ctx.lineTo(-9-L,0);ctx.lineTo(-8,3.5);ctx.fill();ctx.globalCompositeOperation='source-over'}
   ctx.beginPath();HULL.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
   const g=ctx.createLinearGradient(0,-11,0,11);g.addColorStop(0,rgba(c.map(v=>Math.min(255,v+70)),1));g.addColorStop(.5,rgba(c,1));g.addColorStop(1,rgba(c.map(v=>v*.45|0),1));
@@ -968,7 +984,7 @@ function drawFreighter(T){
   const metal=ctx.createLinearGradient(0,-8,0,8);metal.addColorStop(0,'#d9dde6');metal.addColorStop(.5,'#8d94a6');metal.addColorStop(1,'#4a5062');
   // Triebwerksstrahl
   ctx.globalCompositeOperation='lighter';
-  {const L=16+Math.random()*8,g=ctx.createLinearGradient(-33,0,-33-L,0);g.addColorStop(0,'rgba(230,245,255,.95)');g.addColorStop(.35,'rgba(140,190,255,.6)');g.addColorStop(1,'rgba(90,140,255,0)');
+  {const L=16+vrand()*8,g=ctx.createLinearGradient(-33,0,-33-L,0);g.addColorStop(0,'rgba(230,245,255,.95)');g.addColorStop(.35,'rgba(140,190,255,.6)');g.addColorStop(1,'rgba(90,140,255,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-33,-5);ctx.lineTo(-33-L,0);ctx.lineTo(-33,5);ctx.fill()}
   ctx.globalCompositeOperation='source-over';
   // Solarflügel
@@ -1008,7 +1024,7 @@ function drawMissiles(T){
     if(m.lead){ctx.save();ctx.setLineDash([2,6]);ctx.strokeStyle=rgba(c,.35);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(m.lead[0],m.lead[1]);ctx.stroke();
       ctx.setLineDash([]);ctx.strokeStyle=rgba(c,.5);ctx.beginPath();ctx.arc(m.lead[0],m.lead[1],5+Math.sin(T*12)*1.2,0,7);ctx.stroke();ctx.restore()}
     ctx.save();ctx.translate(m.x,m.y);ctx.rotate(m.a);
-    if(m.thr){ctx.globalCompositeOperation='lighter';const L=9+Math.random()*6,g=ctx.createLinearGradient(-6,0,-6-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.5,rgba(c,.7));g.addColorStop(1,rgba(c,0));
+    if(m.thr){ctx.globalCompositeOperation='lighter';const L=9+vrand()*6,g=ctx.createLinearGradient(-6,0,-6-L,0);g.addColorStop(0,'rgba(255,250,220,.95)');g.addColorStop(.5,rgba(c,.7));g.addColorStop(1,rgba(c,0));
       ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(-6-L,0);ctx.lineTo(-6,2);ctx.fill();ctx.globalCompositeOperation='source-over'}
     ctx.fillStyle=rgba(c,1);ctx.beginPath();ctx.moveTo(-6,-4);ctx.lineTo(-3,-1.6);ctx.lineTo(-3,1.6);ctx.lineTo(-6,4);ctx.closePath();ctx.fill();
     ctx.fillStyle='#e8ecf4';ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(4,-1.8);ctx.lineTo(-6,-1.8);ctx.lineTo(-6,1.8);ctx.lineTo(4,1.8);ctx.closePath();ctx.fill();
@@ -1029,12 +1045,12 @@ function hullPath(){ctx.beginPath();HULL.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ct
 function drawRescue(T){
   // brennendes Wrack
   for(const h of hulks){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);hullPath();ctx.fillStyle='#2e2a33';ctx.fill();
-    ctx.strokeStyle=`rgba(255,${120+Math.random()*60|0},60,.85)`;ctx.lineWidth=1.3;ctx.stroke();ctx.restore()}
+    ctx.strokeStyle=`rgba(255,${120+vrand()*60|0},60,.85)`;ctx.lineWidth=1.3;ctx.stroke();ctx.restore()}
   // Ersatzschiff: leer (dunkles Cockpit), lenkt sich selbst zur Kapsel
   for(const d of drones){const c=COL[d.o],s=ships[d.o];
     if(s.alive&&s.pod&&s.drone===d){ctx.save();ctx.setLineDash([2,6]);ctx.strokeStyle=rgba(c,.4);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(d.x,d.y);ctx.lineTo(s.x,s.y);ctx.stroke();ctx.restore()}
     ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.a);
-    if(d.thr){ctx.globalCompositeOperation='lighter';const L=10+Math.random()*7,g=ctx.createLinearGradient(-9,0,-9-L,0);g.addColorStop(0,'rgba(255,250,220,.9)');g.addColorStop(1,rgba(c,0));
+    if(d.thr){ctx.globalCompositeOperation='lighter';const L=10+vrand()*7,g=ctx.createLinearGradient(-9,0,-9-L,0);g.addColorStop(0,'rgba(255,250,220,.9)');g.addColorStop(1,rgba(c,0));
       ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-8,-3);ctx.lineTo(-9-L,0);ctx.lineTo(-8,3);ctx.fill();ctx.globalCompositeOperation='source-over'}
     hullPath();ctx.fillStyle=rgba(c.map(v=>v*.7|0),d.die>0&&Math.sin(T*30)>0?.4:1);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.1;ctx.stroke();
     ctx.fillStyle='#05070d';ctx.beginPath();ctx.ellipse(3,0,4.5,2.4,0,0,7);ctx.fill();ctx.restore()}
@@ -1049,7 +1065,7 @@ function drawPreview(){
 function draw(){
   const T=simT;ctx.setTransform(scale,0,0,scale,0,0);
   ctx.drawImage(stars,0,0,W,H);
-  if(shake>.2){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake*=.9}
+  if(shake>.2){ctx.translate(vrnd(-shake,shake),vrnd(-shake,shake));shake*=.9}
   drawSun(T);
   if(opts.prev&&(state!=='menu'||demo))drawPreview();
   for(const p of parts)if(p.type==='smoke'){const k=p.life/p.max;ctx.fillStyle=`rgba(130,130,150,${.28*k})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.8-k),0,7);ctx.fill()}
@@ -1344,12 +1360,14 @@ function frame(t){
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
   if(run){
-    acc+=dt;while(acc>=DT){step();acc-=DT}
+    acc+=dt;while(acc>=DT){step();ambientFx();acc-=DT}
+    playFx(takeFx());
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand
     if(state==='roundEnd'&&(endT-=dt)<=0){endT=0;state='matchEnd';const w=wins[0]>=WIN?0:1;
       overlay(`${pname(w)} gewinnt`,`Endstand ${wins[0]} : ${wins[1]}. Noch ein Match?`,[['Revanche',newMatch],['Hauptmenü',menu]])}
   } else if(state==='menu'){simT+=dt}
+  playFx(takeFx()); // Ereignisse außerhalb der Simulation (z. B. aus dem Testmenü)
   updateLoops();draw();hud(pl);
   requestAnimationFrame(frame);
 }
