@@ -1096,11 +1096,13 @@ function drawRescue(T){
     hullPath();ctx.fillStyle=rgba(c.map(v=>v*.7|0),d.die>0&&Math.sin(T*30)>0?.4:1);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.1;ctx.stroke();
     ctx.fillStyle='#05070d';ctx.beginPath();ctx.ellipse(3,0,4.5,2.4,0,0,7);ctx.fill();ctx.restore()}
 }
-// Bahnvorschau: Bahn 8 s vorausrechnen; hit = Sekunden bis zum Sturz in die Sonne (-1 = kein Sturz)
+// Bahnvorschau: Bahn 8 s vorausrechnen; hit = Sekunden bis zum Verglühen (-1 = kein Sturz).
+// Ein Schiff verglüht schon vor dem Sonnenrand (SUN_R+SHIP_R-4, siehe step), die Warnung greift mit 6 px Reserve noch früher.
+const SUN_WARN_R=SUN_R+SHIP_R+2;
 function previewPath(s){
   let x=s.x,y=s.y,vx=s.vx,vy=s.vy,hit=-1;const h=1/40,p=[x,y];
   for(let k=0;k<320;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;p.push(x,y);
-    if(Math.hypot(x-CX,y-CY)<SUN_R){hit=(k+1)*h;break}if(x<0||x>W||y<0||y>H)break}
+    if(Math.hypot(x-CX,y-CY)<SUN_WARN_R){hit=(k+1)*h;break}if(x<0||x>W||y<0||y>H)break}
   return{p,hit};
 }
 // Sonnenwarnung nur für Schiffe, die ein Mensch fliegt (Kapseln lassen sich nicht steuern, also keine Warnung)

@@ -41,6 +41,14 @@ t.check('auch dann feste Tonhöhe', new Set(loud(w2).map((x) => x[2])).size === 
 g.seconds(0.5);
 t.check('nach dem Einschlag Ruhe', take().every((x) => x[1] === 0));
 
+// knapp an der Sonne vorbei, aber innerhalb des Verglühradius: muss rot sein
+{ let worst = 0, n = 0;
+  for (let vy = 60; vy <= 140; vy += 0.25) {
+    const r = g.peek(`(()=>{let x=CX-250,y=CY,vx=0,vy=-(${vy}),m=1e9;for(let k=0;k<2000;k++){const q=grav(x,y);vx+=q[0]/400;vy+=q[1]/400;x+=vx/400;y+=vy/400;m=Math.min(m,Math.hypot(x-CX,y-CY))}return m})()`);
+    if (r > 30 && r < 38) { n++; course(0, -vy); g.run(1); if (g.peek('previewPath(ships[0]).hit') < 0) worst++; }
+  }
+  t.check('Bahn knapp am Sonnenrand vorbei (tödlich) wird rot', n >= 2 && worst === 0, `${n} knappe Bahnen geprüft, ${worst} ohne Warnung`);
+  take(); }
 g.peek('opts.prev=false'); hold(3, 0, 0);
 t.check('ohne Bahnvorschau keine Warnung', loud(take()).length === 0);
 g.peek('opts.prev=true'); hold(2, 0, 0); g.tap('Escape'); take(); g.run(5);
