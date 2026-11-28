@@ -77,7 +77,7 @@ async function until(gs, cond, secs = 3) { for (let i = 0; i < secs * 20 && !con
     t.check('Gast geht: Host wartet', await until(both, () => H.$('#ovT').textContent === 'Mitspieler ist weg' && H.peek('state') === 'pause'));
     t.check('Gast ist wieder lokal im Hauptmenü', G.peek('net.role') === null && G.peek('state') === 'menu' && G.peek('opts.mode') !== 'online');
     // erneut beitreten, dann verlässt der Host
-    click(H, 'Auf Mitspieler warten');
+    t.check('Gast weg: Code und Link stehen im Dialog', (H.$('.netcode') || {}).textContent === code && ((H.$('#netLink') || {}).value || '').endsWith('#' + code));
     click(G, 'Online'); click(G, 'Raum beitreten'); G.$('#netCode').value = code; click(G, 'Beitreten');
     t.check('erneut beigetreten', await until(both, () => G.peek('state') === 'play' && H.peek('state') === 'play'));
     H.tap('Escape'); click(H, 'Spiel verlassen');

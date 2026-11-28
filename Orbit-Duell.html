@@ -1573,10 +1573,17 @@ function netMsg(m){
   else if(m.t==='error')netSay('Beitreten nicht möglich',m.why,[['Nochmal',joinMenu],['Zurück',onlineMenu]]);
   else if(m.t==='peer'&&net.code&&(net.role==='host'||!online())){
     if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
-    else if(net.role==='host'){net.remote=[];state='pause';netSay('Mitspieler ist weg','Die Verbindung zum Mitspieler ist abgebrochen.',[['Auf Mitspieler warten',hostWait],['Hauptmenü',leaveOnline]])}}
+    else if(net.role==='host'){net.remote=[];state='pause';peerGone()}}
   else if(m.t==='in'&&net.role==='host'){net.remote[m.slot]=m.c||{};(net.ack||(net.ack=[]))[m.slot]=[m.q,simT]}
   else if(m.t==='st'&&net.role==='guest'){net.buf.push(m);net.last=m}
   else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
+}
+// Gast ist weg: Raum bleibt offen, Code und Link stehen gleich da, damit er (oder jemand anders) wieder beitreten kann
+function peerGone(note){const L=inviteLink();
+  netSay('Mitspieler ist weg','Die Verbindung ist abgebrochen. Der Raum bleibt offen: Mit diesem Code oder Link kann dein Mitspieler wieder beitreten, dann startet ein neues Match.',
+    [[navigator.share?'Link teilen':'Link kopieren',()=>shareInvite(peerGone)],['Hauptmenü',leaveOnline]],
+    `<div class="netcode">${esc(net.code)}</div><div class="netf"><input type="text" id="netLink" readonly value="${esc(L)}" size="30" spellcheck="false"></div>${note?`<p class="netnote">${esc(note)}</p>`:''}`);
+  const el=document.getElementById('netLink');if(el)el.onclick=()=>el.select();
 }
 function hostWait(note){if(!online()){state='menu';demo=true}const L=inviteLink();
   netSay('Raum eröffnet','Schick deinem Mitspieler den Einladungslink oder nenne ihm den Code. Das Spiel startet, sobald er beitritt.',
@@ -1587,11 +1594,11 @@ function hostWait(note){if(!online()){state='menu';demo=true}const L=inviteLink(
 /* Einladungslink: dieselbe Seite vom Spielserver, Raumcode hinter dem #. Der Server liefert das Spiel unter / aus,
    daher funktioniert der Link auch, wenn der Host die Datei lokal geöffnet hat. */
 function inviteLink(){const u=(net.url||defaultServer()).replace(/^ws(s?):\/\//,'http$1://').replace(/\/+$/,'');return `${u}/#${net.code}`}
-function shareInvite(){const url=inviteLink();
-  if(navigator.share){navigator.share({title:'Orbit-Duell',text:`Spiel mit mir Orbit-Duell! Raum ${net.code}:`,url}).then(()=>hostWait('Link geteilt.'),()=>hostWait());hostWait();return}
-  const done=()=>hostWait('Link kopiert, jetzt einfach einfügen und verschicken.'),fail=()=>{hostWait('Kopieren ging nicht, bitte den Link oben markieren und kopieren.');const el=document.getElementById('netLink');if(el)el.select()};
+function shareInvite(back){const W=typeof back==='function'?back:hostWait,url=inviteLink();
+  if(navigator.share){navigator.share({title:'Orbit-Duell',text:`Spiel mit mir Orbit-Duell! Raum ${net.code}:`,url}).then(()=>W('Link geteilt.'),()=>W());W();return}
+  const done=()=>W('Link kopiert, jetzt einfach einfügen und verschicken.'),fail=()=>{W('Kopieren ging nicht, bitte den Link oben markieren und kopieren.');const el=document.getElementById('netLink');if(el)el.select()};
   try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(url).then(done,fail);return}}catch(e){}
-  hostWait();const el=document.getElementById('netLink');
+  W();const el=document.getElementById('netLink');
   try{el.select();if(document.execCommand('copy'))done();else fail()}catch(e){fail()}
 }
 // Wer einen Einladungslink öffnet, landet direkt auf „Einladung“: ein Klick und man ist im Raum

@@ -189,6 +189,9 @@ der Host fliegt Spieler 1 (blau), der Gast Spieler 2 (orange).
 den Link in die Zwischenablage. Wer den Link öffnet, sieht „Einladung zu Raum ABCD“ und ist mit einem Klick auf
 „Beitreten“ im Spiel. Der Link zeigt immer auf den Spielserver, auch wenn der Host die Datei lokal geöffnet hat.
 
+**Mitspieler weg:** Bricht die Verbindung des Gasts ab, bleibt der Raum offen. Der Host sieht im Dialog gleich Code und
+Einladungslink. Tritt jemand wieder bei, startet ein neues Match (der alte Spielstand wird nicht fortgesetzt).
+
 **Vorhersage beim Gast:** Ohne Hilfe sähe der Gast sein eigenes Schiff um den Netzweg plus 0,1 s Glättung verspätet.
 Darum dreht er sein Schiff sofort mit den eigenen Tasten, und der eigene Schild erscheint sofort beim Drücken (wenn der
 Akku laut Host reicht). Dazu nummeriert der Gast seine Eingaben, der Host meldet mit jedem Zustand zurück, bis zu welcher
