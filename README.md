@@ -59,7 +59,8 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
   lenkt (Abfangpunkt, weicht der Sonne aus). Andocken = weiterspielen ohne Punktverlust, frisch ausgerüstet.
 - Kapsel abgeschossen: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst. Ersatzschiff abgeschossen:
   kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: ein Punkt Abzug.
-- Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
+- Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine Rettungskapsel aus der Versorgung gibt einen neuen.
+  Das Symbol neben dem Namen (Kreis mit Pfeil) zeigt, ob der Schleudersitz bereit ist. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
 - Computer-Gegner steigt bei aussichtslosem Sonnenkurs oder fast zerstört ohne Schild aus, mit einer Wahrscheinlichkeit
   je Stufe: Rookie 15 %, Kadett 50 %, Pilot 85 %, Ass 97 % (einmal gewürfelt pro Notlage).
 
@@ -82,7 +83,13 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 
 ### Versorgung
 - Ein Frachtschiff fliegt alle 15–25 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
-- Kapseln: Nadeln, Granaten, Raketen, Streubomben, Reparatur (+30), Treibstoff (voll), Schildbatterie (voll)
+- Kapseln nach Kategorien (Farbe und Rahmenform, kein Orange/Cyan wegen der Spielerfarben):
+  | Kategorie | Farbe / Rahmen | Kapseln |
+  |---|---|---|
+  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben |
+  | Energie | Gelb/Bernstein, Kreis | Treibstoff (voll), Schildbatterie (voll) |
+  | Überleben | Grün, abgerundetes Quadrat | Reparatur (+30), Rettungskapsel (neuer Schleudersitz) |
+- Die Container am Frachter tragen dieselben Farben.
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
 - Der Frachter ist ein modularer Raumfrachter (Gitterträger, Container, Kommandomodul, Triebwerk, Solarflügel).
@@ -142,5 +149,6 @@ Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
 1. Alien-UFO, das beide Spieler beschießt
 2. Doppelstern als Prototyp ausprobieren
-3. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
+3. Spezial-Ausrüstung als vierte Kapsel-Kategorie (Violett): Tarnung, Schildverstärker, Turbo, Traktorstrahl, Störsender
+4. Ideen für später: Alien-UFOs, Hyperraum-Sprung, Minen, Doppelstern und andere Spielfelder,
    Geschoss gegen Geschoss, Statistiken, Netzwerkspiel
