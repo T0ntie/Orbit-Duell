@@ -1,5 +1,5 @@
-// Bahnvorschau warnt vor dem Sturz in die Sonne: Bahn rot; bleibt sie rot, pfeift es in Stößen,
-// lauter und dichter je näher der Einschlag, in der letzten Sekunde durchgehend
+// Bahnvorschau warnt vor dem Sturz in die Sonne: Bahn rot; bleibt sie rot, piept es wie eine Einparkhilfe:
+// gleich lange Pieptöne in fester Tonhöhe, Pausen immer kürzer, in den letzten 0,3 s Dauerton
 'use strict';
 const { load, suite } = require('./harness');
 const t = suite('Sonnenwarnung in der Bahnvorschau');
@@ -21,8 +21,9 @@ t.check('nur kurz auf Sonnenkurs: rot, aber still', loud(take()).length === 0);
 hold(3, 0, 0);
 let w = take();
 const on = loud(w), ons = onsets(w);
-t.check('bleibt der Kurs, pfeift es in Stößen', ons.length >= 4 && on.length < w.length, `${ons.length} Töne, ${Math.round(100 * on.length / w.length)} % an`);
-t.check('Töne sind lang (kein Klicken)', on.length / ons.length >= 5, `${(on.length / ons.length / 60).toFixed(2)} s je Ton`);
+t.check('bleibt der Kurs, piept es', ons.length >= 5 && on.length < w.length, `${ons.length} Pieptöne in 3 s`);
+t.check('Pieptöne ca. 0,1 s lang (kein Klicken, kein Dauerton)', on.length / ons.length >= 5 && on.length / ons.length <= 8, `${(on.length / ons.length / 60).toFixed(2)} s je Ton`);
+t.check('feste Tonhöhe (kein Gleiten)', new Set(on.map((x) => x[2])).size === 1, `${on[0][2]} Hz`);
 t.check('immer lauter, gedeckelt', on[on.length - 1][1] > on[0][1] * 1.5 && on.every((x) => x[1] <= 0.1), `${on[0][1].toFixed(3)} -> ${on[on.length - 1][1].toFixed(3)}`);
 hold(0.2, 0, -V);
 t.check('Kurskorrektur beendet den Ton sofort', take().every((x) => x[1] === 0));
@@ -33,9 +34,10 @@ course(0, 0, -330);
 let alive = true, w2 = [];
 for (let i = 0; i < 600 && alive; i++) { g.run(1); alive = g.peek('ships[0].alive'); }
 w2 = take();
-const end = w2.length, last1 = w2.slice(end - 50, end - 2), first = w2.slice(60, 160);
-t.check('kurz vor dem Einschlag durchgehend', last1.length > 40 && last1.every((x) => x[1] > 0), `${last1.filter((x) => x[1] > 0).length}/${last1.length} Bilder an`);
-t.check('Ton steigt zum Einschlag hin', loud(w2).length > 0 && loud(w2).slice(-1)[0][2] > loud(first)[0][2], `${loud(first)[0] && Math.round(loud(first)[0][2])} -> ${Math.round(loud(w2).slice(-1)[0][2])} Hz`);
+const end = w2.length, last = w2.slice(end - 15, end - 2), ofs = onsets(w2), gaps = ofs.slice(1).map((x, i) => x[0] - ofs[i][0]);
+t.check('Pausen werden zum Einschlag hin kürzer', gaps.length >= 4 && gaps[gaps.length - 1] < gaps[0] * 0.6, gaps.map((x) => x.toFixed(2)).join(' '));
+t.check('kurz vor dem Einschlag Dauerton', last.every((x) => x[1] > 0), `${last.filter((x) => x[1] > 0).length}/${last.length} Bilder an`);
+t.check('auch dann feste Tonhöhe', new Set(loud(w2).map((x) => x[2])).size === 1);
 g.seconds(0.5);
 t.check('nach dem Einschlag Ruhe', take().every((x) => x[1] === 0));
 
