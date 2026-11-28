@@ -484,12 +484,14 @@ const FX={
   sfx:(n,...a)=>sfx[n](...a),
   ripple:(i,ang)=>ripples.push({i,ang,t:0}),
   ring:(x,y,R)=>rings.push({x,y,t:0,R}),
-  shake:(v,set)=>{shake=set?v:Math.max(shake,v)}};
+  shake:(v,set)=>{shake=set?v:Math.max(shake,v)},
+  // own: Ereignis gehört zu Schiff i (der Gast hat es für sein eigenes Schiff schon selbst vorhergesagt)
+  own:(i,...e)=>FX[e[0]](...e.slice(1))};
 let fxQueue=[];
 function fx(...e){fxQueue.push(e)}
 // gesammelte Ereignisse abholen (leert die Liste) und abspielen
 function takeFx(){const q=fxQueue;fxQueue=[];return q}
-function playFx(list){for(const e of list)FX[e[0]](...e.slice(1))}
+function playFx(list){for(const e of list){if(e[0]==='own'&&e[1]===net.slot&&net.role==='guest'&&opts.pred!==false)continue;FX[e[0]](...e.slice(1))}}
 const hasAmmo=(s,j)=>{const A=AMMO[j];return !A.mag||opts.free||s.inv[A.id]>0};
 // Startplätze gleichmäßig auf einem Kreis, alle im selben Drehsinn (bei 2 Schiffen links und rechts der Sonne)
 function placeShips(){
@@ -550,7 +552,7 @@ function step(){
     s.thr=!!c.thrust&&!s.fuelLock&&s.fuel>0&&!sputter;
     if(s.thr){s.fuel-=DT/FUEL_TIME;if(s.fuel<=0){s.fuel=0;s.fuelLock=true}}
     else{s.fuel=Math.min(1,s.fuel+fuelRate(rS)*DT);if(s.fuelLock&&s.fuel>=FUEL_RESTART)s.fuelLock=false}
-    s.emptyT-=DT;if(c.thrust&&s.fuelLock&&s.emptyT<=0){s.emptyT=.28;fx('sfx','empty',s.x)}
+    s.emptyT-=DT;if(c.thrust&&s.fuelLock&&s.emptyT<=0){s.emptyT=.28;fx('own',s.i,'sfx','empty',s.x)}
     if(s.thr){s.vx+=ca*THRUST/SHIP_MASS*DT;s.vy+=sa*THRUST/SHIP_MASS*DT;}
     const g=grav(s.x,s.y);s.vx+=g[0]*DT;s.vy+=g[1]*DT;
     const sp=Math.hypot(s.vx,s.vy);if(sp>700){s.vx*=700/sp;s.vy*=700/sp}
@@ -565,7 +567,7 @@ function step(){
     // Munition wechseln (nur beim Drücken, nicht beim Halten)
     if(!hasAmmo(s,s.ammo))s.ammo=AMMO_DEFAULT;
     if(c.ammo&&!s.ammoPrev){let n=s.ammo;for(let q=1;q<=AMMO.length;q++){const j=(s.ammo+q)%AMMO.length;if(hasAmmo(s,j)){n=j;break}}
-      if(n!==s.ammo){s.ammo=n;s.lab={text:AMMO[n].name,t:1.3};s.cd=Math.max(s.cd,.25);fx('sfx','empty',s.x)}}
+      if(n!==s.ammo){s.ammo=n;s.lab={text:AMMO[n].name,t:1.3};s.cd=Math.max(s.cd,.25);fx('own',s.i,'sfx','empty',s.x)}}
     s.ammoPrev=!!c.ammo;
     const A=AMMO[s.ammo];
     // Fernzünder: neuer Druck auf Feuer zündet alle eigenen Streubomben im Flug (statt neu zu feuern)
@@ -582,9 +584,9 @@ function step(){
       const fa=(aimed?s.aimSol.a:s.a)+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
       const off=A.v<0?-15:17;
       s.cd=A.cd;bullets.push({id:++eid,x:s.x+ca*off,y:s.y+sa*off,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
-      const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('sfx','shot',s.x,A.id);
+      const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('own',s.i,'sfx','shot',s.x,A.id);
       if(A.mag&&!opts.free){s.inv[A.id]--;if(s.inv[A.id]<=0){s.inv[A.id]=0;s.ammo=AMMO_DEFAULT;s.lab={text:`${A.name} leer`,t:1.5}}}
-      if(A.id==='granate')fx('burst',s.x+ca*18,s.y+sa*18,8,'fire',[255,200,120],70,.3,4,s.vx,s.vy)}
+      if(A.id==='granate')fx('own',s.i,'burst',s.x+ca*18,s.y+sa*18,8,'fire',[255,200,120],70,.3,4,s.vx,s.vy)}
     const b=edge(s,SHIP_R,.7);if(b>40)fx('sfx','thud',s.x,b);
     s.hitT=Math.max(0,s.hitT-DT);s.collT=Math.max(0,s.collT-DT);
     if(Math.hypot(s.x-CX,s.y-CY)<SUN_R+SHIP_R-4)destroy(s,true);
@@ -688,7 +690,7 @@ let missiles=[];
 function launchMissile(s){
   const ca=Math.cos(s.a),sa=Math.sin(s.a),M=MISSILE;
   missiles.push({id:++eid,x:s.x+ca*16,y:s.y+sa*16,vx:s.vx+ca*M.v0,vy:s.vy+sa*M.v0,a:s.a,o:s.i,fuel:M.fuel,age:0,life:M.life,thr:false,lead:null,dead:false});
-  const k=M.m*M.v0/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('sfx','launch',s.x);
+  const k=M.m*M.v0/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('own',s.i,'sfx','launch',s.x);
 }
 function missileBoom(m,hard){
   m.dead=true;fx('burst',m.x,m.y,hard?20:10,'fire',[255,200,130],hard?130:80,.45,hard?5:3);fx('burst',m.x,m.y,hard?24:10,'spark',[255,235,200],250,.35,1);
@@ -1574,7 +1576,9 @@ function netMsg(m){
   else if(m.t==='peer'&&net.code&&(net.role==='host'||!online())){
     if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
     else if(net.role==='host'){net.remote=[];state='pause';peerGone()}}
-  else if(m.t==='in'&&net.role==='host'){net.remote[m.slot]=m.c||{};(net.ack||(net.ack=[]))[m.slot]=[m.q,simT]}
+  else if(m.t==='in'&&net.role==='host'){net.remote[m.slot]=m.c||{};
+    // kurze Tastendrücke merken, auch wenn Drücken und Loslassen im selben Bild ankommen
+    const L=(net.latch||(net.latch=[]))[m.slot]||(net.latch[m.slot]={});for(const a of LATCH)if(m.c&&m.c[a])L[a]=true;(net.ack||(net.ack=[]))[m.slot]=[m.q,simT]}
   else if(m.t==='st'&&net.role==='guest'){net.buf.push(m);net.last=m}
   else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
 }
@@ -1614,11 +1618,11 @@ function inviteMenu(c){net.invite=c;
 // Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
 function netBegin(role,slot){
   if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
-  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;net.last=null;net.hist=[];net.ack=[];net.pA=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
+  fitView();net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
 }
 function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
 function netReset(){
-  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;
+  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;
   if(net.prevMode!=null){opts.mode=net.prevMode;opts.free=net.prevFree;net.prevMode=null}
   setNames();
 }
@@ -1627,6 +1631,9 @@ checkInvite();addEventListener('hashchange',checkInvite);
 // Pause gibt es online nicht (der andere spielt weiter): Esc zeigt nur ein kleines Menü
 function onlinePause(){if(!ov.hidden){ov.hidden=true;return}
   overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]])}
+const LATCH=['fire','ammo','shield'];
+// Host: Eingabe des Gasts für Schiff k, kurze Drücke seit dem letzten Bild zählen mit
+function remoteInput(k){const c=Object.assign({},net.remote[k]||{}),L=net.latch&&net.latch[k];if(L)for(const a in L)c[a]=true;return c}
 const netSend=m=>{if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m))};
 // Host: Ereignisse für den Gast mitschreiben, dann wie gewohnt abspielen
 function hostFx(list){if(net.role==='host'&&list.length)net.ev.push(...list);return list}
@@ -1679,6 +1686,31 @@ function guestPredict(dt,c,now){
   s.a=net.pA;
   // Schild: eigene Taste zählt sofort; Einschaltschild nach der Rückkehr und Auto-Schild kommen weiter vom Host
   s.sh=(!!c.shield&&!b.lock&&b.bat>0)||b.spawnT>0||!!b.autoSh;
+  guestPredictRest(dt,c,s,b);
+}
+/* Weitere sofortige Rückmeldungen fürs eigene Schiff, alle nur Anzeige und Ton (die Wirkung rechnet der Host):
+   Schubflamme und Triebwerksgeräusch, Klicken bei leerem Tank, Munitionswechsel mit Anzeige, Schussgeräusch.
+   Die passenden Ereignisse des Hosts für das eigene Schiff sind mit 'own' markiert und werden dann übersprungen. */
+function guestPredictRest(dt,c,s,b){
+  const P=net.pr||(net.pr={cd:0,ammo:null,ammoT:0,ammoPrev:true,firePrev:true,emptyT:0,lab:null});
+  // Schub: springt an, wenn der Tank laut Host nicht leer gesperrt ist
+  s.thr=!!c.thrust&&!b.fuelLock&&b.fuel>0;
+  P.emptyT-=dt;if(c.thrust&&b.fuelLock&&P.emptyT<=0){P.emptyT=.28;sfx.empty(s.x)}
+  // Munition: eigener Wechsel gilt sofort, bis der Host ihn bestätigt (höchstens 1 s)
+  const has=j=>{const A=AMMO[j];return !A.mag||opts.free||(b.inv&&b.inv[A.id]>0)};
+  P.ammoT-=dt;if(P.ammo!=null&&(P.ammoT<=0||b.ammo===P.ammo))P.ammo=null;
+  let am=P.ammo!=null?P.ammo:b.ammo;if(!has(am))am=AMMO_DEFAULT;
+  if(c.ammo&&!P.ammoPrev){let n=am;for(let q=1;q<=AMMO.length;q++){const j=(am+q)%AMMO.length;if(has(j)){n=j;break}}
+    if(n!==am){am=n;P.ammo=n;P.ammoT=1;P.lab={text:AMMO[n].name,t:1.3};P.cd=Math.max(P.cd,.25);sfx.empty(s.x)}}
+  P.ammoPrev=!!c.ammo;s.ammo=am;
+  if(P.lab&&P.lab.t>0)s.lab=P.lab;else P.lab=null;
+  // Schuss: Geräusch (und bei Granaten das Mündungsfeuer) sofort; das Geschoss selbst kommt vom Host
+  P.cd-=dt;const A=AMMO[am];let det=false;
+  if(c.fire&&!P.firePrev&&bullets.some(o=>o.o===s.i&&o.t.cluster&&!o.t.mine&&o.life>0&&o.age>.2)){det=true;P.cd=Math.max(P.cd,.3)}
+  P.firePrev=!!c.fire;
+  if(!det&&c.fire&&!s.sh&&P.cd<=0&&(A.missile||bullets.reduce((n,o)=>n+(o.o===s.i&&o.t===A),0)<A.max)){P.cd=A.cd;
+    if(A.missile)sfx.launch(s.x);else sfx.shot(s.x,A.id);
+    if(A.id==='granate'){const ca=Math.cos(s.a),sa=Math.sin(s.a);burst(s.x+ca*18,s.y+sa*18,8,'fire',[255,200,120],70,.3,4,s.vx,s.vy)}}
 }
 function guestFrame(dt,pl){
   const c=inp[net.slot]||{},js=JSON.stringify(c),now=performance.now();
@@ -1711,12 +1743,13 @@ function frame(t){
   // im Solo-Modus bekommt der Mensch immer das erste Gamepad
   // drei Eingabequellen: Computer, Mitspieler über das Netz, Tastatur/Gamepad hier (online: Belegung laut „Du fliegst“, erstes Gamepad)
   inp=ships.map((s,k)=>{const c=controller(k);
-    return c==='bot'?(run?botInput(s,foe(s)):{}):c==='remote'?(net.remote[k]||{}):online()?input(opts.human,pl,0):input(k,pl,opts.mode==='bot'?0:k)});
+    return c==='bot'?(run?botInput(s,foe(s)):{}):c==='remote'?remoteInput(k):online()?input(opts.human,pl,0):input(k,pl,opts.mode==='bot'?0:k)});
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
   if(net.role==='guest')guestFrame(dt,pl);   // Gast rechnet nicht selbst, er zeigt den Zustand des Hosts
   else if(run){
     acc+=dt;while(acc>=DT){step();ambientFx();acc-=DT}
+    if(net.latch&&(state==='play'||state==='roundEnd'))net.latch=[];
     playFx(hostFx(takeFx()));
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand

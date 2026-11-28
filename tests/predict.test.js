@@ -62,6 +62,25 @@ const ang = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2
     t.check('gesperrter Akku: kein vorhergesagter Schild', G.peek('ships[1].sh') === false);
     G.up('KeyS'); await frames(both, 10);
 
+    // Schub: Flamme und Triebwerk sofort
+    G.down('KeyW'); await frames(both, 2, calm); const thrQ = G.peek('ships[1].thr'); G.up('KeyW'); await frames(both, 3, calm);
+    t.check('Schubflamme erscheint sofort', thrQ === true && G.peek('ships[1].thr') === false);
+    await frames(both, 40, calm);
+    // Munitionswechsel: Anzeige sofort (Training: alle Munition frei)
+    H.peek('opts.free=true'); await frames(both, 40, calm);
+    const am0 = G.$('#am1').textContent; G.tap('KeyQ', 2);
+    const am1 = G.$('#am1').textContent; await frames(both, 60, calm);
+    t.check('Munitionswechsel sofort angezeigt', am1 !== am0, `${am0.split(' ')[0]} → ${am1.split(' ')[0]}`);
+    t.check('Host übernimmt dieselbe Munition (auch bei ganz kurzem Tastendruck)', G.peek('ships[1].ammo') === H.peek('ships[1].ammo') && H.peek('ships[1].ammo') !== 1, `Gast ${G.peek('ships[1].ammo')}, Host ${H.peek('ships[1].ammo')}`);
+    // Schuss: Geräusch sofort und nur einmal (das Echo des Hosts wird übersprungen)
+    while (G.peek('ships[1].ammo') !== 1 && G.peek('ships[1].ammo') !== 2 || G.peek('ships[1].ammo') !== H.peek('ships[1].ammo')) { G.tap('KeyQ', 2); await frames(both, 50, calm); }
+    G.peek('window.__shots=[];const o=sfx.shot;sfx.shot=(...a)=>{window.__shots.push(window.__f);return o(...a)};window.__f=0');
+    const fr = () => G.peek('window.__f++');
+    G.down('ShiftLeft'); await frames(both, 2, () => { calm(); fr(); }); G.up('ShiftLeft');
+    const early = G.peek('window.__shots.length'); await frames(both, 60, () => { calm(); fr(); });
+    t.check('Schussgeräusch sofort', early === 1, `${early} in den ersten 2 Bildern`);
+    t.check('Schuss nur einmal zu hören', G.peek('window.__shots.length') === 1, `${G.peek('window.__shots.length')}×`);
+    t.check('Host hat den Schuss abgegeben', H.peek('bullets.some(b=>b.o===1)'));
     // Schalter im Testmenü
     t.check('Schalter im Testmenü vorhanden', !!G.$('#dbgPred'));
     t.check('keine Fehler', H.errors.length + G.errors.length === 0, (H.errors[0] || G.errors[0] || '').split('\n')[0]);

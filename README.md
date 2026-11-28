@@ -196,7 +196,11 @@ Einladungslink. Tritt jemand wieder bei, startet ein neues Match (der alte Spiel
 Darum dreht er sein Schiff sofort mit den eigenen Tasten, und der eigene Schild erscheint sofort beim Drücken (wenn der
 Akku laut Host reicht). Dazu nummeriert der Gast seine Eingaben, der Host meldet mit jedem Zustand zurück, bis zu welcher
 Eingabe er gerechnet hat, und der Gast rechnet nur die noch unbekannte Drehung dazu und gleicht weich zum Host ab.
-Position, Schub, Schüsse, Treffer und Punkte entscheidet weiterhin allein der Host. Abschalten lässt sich die Vorhersage
+Ebenfalls sofort: Schubflamme und Triebwerksgeräusch, Klicken bei leerem Tank, Munitionswechsel (Anzeige und Klick)
+und das Schussgeräusch (die Ereignisse des Hosts dazu sind als `own` markiert und werden beim Gast dann übersprungen,
+sonst hörte man alles doppelt). Position, Bewegung, Geschosse, Treffer und Punkte entscheidet weiterhin allein der Host.
+Kurze Tastendrücke (Feuer, Munition, Schild) merkt sich der Host bis zum nächsten Bild, damit sie nicht verloren gehen,
+wenn Drücken und Loslassen gleichzeitig ankommen. Abschalten lässt sich die Vorhersage
 im Testmenü („Online-Vorhersage“, wird gespeichert; das Testmenü ist online gesperrt, also vorher lokal umstellen).
 
 ### Lokal testen (zwei Browserfenster auf einem Mac)
