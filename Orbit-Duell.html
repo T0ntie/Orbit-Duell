@@ -19,7 +19,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-ap
 h1,h2,.hud,.chip,kbd,.msg{font-family:"Chakra Petch",system-ui,sans-serif}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 4px;font-weight:700;letter-spacing:.01em}
 h1 span{color:var(--sun)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin:0 0 4px}
+.head h1{margin:0}
+.by{font:500 15px "Chakra Petch",sans-serif;color:var(--mute)}
 .sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.legal{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.5;display:grid;gap:8px}
+.legal p{margin:0;max-width:110ch}
+.legal b{color:#bfc6e6;font-weight:600}
 .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:6px 16px}
 .side{display:grid;gap:5px}
 .pl{display:grid;gap:5px}
@@ -110,7 +116,7 @@ h1 span{color:var(--sun)}
 </head>
 <body>
 <div class="wrap">
-  <h1>Orbit<span>-</span>Duell</h1>
+  <div class="head"><h1>Orbit<span>-</span>Duell</h1><span class="by">von Gernot Koller</span></div>
   <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Abschüsse schafft, gewinnt. Braucht eine Tastatur oder zwei Gamepads.</p>
 
   <div class="hud">
@@ -168,6 +174,11 @@ h1 span{color:var(--sun)}
     <div><h2>Gamepad</h2><p>Stick oder Steuerkreuz dreht, A, RT oder Stick nach oben gibt Schub, X oder RB feuert, B, LB oder LT hält den Schild (Doppeltipp = Schleudersitz), Y wechselt die Munition. Start pausiert und setzt fort, Select schaltet die Bahnvorschau um. In Menü und Pause wählt das Steuerkreuz einen Knopf, A bestätigt. Im Hauptmenü blendet B oder Start das Menü aus, um der Demo zuzusehen.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
+
+  <footer class="legal">
+    <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
+    <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
+  </footer>
 </div>
 
 <script>
