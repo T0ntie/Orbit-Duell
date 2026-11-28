@@ -23,6 +23,13 @@ const t = suite('Online: Eingabequellen');
   t.check('eigene Tastatur steuert Schiff 1', g.peek('ships[0].fuel') < f1);
   g.w.dispatchEvent(new g.w.Event('blur')); g.run(2);
   t.check('online: Fensterwechsel pausiert nicht', g.peek('state') === 'play');
+  // Belegung laut „Du fliegst“: Pfeiltasten steuern dann das eigene Schiff, W A S D nicht mehr
+  g.peek('opts.human=1'); const f2 = g.peek('ships[0].fuel');
+  g.down('KeyW'); g.seconds(0.5); g.up('KeyW');
+  t.check('online mit Pfeiltasten-Belegung: W tut nichts', g.peek('ships[0].fuel') >= f2 - 0.001);
+  g.down('ArrowUp'); g.seconds(0.5); g.up('ArrowUp');
+  t.check('online mit Pfeiltasten-Belegung: Pfeil hoch gibt Schub', g.peek('ships[0].fuel') < f2 - 0.02);
+  g.peek('opts.human=0');
   g.peek("net.role='guest';net.slot=1");
   t.check('Gast: eigenes Schiff ist Schiff 2', g.peek('controller(1)+controller(0)') === 'localremote');
   t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);

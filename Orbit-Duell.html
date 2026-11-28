@@ -1395,7 +1395,8 @@ function hud(pl){
     let t=AMMO[s.ammo].name+cnt(s.ammo);AMMO.forEach((A,j)=>{if(j!==s.ammo&&A.mag&&!opts.free&&s.inv[A.id]>0)t+=' · '+A.name+cnt(j)});
     if(amEl[k].textContent!==t)amEl[k].textContent=t});
   const w=demo?'demo':wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=demo?'Demo':wins.join(' : ')}
-  for(const ch of chips){const k=+ch.dataset.k;ch.classList.toggle('on',!!inp[k][ch.dataset.a])}
+  // Tastentest: online leuchtet die gewählte Belegung für das eigene Schiff
+  for(const ch of chips){const k=+ch.dataset.k,c=online()?(k===opts.human?inp[net.slot]:{}):inp[k];ch.classList.toggle('on',!!(c&&c[ch.dataset.a]))}
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
 }
 function overlay(title,text,buttons,extra=''){
@@ -1464,12 +1465,12 @@ menu();
    Host: rechnet wie gewohnt, schickt 20-mal pro Sekunde den Zustand (serializeState, ohne Geschoss-Spuren, gerundet)
    und die Effekt-Ereignisse seit dem letzten Mal an den Gast. Eingaben des Gasts landen in net.remote.
    Gast: rechnet nichts, setzt den empfangenen Zustand ein, spielt die Ereignisse ab und schickt seine Eingaben.
-   Beide fliegen mit der Belegung von Spieler 1 (W A S D) bzw. dem ersten Gamepad. */
+   Jeder fliegt mit der Tastenbelegung, die unter „Du fliegst“ gewählt ist, bzw. dem ersten Gamepad. */
 const NET_HZ=20;
 Object.assign(net,{ws:null,url:'',code:'',ev:[],lastSend:0,lastIn:'',lastInT:0,buf:[],cur:null,rT:0,nx:null,nxMap:null,prevMode:null,prevFree:null,leaving:false,endShown:false});
 const defaultServer=()=>/^https?:$/.test(location.protocol)?`${location.protocol==='https:'?'wss':'ws'}://${location.host}`:(opts.server||'ws://localhost:8080');
 function onlineMenu(){
-  overlay('Online spielen','Einer eröffnet einen Raum und nennt den Code, der andere tritt mit dem Code bei. Beide fliegen mit W A S D oder dem Gamepad.',
+  overlay('Online spielen','Einer eröffnet einen Raum und nennt den Code, der andere tritt mit dem Code bei. Du steuerst mit '+(opts.human?'den Pfeiltasten':'W A S D')+' (einstellbar unter „Du fliegst“) oder dem Gamepad.',
     [['Raum eröffnen',()=>netConnect('host')],['Raum beitreten',joinMenu],['Zurück',menu]],
     `<label class="netf">Server <input type="text" id="netSrv" value="${esc(net.url||defaultServer())}" size="28" spellcheck="false"></label>`);
   ov.classList.add('demo');
@@ -1577,9 +1578,9 @@ function frame(t){
   const dt=Math.min(.05,(t-last)/1000)*timeScale;last=t;
   const pl=pads();padUI(pl);const run=simOn();
   // im Solo-Modus bekommt der Mensch immer das erste Gamepad
-  // drei Eingabequellen: Computer, Mitspieler über das Netz, Tastatur/Gamepad hier (online immer Belegung und Gamepad von Spieler 1)
+  // drei Eingabequellen: Computer, Mitspieler über das Netz, Tastatur/Gamepad hier (online: Belegung laut „Du fliegst“, erstes Gamepad)
   inp=ships.map((s,k)=>{const c=controller(k);
-    return c==='bot'?(run?botInput(s,foe(s)):{}):c==='remote'?(net.remote[k]||{}):online()?input(0,pl,0):input(k,pl,opts.mode==='bot'?0:k)});
+    return c==='bot'?(run?botInput(s,foe(s)):{}):c==='remote'?(net.remote[k]||{}):online()?input(opts.human,pl,0):input(k,pl,opts.mode==='bot'?0:k)});
   // Demo: Menü nach 15 s ohne Eingabe ausblenden
   if(demo&&state==='menu'&&!ov.classList.contains('fade')&&performance.now()-lastInput>DEMO_IDLE)fadeMenu();
   if(net.role==='guest')guestFrame(dt,pl);   // Gast rechnet nicht selbst, er zeigt den Zustand des Hosts

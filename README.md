@@ -179,7 +179,9 @@ mit echter Hardware noch von Hand zu prüfen.
 
 Ein Spieler ist **Host** (sein Browser rechnet das Spiel), der andere **Gast** (schickt nur seine Eingaben und zeigt,
 was der Host schickt). Dazwischen sitzt ein kleiner Server (`server/`), der Räume mit 4-stelligem Code verwaltet und
-Nachrichten weiterreicht. Er liefert auch das Spiel selbst aus. Beide fliegen mit W A S D bzw. dem ersten Gamepad.
+Nachrichten weiterreicht. Er liefert auch das Spiel selbst aus. Jeder fliegt mit der Tastenbelegung, die im Hauptmenü
+unter „Du fliegst“ gewählt ist (W A S D oder Pfeiltasten), bzw. dem ersten Gamepad. Die Farbe ergibt sich aus der Rolle:
+der Host fliegt Spieler 1 (blau), der Gast Spieler 2 (orange).
 
 ### Lokal testen (zwei Browserfenster auf einem Mac)
 
