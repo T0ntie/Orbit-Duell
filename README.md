@@ -180,8 +180,13 @@ mit echter Hardware noch von Hand zu prüfen.
 Ein Spieler ist **Host** (sein Browser rechnet das Spiel), der andere **Gast** (schickt nur seine Eingaben und zeigt,
 was der Host schickt). Dazwischen sitzt ein kleiner Server (`server/`), der Räume mit 4-stelligem Code verwaltet und
 Nachrichten weiterreicht. Er liefert auch das Spiel selbst aus. Jeder fliegt mit der Tastenbelegung, die im Hauptmenü
-unter „Du fliegst“ gewählt ist (W A S D oder Pfeiltasten), bzw. dem ersten Gamepad. Die Farbe ergibt sich aus der Rolle:
+unter „Deine Tasten“ gewählt ist (W A S D oder Pfeiltasten), bzw. dem ersten Gamepad. Die Farbe ergibt sich aus der Rolle:
 der Host fliegt Spieler 1 (blau), der Gast Spieler 2 (orange).
+
+**Einladungslink:** Nach „Raum eröffnen“ zeigt das Spiel neben dem Code einen Link wie `https://orbit-duell.fly.dev/#ABCD`.
+„Link teilen“ öffnet auf dem Handy das Teilen-Menü (WhatsApp usw.), am Computer heißt der Knopf „Link kopieren“ und legt
+den Link in die Zwischenablage. Wer den Link öffnet, sieht „Einladung zu Raum ABCD“ und ist mit einem Klick auf
+„Beitreten“ im Spiel. Der Link zeigt immer auf den Spielserver, auch wenn der Host die Datei lokal geöffnet hat.
 
 ### Lokal testen (zwei Browserfenster auf einem Mac)
 

@@ -74,6 +74,8 @@ h1 span{color:var(--sun)}
 .netf{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--mute)}
 .netf input{font:600 16px "Chakra Petch",sans-serif;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #2b3366;background:#161b3a;color:var(--ink)}
 .netf input.code{width:7.5em;text-align:center;letter-spacing:.3em;text-transform:uppercase;font-size:20px}
+.netnote{font-size:14px;color:var(--p1);margin:0 0 10px}
+#netLink{width:min(100%,22em);font-size:14px;font-weight:500;letter-spacing:0}
 .netcode{font:700 44px "Chakra Petch",sans-serif;letter-spacing:.25em;color:var(--sun);margin:0 0 10px}
 .btn.padsel{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 14px rgba(255,255,255,.55)}
 .btn:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
@@ -1438,7 +1440,7 @@ function pause(){if(online()){onlinePause();return}state='pause';overlay('Pause'
 const hudName=k=>pname(k)+(online()&&k===net.slot?' (du)':'');
 function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>document.getElementById('nm'+k).textContent=hudName(k));renderKeys()}
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
-opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames();if(ovT.textContent==='Online spielen'){readSrv();onlineMenu()}};
+opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames();if(ovT.textContent==='Online spielen'){readSrv();onlineMenu()}else if(net.invite&&ovT.textContent.startsWith('Einladung'))inviteMenu(net.invite)};
 function startMode(m){demo=false;fitView();opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
 function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
   overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')],['Online',onlineMenu]]);ov.classList.add('demo')}
@@ -1538,7 +1540,32 @@ function netMsg(m){
   else if(m.t==='st'&&net.role==='guest')net.buf.push(m);
   else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
 }
-function hostWait(){if(!online()){state='menu';demo=true}netSay('Raum eröffnet','Nenne deinem Mitspieler diesen Code. Das Spiel startet, sobald er beitritt.',[['Abbrechen',leaveOnline]],`<div class="netcode">${esc(net.code)}</div>`)}
+function hostWait(note){if(!online()){state='menu';demo=true}const L=inviteLink();
+  netSay('Raum eröffnet','Schick deinem Mitspieler den Einladungslink oder nenne ihm den Code. Das Spiel startet, sobald er beitritt.',
+    [[navigator.share?'Link teilen':'Link kopieren',shareInvite],['Abbrechen',leaveOnline]],
+    `<div class="netcode">${esc(net.code)}</div><div class="netf"><input type="text" id="netLink" readonly value="${esc(L)}" size="30" spellcheck="false"></div>${note?`<p class="netnote">${esc(note)}</p>`:''}`);
+  const el=document.getElementById('netLink');if(el)el.onclick=()=>el.select();
+}
+/* Einladungslink: dieselbe Seite vom Spielserver, Raumcode hinter dem #. Der Server liefert das Spiel unter / aus,
+   daher funktioniert der Link auch, wenn der Host die Datei lokal geöffnet hat. */
+function inviteLink(){const u=(net.url||defaultServer()).replace(/^ws(s?):\/\//,'http$1://').replace(/\/+$/,'');return `${u}/#${net.code}`}
+function shareInvite(){const url=inviteLink();
+  if(navigator.share){navigator.share({title:'Orbit-Duell',text:`Spiel mit mir Orbit-Duell! Raum ${net.code}:`,url}).then(()=>hostWait('Link geteilt.'),()=>hostWait());hostWait();return}
+  const done=()=>hostWait('Link kopiert, jetzt einfach einfügen und verschicken.'),fail=()=>{hostWait('Kopieren ging nicht, bitte den Link oben markieren und kopieren.');const el=document.getElementById('netLink');if(el)el.select()};
+  try{if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(url).then(done,fail);return}}catch(e){}
+  hostWait();const el=document.getElementById('netLink');
+  try{el.select();if(document.execCommand('copy'))done();else fail()}catch(e){fail()}
+}
+// Wer einen Einladungslink öffnet, landet direkt auf „Einladung“: ein Klick und man ist im Raum
+function inviteCode(){const m=/^#([A-Za-z0-9]{4})$/.exec(location.hash);return m?m[1].toUpperCase():''}
+function checkInvite(){const c=inviteCode().toUpperCase();if(!c||online()||net.ws)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  inviteMenu(c);
+}
+function inviteMenu(c){net.invite=c;
+  overlay(`Einladung zu Raum ${c}`,'Du wurdest zu einem Online-Spiel eingeladen. Du steuerst mit '+(opts.human?'den Pfeiltasten':'W A S D')+' (einstellbar unten bei „Deine Tasten“) oder dem Gamepad.',
+    [['Beitreten',()=>{net.url='';netConnect('guest',c)}],['Hauptmenü',menu]]);onlineLook();
+}
 // Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
 function netBegin(role,slot){
   if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
@@ -1551,6 +1578,7 @@ function netReset(){
   setNames();
 }
 function leaveOnline(){net.leaving=true;netReset();menu()}
+checkInvite();addEventListener('hashchange',checkInvite);
 // Pause gibt es online nicht (der andere spielt weiter): Esc zeigt nur ein kleines Menü
 function onlinePause(){if(!ov.hidden){ov.hidden=true;return}
   overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]])}

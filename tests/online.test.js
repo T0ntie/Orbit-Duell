@@ -84,6 +84,18 @@ async function until(gs, cond, secs = 3) { for (let i = 0; i < secs * 20 && !con
     t.check('Host geht: Gast bekommt Bescheid', await until([G], () => G.$('#ovT').textContent === 'Spiel beendet'), G.$('#ovT').textContent);
     click(G, 'Hauptmenü');
     t.check('danach lokal wie vorher', H.peek('net.role') === null && G.peek('net.role') === null && H.peek('state') === 'menu');
+    // Einladungslink: Host bekommt Link mit Code, Gast öffnet ihn und tritt mit einem Klick bei
+    click(H, 'Online'); click(H, 'Raum eröffnen');
+    t.check('Host: neuer Raum', await until([H], () => /^[A-Z2-9]{4}$/.test((H.$('.netcode') || {}).textContent || '')));
+    const code2 = H.$('.netcode').textContent, link = (H.$('#netLink') || {}).value;
+    t.check('Einladungslink mit Code', link === `http://127.0.0.1:${PORT}/#${code2}`, link);
+    t.check('Knopf zum Kopieren/Teilen', !!btn(H, 'Link kopieren') || !!btn(H, 'Link teilen'));
+    G.peek(`opts.server='ws://127.0.0.1:${PORT}';net.url='';inviteCode=()=>'${code2.toLowerCase()}';checkInvite()`);
+    t.check('Gast: Einladung mit Code', G.$('#ovT').textContent === `Einladung zu Raum ${code2}` && !!btn(G, 'Beitreten'), G.$('#ovT').textContent);
+    click(G, 'Beitreten');
+    t.check('Einladung: Spiel startet bei beiden', await until(both, () => G.peek('state') === 'play' && H.peek('state') === 'play' && G.peek('net.code') === code2));
+    H.tap('Escape'); click(H, 'Spiel verlassen');
+    await until([G], () => G.$('#ovT').textContent === 'Spiel beendet'); click(G, 'Hauptmenü');
     t.check('keine Fehler', H.errors.length + G.errors.length === 0, (H.errors[0] || G.errors[0] || '').split('\n')[0]);
   } catch (e) { t.check('kein Fehler im Ablauf', false, e.message); console.log(H.errors[0] || G.errors[0] || ''); }
   srv.kill();
