@@ -407,6 +407,7 @@ const mkShip=i=>({i,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,
 // Schiffe als Liste: nShips Stück (Standard 2), Nummer i = Index in ships, wins[i] = Punkte von Schiff i
 const ships=Array.from({length:nShips},(_,k)=>mkShip(k));
 const zeroWins=()=>Array(nShips).fill(0);
+let eid=0; // laufende Nummer für Geschosse, Raketen, Kapseln, Wracks, Ersatzschiffe (zum Wiedererkennen beim Gast)
 let bullets=[],parts=[],ripples=[],wins=zeroWins(),state='menu',endT=0,msg=null,shake=0,simT=0,stepN=0,inp=[];
 // Gegner eines Schiffs: der nächste lebende andere (gemessen ab x,y), sonst irgendein anderer (der dann nicht lebt)
 function foe(s,x=s.x,y=s.y){let best=null,bd=Infinity;
@@ -520,7 +521,7 @@ function step(){
       const aimed=s.aAim>0&&s.aimSol&&!A.mine&&Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE;
       const fa=(aimed?s.aimSol.a:s.a)+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
       const off=A.v<0?-15:17;
-      s.cd=A.cd;bullets.push({x:s.x+ca*off,y:s.y+sa*off,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
+      s.cd=A.cd;bullets.push({id:++eid,x:s.x+ca*off,y:s.y+sa*off,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
       const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('sfx','shot',s.x,A.id);
       if(A.mag&&!opts.free){s.inv[A.id]--;if(s.inv[A.id]<=0){s.inv[A.id]=0;s.ammo=AMMO_DEFAULT;s.lab={text:`${A.name} leer`,t:1.5}}}
       if(A.id==='granate')fx('burst',s.x+ca*18,s.y+sa*18,8,'fire',[255,200,120],70,.3,4,s.vx,s.vy)}
@@ -603,7 +604,7 @@ function explode(b){
     // Streubombe: Nadeln strahlenförmig, sie übernehmen die Geschwindigkeit der Bombe
     const C=b.t.cluster,N=AMMO[0],off=rnd(0,6.283);
     for(let i=0;i<C.n;i++){const a=off+i/C.n*6.2832+rnd(-.08,.08),v=C.v*rnd(.85,1.15);
-      bullets.push({x:x+Math.cos(a)*4,y:y+Math.sin(a)*4,vx:b.vx+Math.cos(a)*v,vy:b.vy+Math.sin(a)*v,o:b.o,t:N,m:N.m,age:0,life:N.life*rnd(.8,1),tr:[]})}
+      bullets.push({id:++eid,x:x+Math.cos(a)*4,y:y+Math.sin(a)*4,vx:b.vx+Math.cos(a)*v,vy:b.vy+Math.sin(a)*v,o:b.o,t:N,m:N.m,age:0,life:N.life*rnd(.8,1),tr:[]})}
     fx('shake',4);fx('burst',x,y,14,'fire',[255,160,172],110,.4,4);fx('burst',x,y,24,'spark',[255,225,230],260,.3,1);fx('sfx','cluster',x);
   }else{fx('shake',7);fx('burst',x,y,26,'fire',[255,190,110],150,.55,6);fx('burst',x,y,30,'spark',[255,235,200],320,.4,1);fx('sfx','blast',x)}
 }
@@ -626,7 +627,7 @@ const MISSILE={m:1/12,v0:90,acc:260,turn:3.4,fuel:3,life:9,dmg:25,r:4,cd:.8,mag:
 let missiles=[];
 function launchMissile(s){
   const ca=Math.cos(s.a),sa=Math.sin(s.a),M=MISSILE;
-  missiles.push({x:s.x+ca*16,y:s.y+sa*16,vx:s.vx+ca*M.v0,vy:s.vy+sa*M.v0,a:s.a,o:s.i,fuel:M.fuel,age:0,life:M.life,thr:false,lead:null,dead:false});
+  missiles.push({id:++eid,x:s.x+ca*16,y:s.y+sa*16,vx:s.vx+ca*M.v0,vy:s.vy+sa*M.v0,a:s.a,o:s.i,fuel:M.fuel,age:0,life:M.life,thr:false,lead:null,dead:false});
   const k=M.m*M.v0/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('sfx','launch',s.x);
 }
 function missileBoom(m,hard){
@@ -742,7 +743,7 @@ const DRONE={acc:260,turn:3.4,fuel:9};
 let hulks=[],drones=[];
 function eject(s){
   if(!s.alive||s.pod||s.ejectUsed||!(state==='play'||(demo&&state==='menu')))return;
-  hulks.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,a:s.a,w:s.w+rnd(-2,2),i:s.i,t:0});
+  hulks.push({id:++eid,x:s.x,y:s.y,vx:s.vx,vy:s.vy,a:s.a,w:s.w+rnd(-2,2),i:s.i,t:0});
   // Kapsel auf eine Kreisbahn um die Sonne im bisherigen Drehsinn, etwas nach außen versetzt (mindestens 130 px Abstand)
   const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1,r2=Math.max(r+14,130),v=Math.sqrt(GM/r2);
   s.x=CX+rx*r2;s.y=CY+ry*r2;s.vx=-ry*sg*v;s.vy=rx*sg*v;
@@ -768,7 +769,7 @@ function stepRescue(){
   // Frachter setzt ein Ersatzschiff aus, sobald er im Feld ist
   for(const s of ships){if(!s.pod||!s.alive||s.drone||!fr)continue;
     if(fr.x>20&&fr.x<W-20&&fr.y>20&&fr.y<H-20){const a=Math.atan2(s.y-fr.y,s.x-fr.x);
-      const d={x:fr.x,y:fr.y,vx:fr.vx+Math.cos(a)*60,vy:fr.vy+Math.sin(a)*60,a,o:s.i,fuel:DRONE.fuel,thr:false,lead:null,dead:false,die:0};drones.push(d);s.drone=d;fx('sfx','drop',fr.x)}}
+      const d={id:++eid,x:fr.x,y:fr.y,vx:fr.vx+Math.cos(a)*60,vy:fr.vy+Math.sin(a)*60,a,o:s.i,fuel:DRONE.fuel,thr:false,lead:null,dead:false,die:0};drones.push(d);s.drone=d;fx('sfx','drop',fr.x)}}
   for(const d of drones){
     if(d.dead)continue;const s=ships[d.o],g=grav(d.x,d.y);d.thr=false;d.lead=null;
     if(!(s.alive&&s.pod&&s.drone===d)){d.die+=DT;if(d.die>1){droneBoom(d);continue}}
@@ -826,7 +827,7 @@ function resetSupply(){caps=[];fr=null;frT=rnd(...FR_FIRST)}
 // Rettungskapseln nur, wenn jemand seinen Schleudersitz verbraucht hat (dann etwas häufiger als andere Kapseln)
 const capW=k=>k==='rettung'?(ships.some(s=>s.alive&&!s.pod&&s.ejectUsed)?14:0):CAPS[k].w;
 function pickCap(){let t=0;for(const k in CAPS)t+=capW(k);let r=Math.random()*t;for(const k in CAPS){r-=capW(k);if(r<=0&&capW(k)>0)return k}return 'repair'}
-function dropCap(x,y,vx,vy,kind){caps.push({x,y,vx,vy,kind:kind||pickCap(),life:CAP_LIFE,rot:rnd(0,6),vr:rnd(-1.5,1.5)})}
+function dropCap(x,y,vx,vy,kind){caps.push({id:++eid,x,y,vx,vy,kind:kind||pickCap(),life:CAP_LIFE,rot:rnd(0,6),vr:rnd(-1.5,1.5)})}
 // Abwurf in eine Umlaufbahn: ein kleiner Ausstoß bringt die Kapsel auf ungefähr Kreisbahngeschwindigkeit,
 // im gleichen Drehsinn, in dem der Frachter an der Sonne vorbeifliegt (sonst stürzen viele sofort in die Sonne)
 function orbitVel(x,y,vx,vy,spread){const dx=x-CX,dy=y-CY,r=Math.hypot(dx,dy)||1,sg=Math.sign(dx*vy-dy*vx)||1,v=Math.sqrt(GM/r)*rnd(1-spread,1+spread);
@@ -1454,7 +1455,7 @@ menu();
    Gast: rechnet nichts, setzt den empfangenen Zustand ein, spielt die Ereignisse ab und schickt seine Eingaben.
    Beide fliegen mit der Belegung von Spieler 1 (W A S D) bzw. dem ersten Gamepad. */
 const NET_HZ=20;
-Object.assign(net,{ws:null,url:'',code:'',ev:[],lastSend:0,lastIn:'',lastInT:0,snap:null,snapNew:false,prevMode:null,prevFree:null,leaving:false,endShown:false});
+Object.assign(net,{ws:null,url:'',code:'',ev:[],lastSend:0,lastIn:'',lastInT:0,buf:[],cur:null,rT:0,nx:null,nxMap:null,prevMode:null,prevFree:null,leaving:false,endShown:false});
 const defaultServer=()=>/^https?:$/.test(location.protocol)?`${location.protocol==='https:'?'wss':'ws'}://${location.host}`:(opts.server||'ws://localhost:8080');
 function onlineMenu(){
   overlay('Online spielen','Einer eröffnet einen Raum und nennt den Code, der andere tritt mit dem Code bei. Beide fliegen mit W A S D oder dem Gamepad.',
@@ -1492,18 +1493,18 @@ function netMsg(m){
     if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
     else if(net.role==='host'){net.remote=[];state='pause';netSay('Mitspieler ist weg','Die Verbindung zum Mitspieler ist abgebrochen.',[['Auf Mitspieler warten',hostWait],['Hauptmenü',leaveOnline]])}}
   else if(m.t==='in'&&net.role==='host')net.remote[m.slot]=m.c||{};
-  else if(m.t==='st'&&net.role==='guest'){net.snap=m;net.snapNew=true}
+  else if(m.t==='st'&&net.role==='guest')net.buf.push(m);
   else if(m.t==='bye'){netReset();netSay('Spiel beendet',m.why||'Der Host hat das Spiel verlassen.')}
 }
 function hostWait(){if(!online()){state='menu';demo=true}netSay('Raum eröffnet','Nenne deinem Mitspieler diesen Code. Das Spiel startet, sobald er beitritt.',[['Abbrechen',leaveOnline]],`<div class="netcode">${esc(net.code)}</div>`)}
 // Online-Partie beginnt: Einstellungen merken, damit lokal nach dem Verlassen alles wie vorher ist
 function netBegin(role,slot){
   if(net.prevMode==null){net.prevMode=opts.mode;net.prevFree=!!opts.free}
-  net.role=role;net.slot=slot;net.remote=[];demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
+  net.role=role;net.slot=slot;net.remote=[];net.buf=[];net.cur=null;demo=false;opts.mode='online';bots.length=0;net.endShown=false;setNames();
 }
 function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
 function netReset(){
-  netClose();net.role=null;net.code='';net.remote=[];net.snap=null;net.ev=[];
+  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];
   if(net.prevMode!=null){opts.mode=net.prevMode;opts.free=net.prevFree;net.prevMode=null}
   setNames();
 }
@@ -1520,14 +1521,38 @@ function hostSend(){
   const st=JSON.stringify({t:'st',s:serializeState(),e:net.ev,free:!!opts.free},(k,v)=>k==='tr'?undefined:typeof v==='number'?Math.round(v*100)/100:v);
   net.ev=[];if(net.ws.readyState===1)net.ws.send(st);
 }
-// Gast: neuesten Zustand einsetzen, Ereignisse abspielen, eigene Eingabe schicken
+/* Gast: Glättung. Der Gast zeigt das Spiel NET_DELAY Sekunden hinter dem neuesten Zustand des Hosts und rechnet die
+   Positionen zwischen zwei Zuständen weich aus (Interpolation), statt 20-mal pro Sekunde zu springen. Erreicht die
+   Anzeigezeit einen Zustand, wird er eingesetzt und seine Ereignisse (Sound, Partikel) werden abgespielt. */
+const NET_DELAY=.1,lerp=(a,b,f)=>a+(b-a)*f;
+function guestApply(m){
+  const trs=new Map(bullets.map(b=>[b.id,b.tr]));      // Geschoss-Spuren zeichnet der Gast selbst weiter
+  applyState(m.s);for(const b of bullets)b.tr=trs.get(b.id)||[];
+  opts.free=!!m.free;playFx(m.e||[]);net.cur=m.s;
+  if(!ov.hidden&&!net.endShown&&ovT.textContent==='Verbunden')ov.hidden=true;
+}
+function guestLerp(nx){
+  const A=net.cur,B=nx.s,span=B.simT-A.simT;if(span<=0)return;const f=Math.max(0,Math.min(1,(net.rT-A.simT)/span));
+  if(net.nx!==nx){net.nx=nx;net.nxMap={};for(const L of ['bullets','missiles','caps','drones','hulks'])net.nxMap[L]=new Map(B[L].map(o=>[o.id,o]))}
+  const move=(o,p,q,ang)=>{if(!q||Math.hypot(q.x-p.x,q.y-p.y)>150)return;o.x=lerp(p.x,q.x,f);o.y=lerp(p.y,q.y,f);if(ang)o[ang]=p[ang]+angDiff(q[ang],p[ang])*f};
+  ships.forEach((s,k)=>{const p=A.ships[k],q=B.ships[k];if(p&&q&&p.alive===q.alive&&p.pod===q.pod)move(s,p,q,'a')});
+  for(const [L,ang] of [['bullets',0],['missiles','a'],['caps','rot'],['drones','a'],['hulks','a']]){const live=({bullets,missiles,caps,drones,hulks})[L],M=net.nxMap[L];
+    live.forEach((o,i)=>{const p=A[L][i];if(p)move(o,p,M.get(p.id),ang)})}
+  if(fr&&A.fr&&B.fr)move(fr,A.fr,B.fr,0);
+}
 function guestFrame(dt,pl){
   const c=inp[net.slot]||{},js=JSON.stringify(c),now=performance.now();
   if(js!==net.lastIn||now-net.lastInT>250){net.lastIn=js;net.lastInT=now;netSend({t:'in',c})}
-  if(net.snapNew){net.snapNew=false;const m=net.snap;opts.free=!!m.free;
-    if(!ov.hidden&&!net.endShown&&ovT.textContent==='Verbunden')ov.hidden=true;
-    applyState(m.s);for(const b of bullets)b.tr=b.tr||[];playFx(m.e||[])}
-  for(let n=Math.round(dt/DT);n>0;n--){stepN++;ambientFx()}
+  if(net.buf.length){
+    // Anzeigezeit läuft mit der Uhr und wird sanft an "neuester Zustand minus Verzögerung" angeglichen
+    const target=net.buf[net.buf.length-1].s.simT-NET_DELAY;
+    if(!net.cur||Math.abs(net.rT-target)>.3)net.rT=target;else net.rT+=dt+(target-net.rT)*.05;
+    if(!net.cur)guestApply(net.buf.shift());
+    while(net.buf.length&&net.buf[0].s.simT<=net.rT)guestApply(net.buf.shift());
+  }
+  if(net.cur&&net.buf.length)guestLerp(net.buf[0]);
+  for(let n=Math.round(dt/DT);n>0;n--){stepN++;ambientFx();
+    if(stepN%3===0)for(const b of bullets){b.tr.push(b.x,b.y);if(b.tr.length>16)b.tr.splice(0,2)}}
   updateParts(dt);
   // Matchende zeigt der Gast nur an; eine Revanche startet der Host
   if(state==='matchEnd'&&!net.endShown){net.endShown=true;const w=wins.findIndex(x=>x>=WIN);

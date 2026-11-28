@@ -11,7 +11,8 @@ const { load } = require('./harness');
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith('--'));
 const noParts = args.includes('--no-parts');
-const STATE = `JSON.stringify({ships,bullets,missiles,caps,fr,hulks,drones,wins,simT,stepN,state,frT,msg${noParts ? '' : ',np:parts.length'}})`;
+// Laufnummern (id) zählen nicht zum Verhalten und bleiben außen vor
+const STATE = `JSON.stringify({ships,bullets,missiles,caps,fr,hulks,drones,wins,simT,stepN,state,frT,msg${noParts ? '' : ',np:parts.length'}},(k,v)=>k==='id'?undefined:v)`;
 
 const scenarios = [
   { name: 'cvc ass-rookie', o: { mode: 'cvc', cvc: ['ass', 'rookie'] }, secs: 200 },

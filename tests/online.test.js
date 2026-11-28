@@ -44,6 +44,13 @@ async function until(gs, cond, secs = 3) { for (let i = 0; i < secs * 20 && !con
     const f0 = H.peek('ships[1].fuel');
     G.down('KeyW'); await play(both, 1); G.up('KeyW'); await play(both, 0.3);
     t.check('Eingabe des Gasts steuert Schiff 2 beim Host', H.peek('ships[1].fuel') < f0 - 0.05, `Tank ${f0.toFixed(2)} -> ${H.peek('ships[1].fuel').toFixed(2)}`);
+    // Glättung: Schiff 1 bewegt sich beim Gast in (fast) jedem Bild, nicht nur bei jedem neuen Zustand
+    { let moved = 0, n = 0, px = G.peek('ships[0].x'), py = G.peek('ships[0].y');
+      for (let i = 0; i < 40; i++) { H.run(1); G.run(1); const x = G.peek('ships[0].x'), y = G.peek('ships[0].y');
+        if (Math.hypot(x - px, y - py) > 0.01) moved++; n++; px = x; py = y; if (i % 4 === 3) await sleep(10); }
+      const lag = Math.hypot(H.peek('ships[0].x') - G.peek('ships[0].x'), H.peek('ships[0].y') - G.peek('ships[0].y'));
+      t.check('Gast: flüssige Bewegung (Interpolation)', moved >= n * 0.85, `${moved}/${n} Bilder mit Bewegung`);
+      t.check('Gast: Verzögerung klein', lag < 40, `Abstand zum Host ${lag.toFixed(1)} px`); }
     // Host schießt: Gast bekommt Geschosse und Effekte
     H.peek('window.__n=0'); G.peek('window.__n=0;const p0=playFx;playFx=l=>{window.__n+=l.length;p0(l)}');
     H.down('ShiftLeft'); await play(both, 1); H.up('ShiftLeft');
