@@ -372,7 +372,7 @@ const sfx={
   ding(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',880,0,.35,.09);tone(t+.18,'triangle',660,0,.5,.09)},
   drop(x){if(!AC)return;const t=AC.currentTime;tone(t,'sine',420,900,.09,.12,x);noise(t,.05,'bandpass',2000,.08,x,2)},
   pickup(x){if(!AC)return;const t=AC.currentTime;[660,880,1320].forEach((f,i)=>tone(t+i*.055,'triangle',f,0,.14,.12,x))},
-  sunWarn(x){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',560,0,.12,.07,x);tone(t+.15,'triangle',400,0,.18,.07,x)},
+  sunWarn(x,a,k){if(!AC)return;tone(AC.currentTime,'square',k%2?1040:880,0,.07,a,x)},
   start(){if(!AC)return;const t=AC.currentTime;tone(t,'triangle',660,0,.14,.15);tone(t+.16,'triangle',990,0,.25,.15)}
 };
 function updateLoops(){
@@ -1105,18 +1105,22 @@ function drawPreview(T){
   for(const s of ships){if(!s.alive)continue;const {p,hit}=previewPath(s),warn=hit>=0&&sunWarn(s);
     ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let k=2;k<p.length;k+=2)ctx.lineTo(p[k],p[k+1]);
     ctx.strokeStyle=warn?`rgba(255,55,45,${.8+.2*Math.sin(T*10)})`:rgba(COL[s.i],.4);ctx.lineWidth=warn?2.4:1.2;ctx.stroke();ctx.lineWidth=1.2;
-    // Einschlagstelle: pulsierender roter Ring mit Kreuz
-    if(warn){const x=p[p.length-2],y=p[p.length-1],r=9+2*Math.sin(T*10);ctx.setLineDash([]);ctx.strokeStyle='rgba(255,40,40,1)';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(x,y,r+3,0,7);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.6;
-      ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.moveTo(x-4,y-4);ctx.lineTo(x+4,y+4);ctx.moveTo(x+4,y-4);ctx.lineTo(x-4,y+4);ctx.stroke();ctx.setLineDash([3,7])}}
+  }
   ctx.restore();
 }
-// Warnton, sobald ein eigenes Schiff auf Sonnenkurs gerät (nur beim Wechsel, danach mindestens 2 s Pause).
+// Sonnenwarnung als Ton (wie eine Stall-Warnung im Flugzeug): Ist die Bahn nur kurz rot, bleibt es still.
+// Bleibt sie länger als SUNWARN_GRACE rot, piept es, und zwar immer lauter, je länger der Kurs bleibt, und immer schneller,
+// je näher der Einschlag. Kurskorrektur oder Einschlag beenden den Ton sofort. Jedes Schiff piept etwas anders hoch.
 // Bewusst kein fx-Ereignis: die Warnung gehört dem Spieler an diesem Bildschirm und wird nicht an andere verschickt.
-const warnOn=[],warnNext=[];
+const SUNWARN_GRACE=1,redSince=[],nextBeep=[];
 function sunWarnCheck(){
-  for(const s of ships){const k=s.i,on=opts.prev&&state==='play'&&sunWarn(s)&&previewPath(s).hit>=0;
-    if(on&&!warnOn[k]&&simT>=(warnNext[k]||0)){sfx.sunWarn(s.x);warnNext[k]=simT+2}
-    warnOn[k]=on}
+  for(const s of ships){const k=s.i,P=opts.prev&&state==='play'&&sunWarn(s)?previewPath(s):null;
+    if(!P||P.hit<0){redSince[k]=null;continue}
+    if(redSince[k]==null){redSince[k]=simT;nextBeep[k]=simT+SUNWARN_GRACE}
+    if(simT<nextBeep[k])continue;
+    const held=simT-redSince[k]-SUNWARN_GRACE,near=Math.max(0,Math.min(1,P.hit/4));
+    sfx.sunWarn(s.x,Math.min(.1,.015+.03*held+.03*(1-near)),k);   // lauter mit der Zeit, gedeckelt (Explosionen ~.9)
+    nextBeep[k]=simT+.12+.4*near}                                   // schneller, je näher der Einschlag
 }
 function draw(){
   const T=simT;ctx.setTransform(scale,0,0,scale,0,0);

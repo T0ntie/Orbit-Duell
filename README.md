@@ -167,7 +167,7 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
 | Schleudersitz | S doppelt tippen | ↓ doppelt tippen |
 | Munition / Raketen wählen | Q | Enter |
 
-Pause mit Esc oder P. Mit Bahnvorschau (B) wird die eigene Bahn rot und ein kurzer Warnton erklingt, sobald sie in die Sonne führt. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
+Pause mit Esc oder P. Mit Bahnvorschau (B) wird die eigene Bahn rot, sobald sie in die Sonne führt. Bleibt sie länger als 1 s rot, piept es wie eine Stall-Warnung, immer lauter und je näher der Einschlag desto schneller, bis zur Kurskorrektur. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
 dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück.
 
 Gamepad (Standard-Belegung): Stick oder Steuerkreuz dreht, A/RT/Stick hoch = Schub, X/RB = Feuer, B/LB/LT = Schild
