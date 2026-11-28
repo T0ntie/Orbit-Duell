@@ -62,7 +62,8 @@ const go = (g) => g.$('#ovB .go').textContent;
   const pad = g.w.navigator.getGamepads()[0];
   pad.buttons[10].pressed = pad.buttons[11].pressed = true; g.run(4); pad.buttons[10].pressed = pad.buttons[11].pressed = false; g.run(4);
   t.check('L3 + R3: Schleudersitz ausgelöst', g.peek('ships[0].pod') && g.peek('ships[0].ejectUsed'));
-  t.check('Tastenfeld nennt den Schleudersitz', /Schleudersitz.*L3 \+ R3/.test(g.$('#keys').textContent), g.$('#keys .ejc') && g.$('#keys .ejc').textContent);
+  t.check('Tastenfeld nennt den Schleudersitz (nur Tastatur)', /Ausstieg 2× S/.test(g.$('#keys').textContent) && !/L3/.test(g.$('#keys').textContent), g.$('#keys .ejc') && g.$('#keys .ejc').textContent);
+  t.check('Anleitung: Gamepad-Belegung mit L3 + R3', /Schleudersitz\s*L3 \+ R3/.test(g.$('.padmap').textContent));
   t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
 }
 

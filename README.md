@@ -162,7 +162,7 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
 |---|---|---|
 | Schub | W | ↑ |
 | Drehen | A / D | ← / → |
-| Feuer | Shift links | Shift rechts |
+| Feuer | Shift links (Shift L) | Shift rechts (Shift R) |
 | Schild | S | ↓ |
 | Schleudersitz | S doppelt tippen | ↓ doppelt tippen |
 | Munition / Raketen wählen | Q | Enter |

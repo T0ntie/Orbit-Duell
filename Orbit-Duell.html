@@ -74,6 +74,10 @@ h1 span{color:var(--sun)}
 .netf{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--mute)}
 .netf input{font:600 16px "Chakra Petch",sans-serif;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #2b3366;background:#161b3a;color:var(--ink)}
 .netf input.code{width:7.5em;text-align:center;letter-spacing:.3em;text-transform:uppercase;font-size:20px}
+@media(min-width:620px){.rules>.padbox{grid-column:span 2}}
+.padmap{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;margin:0;font-size:15px}
+.padmap dt{color:var(--ink);font-weight:600}
+.padmap dd{margin:0;color:#bfc6e6}
 .netnote{font-size:14px;color:var(--p1);margin:0 0 10px}
 #netLink{width:min(100%,22em);font-size:14px;font-weight:500;letter-spacing:0}
 .netcode{font:700 44px "Chakra Petch",sans-serif;letter-spacing:.25em;color:var(--sun);margin:0 0 10px}
@@ -95,15 +99,16 @@ h1 span{color:var(--sun)}
 .tbadge[hidden]{display:none}
 .opts select{font:500 15px "Chakra Petch",sans-serif;min-height:36px;padding:0 8px;border-radius:8px;border:1px solid #2b3366;background:#161b3a;color:var(--ink)}
 .keys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
-.kg{background:var(--panel);padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.kg>b{font:600 14px "Chakra Petch",sans-serif;width:100%;display:flex;justify-content:space-between;gap:8px}
-.kg>b small{font:400 12px system-ui,sans-serif;color:var(--mute)}
-.kg .ejc{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border-radius:9px;border:1px dashed #262d55;color:var(--mute);font-size:13px}
-.kg .ejc kbd{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:6px;padding:3px 7px;white-space:nowrap}
-.kg .ejc small{font-size:12px}
-.kg.p1>b{color:var(--p1)}.kg.p2>b{color:var(--p2)}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 10px;border-radius:9px;border:1px solid #262d55;background:#10142a;color:var(--mute);font-size:13px;cursor:pointer;transition:background .05s}
-.chip kbd{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:6px;padding:3px 7px;white-space:nowrap}
+/* Tastenfeld: pro Spieler genau eine Zeile; Spielerfarbe als Streifen links, Name als Tooltip */
+.kg>*{flex-shrink:0}
+.kg{background:var(--panel);padding:6px 8px 6px 10px;display:flex;flex-wrap:nowrap;gap:4px;align-items:center;border-left:3px solid var(--p1)}
+.kg.p2{border-left-color:var(--p2)}
+.kg>b{font:600 12px "Chakra Petch",sans-serif;color:var(--mute);white-space:nowrap}
+.kg>b:empty{display:none}
+.kg .ejc{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:2px 6px;border-radius:8px;border:1px dashed #262d55;color:var(--mute);font-size:12px;white-space:nowrap}
+.kg .ejc kbd{font:600 12px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:5px;padding:2px 5px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:2px 5px 2px 7px;white-space:nowrap;border-radius:9px;border:1px solid #262d55;background:#10142a;color:var(--mute);font-size:12px;cursor:pointer;transition:background .05s}
+.chip kbd{font:600 12px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:5px;padding:2px 5px;white-space:nowrap}
 .p1 .chip.on{background:rgba(63,216,255,.22);border-color:var(--p1);color:var(--ink)}
 .p2 .chip.on{background:rgba(255,138,61,.22);border-color:var(--p2);color:var(--ink)}
 .chip.wait kbd{background:var(--sun);color:#1a1000}
@@ -118,7 +123,7 @@ h1 span{color:var(--sun)}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:28px}
 .rules h2{font-size:18px;margin:0 0 4px;color:var(--sun)}
 .rules p{margin:0;color:#bfc6e6;font-size:15px}
-@media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:44px minmax(0,1fr)}.p2 .bar{grid-template-columns:minmax(0,1fr) 44px}}
+@media(max-width:600px){.keys{grid-template-columns:minmax(0,1fr)}.kg{flex-wrap:wrap}.bar{grid-template-columns:44px minmax(0,1fr)}.p2 .bar{grid-template-columns:minmax(0,1fr) 44px}}
 @media(prefers-reduced-motion:reduce){.track i{transition:none}.chip.wait{animation:none}}
 </style>
 </head>
@@ -179,7 +184,17 @@ h1 span{color:var(--sun)}
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (3 Stück, höchstens 6). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 5 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), gelb mit Kreis ist Energie (Treibstoff, Schildbatterie), grün mit Quadrat ist Überleben (Reparatur, Rettungskapsel), violett mit Raute ist Spezial-Ausrüstung (Auto-Schild, Zielhilfe). Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
-    <div><h2>Gamepad</h2><p>Stick oder Steuerkreuz dreht, A, RT oder Stick nach oben gibt Schub, X oder RB feuert, B, LB oder LT hält den Schild, beide Sticks gleichzeitig eindrücken (L3 + R3) oder Doppeltipp auf Schild löst den Schleudersitz aus, Y wechselt die Munition. Start pausiert und setzt fort, Select schaltet die Bahnvorschau um. In Menü und Pause wählt das Steuerkreuz einen Knopf, A bestätigt. Im Hauptmenü blendet B oder Start das Menü aus, um der Demo zuzusehen.</p></div>
+    <div class="padbox"><h2>Gamepad</h2><dl class="padmap">
+      <dt>Drehen</dt><dd>linker Stick oder Steuerkreuz links/rechts</dd>
+      <dt>Schub</dt><dd>A, RT oder Stick nach oben</dd>
+      <dt>Feuer</dt><dd>X oder RB</dd>
+      <dt>Schild</dt><dd>B, LB oder LT (halten)</dd>
+      <dt>Waffe wechseln</dt><dd>Y</dd>
+      <dt>Schleudersitz</dt><dd>L3 + R3 (beide Sticks eindrücken) oder Schild doppelt tippen</dd>
+      <dt>Pause / Weiter</dt><dd>Start</dd>
+      <dt>Bahnvorschau</dt><dd>Select / View</dd>
+      <dt>Menü</dt><dd>Steuerkreuz wählt, A bestätigt; im Hauptmenü blendet B oder Start das Menü aus (Demo zusehen)</dd>
+    </dl></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
 
@@ -220,7 +235,7 @@ const FUEL_BASE=.015,FUEL_SOLAR=.35,SOLAR_R=130; // Aufladung pro Sekunde: Grund
 const fuelRate=r=>FUEL_BASE+FUEL_SOLAR*(SOLAR_R/Math.max(r,SUN_R+SHIP_R))**2;
 const COL=[[63,216,255],[255,138,61],[120,150,255],[235,235,245],[90,230,190],[255,215,90]]; // Spieler 1, 2, weitere für mehr Schiffe
 const ACTIONS=['thrust','left','right','fire','shield','ammo'];
-const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild',ammo:'Munition'};
+const LABEL={thrust:'Schub',left:'Links',right:'Rechts',fire:'Feuer',shield:'Schild',ammo:'Waffe'};
 const DEF=[{thrust:'KeyW',left:'KeyA',right:'KeyD',fire:'ShiftLeft',shield:'KeyS',ammo:'KeyQ'},{thrust:'ArrowUp',left:'ArrowLeft',right:'ArrowRight',fire:'ShiftRight',shield:'ArrowDown',ammo:'Enter'}];
 const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -348,13 +363,17 @@ function padUI(pl){
   }
 }
 function keyName(c){
-  const m={ShiftLeft:'Shift links',ShiftRight:'Shift rechts',ControlLeft:'Strg links',ControlRight:'Strg rechts',AltLeft:'Alt',AltRight:'Alt Gr',Space:'Leertaste',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Tab:'Tab',CapsLock:'Feststell',Backspace:'Rücktaste',NumpadEnter:'Num Enter'};
+  const m={ShiftLeft:'Shift L',ShiftRight:'Shift R',ControlLeft:'Strg L',ControlRight:'Strg R',AltLeft:'Alt',AltRight:'Alt Gr',Space:'Leertaste',Enter:'Enter',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Tab:'Tab',CapsLock:'Feststell',Backspace:'Rücktaste',NumpadEnter:'Num Enter'};
   if(m[c])return m[c];if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);if(/^Numpad/.test(c))return 'Num '+c.slice(6);return c;
 }
 const keysEl=document.getElementById('keys');let chips=[];
+// Tastenfeld bleibt pro Spieler eine Zeile: ist das Fenster zu schmal, wird die Zeile verkleinert (nicht umgebrochen)
+function fitKeys(){if(!window.matchMedia||matchMedia('(max-width:600px)').matches){keysEl.querySelectorAll('.kg').forEach(e=>e.style.zoom='');return}
+  keysEl.querySelectorAll('.kg').forEach(e=>{e.style.zoom='';const r=e.clientWidth/e.scrollWidth;if(r<1)e.style.zoom=Math.max(.6,Math.floor(r*100)/100)})}
+new ResizeObserver(()=>fitKeys()).observe(keysEl);
 function renderKeys(){
-  keysEl.innerHTML=[0,1].map(k=>`<div class="kg p${k+1}"><b>${esc(pname(k))} <small id="pad${k}"></small></b>${ACTIONS.map(a=>{const w=rebinding&&rebinding.k===k&&rebinding.a===a;return `<button class="chip${w?' wait':''}" data-k="${k}" data-a="${a}">${LABEL[a]} <kbd>${w?'Taste drücken…':esc(keyName(binds[k][a]))}</kbd></button>`}).join('')}<span class="ejc" title="Schleudersitz: Schild-Taste zweimal schnell tippen, am Gamepad beide Sticks gleichzeitig drücken">Schleudersitz <kbd>2× ${esc(keyName(binds[k].shield))}</kbd> <small>Pad: L3 + R3</small></span></div>`).join('');
-  chips=[...keysEl.querySelectorAll('.chip')];
+  keysEl.innerHTML=[0,1].map(k=>`<div class="kg p${k+1}" title="${esc(pname(k))}"><b id="pad${k}" title="Gamepad verbunden"></b>${ACTIONS.map(a=>{const w=rebinding&&rebinding.k===k&&rebinding.a===a;return `<button class="chip${w?' wait':''}" data-k="${k}" data-a="${a}">${LABEL[a]} <kbd>${w?'Taste…':esc(keyName(binds[k][a]))}</kbd></button>`}).join('')}<span class="ejc" title="Schleudersitz: Schild-Taste zweimal schnell tippen (am Gamepad L3 + R3)">Ausstieg <kbd>2× ${esc(keyName(binds[k].shield))}</kbd></span></div>`).join('');
+  chips=[...keysEl.querySelectorAll('.chip')];fitKeys();
 }
 const keyMsgEl=document.getElementById('keyMsg');let keyMsgT=0;
 function keyMsg(t,keep){keyMsgEl.textContent=t;clearTimeout(keyMsgT);if(!keep)keyMsgT=setTimeout(()=>keyMsgEl.textContent='',7000)}
@@ -1424,7 +1443,7 @@ function hud(pl){
   const w=demo?'demo':wins.join(':');if(w!==lastWins){lastWins=w;wEl.forEach((e,k)=>e.innerHTML=Array.from({length:WIN},(_,i)=>`<i class="${i<wins[k]?'on':''}"></i>`).join(''));scoreEl.textContent=demo?'Demo':wins.join(' : ')}
   // Tastentest: online leuchtet die gewählte Belegung für das eigene Schiff
   for(const ch of chips){const k=+ch.dataset.k,c=online()?(k===opts.human?inp[net.slot]:{}):inp[k];ch.classList.toggle('on',!!(c&&c[ch.dataset.a]))}
-  [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'Gamepad verbunden':''});
+  [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'🎮':''});
 }
 function overlay(title,text,buttons,extra=''){
   dbgEl.hidden=true;ov.classList.remove('fade','demo','online');demoHint.classList.remove('on');
