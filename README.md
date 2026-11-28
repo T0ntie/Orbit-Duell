@@ -70,7 +70,7 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
 - Der Computer-Gegner sammelt sie ebenfalls und profitiert genauso (auch ein Rookie bekommt Ass-Reflexe bzw. -Zielgenauigkeit).
 
 ### Schleudersitz
-- Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn (mind. 130 px von der Sonne)
+- Doppeltipp auf die Schild-Taste oder am Gamepad beide Sticks eindrücken (L3 + R3): Die Rettungskapsel wird in eine sichere Umlaufbahn (mind. 130 px von der Sonne)
   geschleudert, das Schiff fliegt als brennendes Wrack weiter. Der Vorrat ist verloren.
 - Die Kapsel ist nicht steuerbar und hat 10 s Sauerstoff (schrumpfender Ring, Signalton, unter 3 s rot)
 - Ist kein Frachter im Feld, kommt sofort einer. Er setzt ein leeres Ersatzschiff aus, das sich selbst zur Kapsel
@@ -171,7 +171,7 @@ Pause mit Esc oder P. Mit Bahnvorschau (B) wird die eigene Bahn rot, sobald sie 
 dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück.
 
 Gamepad (Standard-Belegung): Stick oder Steuerkreuz dreht, A/RT/Stick hoch = Schub, X/RB = Feuer, B/LB/LT = Schild
-(doppelt tippen = Schleudersitz), Y = Munition, Start = Pause/Weiter, Select = Bahnvorschau. In Menü und Pause wählt das
+(doppelt tippen = Schleudersitz), L3 + R3 (beide Sticks eindrücken) = Schleudersitz, Y = Munition, Start = Pause/Weiter, Select = Bahnvorschau. In Menü und Pause wählt das
 Steuerkreuz einen Knopf, A bestätigt, im Hauptmenü blendet B oder Start das Menü aus. Mit simuliertem Gamepad getestet,
 mit echter Hardware noch von Hand zu prüfen.
 

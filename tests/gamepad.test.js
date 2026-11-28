@@ -54,4 +54,16 @@ const go = (g) => g.$('#ovB .go').textContent;
   t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
 }
 
+{ // Schleudersitz: L3 allein tut nichts, L3 + R3 gleichzeitig löst aus
+  const g = load({ mode: 'bot', free: true }), press = withPad(g);
+  g.run(10);
+  press(10, 4);
+  t.check('L3 allein: kein Schleudersitz', !g.peek('ships[0].pod'));
+  const pad = g.w.navigator.getGamepads()[0];
+  pad.buttons[10].pressed = pad.buttons[11].pressed = true; g.run(4); pad.buttons[10].pressed = pad.buttons[11].pressed = false; g.run(4);
+  t.check('L3 + R3: Schleudersitz ausgelöst', g.peek('ships[0].pod') && g.peek('ships[0].ejectUsed'));
+  t.check('Tastenfeld nennt den Schleudersitz', /Schleudersitz.*L3 \+ R3/.test(g.$('#keys').textContent), g.$('#keys .ejc') && g.$('#keys .ejc').textContent);
+  t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+}
+
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

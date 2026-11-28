@@ -96,6 +96,9 @@ h1 span{color:var(--sun)}
 .kg{background:var(--panel);padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .kg>b{font:600 14px "Chakra Petch",sans-serif;width:100%;display:flex;justify-content:space-between;gap:8px}
 .kg>b small{font:400 12px system-ui,sans-serif;color:var(--mute)}
+.kg .ejc{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border-radius:9px;border:1px dashed #262d55;color:var(--mute);font-size:13px}
+.kg .ejc kbd{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.kg .ejc small{font-size:12px}
 .kg.p1>b{color:var(--p1)}.kg.p2>b{color:var(--p2)}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 10px;border-radius:9px;border:1px solid #262d55;background:#10142a;color:var(--mute);font-size:13px;cursor:pointer;transition:background .05s}
 .chip kbd{font:600 13px "Chakra Petch",sans-serif;color:var(--ink);background:#1b2148;border-radius:6px;padding:3px 7px;white-space:nowrap}
@@ -168,13 +171,13 @@ h1 span{color:var(--sun)}
     <div><h2>Munition</h2><p>Standardmunition ist unbegrenzt, Nadeln und Granaten gibt es aus Kapseln. Mit Q bzw. Enter wechselt ihr zwischen dem, was ihr habt. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten explodieren bei Kontakt oder nach 4 Sekunden: Die Druckwelle stößt alles im Umkreis weg, auch euch selbst. Der Schild hält den Schaden ab, aber nicht den Stoß. Der Rückstoß beim Abschuss ist heftig.</p></div>
     <div><h2>Punkte</h2><p>Wer den Gegner abschießt oder rammt, bekommt einen Punkt, wer zuerst 5 hat, gewinnt. Wer sich selbst zerstört, in der Sonne, mit dem eigenen Geschoss oder am Frachter, verliert einen Punkt. Nach 3 Sekunden kehrt man frisch ausgerüstet mit eingeschaltetem Schild zurück. Das Wrack wirft eine Kapsel aus dem Vorrat ab.</p></div>
     <div><h2>Spezial-Ausrüstung</h2><p>Violette Kapseln mit Rautenrahmen wirken eine Zeit lang. Auto-Schild (20 s): Der Schild schaltet sich kurz vor jedem Einschlag selbst ein, solange der Akku reicht. Zielhilfe (30 s): Zeigt das Schiff ungefähr in die richtige Richtung, lenkt die Kanone den Schuss auf die berechnete Bahn. Die violette Markierung zeigt, wohin man zielen muss, und leuchtet hell, sobald die Kanone sie erreicht. Wer abgeschossen wird, verliert die Ausrüstung.</p></div>
-    <div><h2>Schleudersitz</h2><p>Doppeltipp auf die Schild-Taste: Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hat 10 Sekunden Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob der Schleudersitz bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Der Sauerstoff ist zugleich die Lebensanzeige: Treffer kosten Sauerstoff und stoßen die Kapsel weg. Leeren Treffer den Sauerstoff, bekommt der Gegner den Punkt, läuft er von selbst aus, verliert man einen. Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine grüne Rettungskapsel aus der Versorgung gibt einen neuen.</p></div>
+    <div><h2>Schleudersitz</h2><p>Schild-Taste zweimal schnell tippen, am Gamepad beide Sticks gleichzeitig eindrücken (L3 + R3): Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hat 10 Sekunden Sauerstoff. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob der Schleudersitz bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Der Sauerstoff ist zugleich die Lebensanzeige: Treffer kosten Sauerstoff und stoßen die Kapsel weg. Leeren Treffer den Sauerstoff, bekommt der Gegner den Punkt, läuft er von selbst aus, verliert man einen. Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine grüne Rettungskapsel aus der Versorgung gibt einen neuen.</p></div>
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (3 Stück, höchstens 6). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 5 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild prallen sie ab, Schüsse und Granaten zerstören sie.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), gelb mit Kreis ist Energie (Treibstoff, Schildbatterie), grün mit Quadrat ist Überleben (Reparatur, Rettungskapsel), violett mit Raute ist Spezial-Ausrüstung (Auto-Schild, Zielhilfe). Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
-    <div><h2>Gamepad</h2><p>Stick oder Steuerkreuz dreht, A, RT oder Stick nach oben gibt Schub, X oder RB feuert, B, LB oder LT hält den Schild (Doppeltipp = Schleudersitz), Y wechselt die Munition. Start pausiert und setzt fort, Select schaltet die Bahnvorschau um. In Menü und Pause wählt das Steuerkreuz einen Knopf, A bestätigt. Im Hauptmenü blendet B oder Start das Menü aus, um der Demo zuzusehen.</p></div>
+    <div><h2>Gamepad</h2><p>Stick oder Steuerkreuz dreht, A, RT oder Stick nach oben gibt Schub, X oder RB feuert, B, LB oder LT hält den Schild, beide Sticks gleichzeitig eindrücken (L3 + R3) oder Doppeltipp auf Schild löst den Schleudersitz aus, Y wechselt die Munition. Start pausiert und setzt fort, Select schaltet die Bahnvorschau um. In Menü und Pause wählt das Steuerkreuz einen Knopf, A bestätigt. Im Hauptmenü blendet B oder Start das Menü aus, um der Demo zuzusehen.</p></div>
     <div><h2>Schild</h2><p>Solange die Taste gehalten wird, prallt alles ab, aber schießen geht dann nicht. Ist der Akku leer, muss er erst ganz aufladen. Vor der Sonne schützt der Schild nicht.</p></div>
   </div>
 
@@ -315,7 +318,9 @@ function input(k,pl,pi=k){
   const p=pl[pi];
   if(p){const bt=n=>!!(p.buttons[n]&&p.buttons[n].pressed),ax=p.axes[0]||0,ay=p.axes[1]||0;
     c.left=c.left||ax<-.4||bt(14);c.right=c.right||ax>.4||bt(15);
-    c.thrust=c.thrust||bt(0)||bt(7)||bt(12)||ay<-.6;c.fire=c.fire||bt(2)||bt(5);c.shield=c.shield||bt(1)||bt(4)||bt(6)||bt(13);c.ammo=c.ammo||bt(3)}
+    c.thrust=c.thrust||bt(0)||bt(7)||bt(12)||ay<-.6;c.fire=c.fire||bt(2)||bt(5);c.shield=c.shield||bt(1)||bt(4)||bt(6)||bt(13);c.ammo=c.ammo||bt(3);
+    // Schleudersitz: beide Sticks gleichzeitig drücken (L3 + R3)
+    if(bt(10)&&bt(11))c.eject=true}
   return c;
 }
 /* Gamepad für Menü und Pause (Standard-Belegung): Start = Pause/Weiter, Select/View = Bahnvorschau,
@@ -346,7 +351,7 @@ function keyName(c){
 }
 const keysEl=document.getElementById('keys');let chips=[];
 function renderKeys(){
-  keysEl.innerHTML=[0,1].map(k=>`<div class="kg p${k+1}"><b>${esc(pname(k))} <small id="pad${k}"></small></b>${ACTIONS.map(a=>{const w=rebinding&&rebinding.k===k&&rebinding.a===a;return `<button class="chip${w?' wait':''}" data-k="${k}" data-a="${a}">${LABEL[a]} <kbd>${w?'Taste drücken…':esc(keyName(binds[k][a]))}</kbd></button>`}).join('')}</div>`).join('');
+  keysEl.innerHTML=[0,1].map(k=>`<div class="kg p${k+1}"><b>${esc(pname(k))} <small id="pad${k}"></small></b>${ACTIONS.map(a=>{const w=rebinding&&rebinding.k===k&&rebinding.a===a;return `<button class="chip${w?' wait':''}" data-k="${k}" data-a="${a}">${LABEL[a]} <kbd>${w?'Taste drücken…':esc(keyName(binds[k][a]))}</kbd></button>`}).join('')}<span class="ejc" title="Schleudersitz: Schild-Taste zweimal schnell tippen, am Gamepad beide Sticks gleichzeitig drücken">Schleudersitz <kbd>2× ${esc(keyName(binds[k].shield))}</kbd> <small>Pad: L3 + R3</small></span></div>`).join('');
   chips=[...keysEl.querySelectorAll('.chip')];
 }
 const keyMsgEl=document.getElementById('keyMsg');let keyMsgT=0;
@@ -500,7 +505,7 @@ function step(){
     if(!s.alive){if(s.respT>0&&(state==='play'||(demo&&state==='menu'))&&(s.respT-=DT)<=0)respawn(s);continue}
     if(s.pod){podStep(s);continue}
     const c=inp[s.i];
-    // Schleudersitz: Doppeltipp auf die Schild-Taste (Mensch) bzw. c.eject (Computer)
+    // Schleudersitz: Doppeltipp auf die Schild-Taste (Mensch), c.eject (Gamepad L3 + R3 oder Computer)
     if(c.shield&&!s.shPrev){if(!isBot(s.i)&&simT-s.tapT<EJECT_TAP&&!s.ejectUsed){s.shPrev=true;eject(s);continue}s.tapT=simT}
     s.shPrev=!!c.shield;if(c.eject&&!s.ejectUsed){eject(s);continue}
     s.a+=((c.right?1:0)-(c.left?1:0))*ROT*DT+s.w*DT;s.w*=SPIN_DAMP;
