@@ -820,6 +820,28 @@ function stepSupply(){
   caps=caps.filter(k=>k.life>0);
 }
 
+/* ---------- Spielzustand als Paket ----------
+   serializeState() liefert den kompletten Zustand der Simulation als reine Daten (JSON-tauglich, eine tiefe Kopie):
+   Schiffe, Geschosse, Raketen, Kapseln, Frachter, Wracks, Ersatzschiffe, Punkte, Spielphase und Uhr.
+   applyState(st) setzt genau diesen Zustand wieder ein. Damit kann später der Host den Zustand an die Gäste schicken.
+   Nicht enthalten: reine Effekte (Partikel, Druckwellen-Ringe, Schild-Wellen, Wackeln), Einstellungen (Modus,
+   Trainingsmodus, Tasten) und das Gedächtnis der Computer-Gegner, das nur dort gebraucht wird, wo gerechnet wird.
+   Verweise werden zu Nummern: Munitionsart = Index in AMMO, Ersatzschiff eines Schiffs = Index in drones (-1 = keins). */
+const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+function serializeState(){
+  return clone({v:1,state,simT,stepN,endT,frT,wins,msg,
+    ships:ships.map(s=>({...s,drone:drones.indexOf(s.drone)})),
+    bullets:bullets.map(b=>({...b,t:AMMO.indexOf(b.t)})),
+    missiles,hulks,drones,caps,fr});
+}
+function applyState(st){
+  st=clone(st);
+  ({state,simT,stepN,endT,frT,wins,msg,missiles,hulks,drones,caps,fr}=st);
+  bullets=st.bullets.map(b=>Object.assign(b,{t:AMMO[b.t]}));
+  ships.length=st.ships.length;
+  st.ships.forEach((d,k)=>{ships[k]=Object.assign(mkShip(k),d,{drone:d.drone>=0?drones[d.drone]:null})});
+}
+
 /* ---------- Zeichnen ---------- */
 function drawSun(T){
   ctx.save();ctx.globalCompositeOperation='lighter';
