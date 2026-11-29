@@ -26,8 +26,6 @@ Reihenfolge ist Absicht: Erst wenn der Server rechnet, lohnt sich die Vorhersage
 
 ## Kleinere offene Punkte
 
-- **Testmenü online:** Bisher ist es online nicht erreichbar, weil es dort keine Pause gibt.
-  Vorschlag: nur für den Host, nur mit `#debug` in der Adresse, mit sichtbarem „TEST“ bei beiden Spielern. Noch offen, ob gewünscht.
 - **Raketen-Werte prüfen:** Treibstoff 5 s, Schaden 35, 3 pro Kapsel, Vorrat 6, Kapsel häufiger. Das ist ein erster Wurf,
   und nach ein paar Partien wird entschieden, ob sie zu stark sind.
 - **Einladungslink am Handy prüfen:** Das Teilen-Menü (z. B. WhatsApp) ist nur am Computer getestet,
@@ -38,3 +36,7 @@ Reihenfolge ist Absicht: Erst wenn der Server rechnet, lohnt sich die Vorhersage
   Mit fester Zufallszahl oder mehr Durchläufen wären sie stabil.
 - **Von Hand zu prüfen** (aus dem README): Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo),
   Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
+
+## Entschieden
+
+- **Testmenü online:** Es bleibt online gesperrt, damit niemand schummeln kann. Lokal geht es weiter über die Pause oder mit `#debug` in der Adresse.
