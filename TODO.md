@@ -30,7 +30,11 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 - Zielen und Erfassen bewirken nichts. Der Einschlag stößt das Ziel weg (je voller die Ladung, desto stärker; voller Blitz
   etwa wie eine Granaten-Druckwelle, dazu Taumeln). Kein Rückstoß für den Schützen.
 - Ziel verloren während des Ladens: Ladung verpufft (Zischen), der Schuss aus der Kapsel ist verbraucht.
-- Schild blockt den Blitz (zerschellt grell daran). Spiegeln vielleicht später.
+- Der Blitz ist kein fliegendes Geschoss, sondern ein Strahl, der im Moment des Loslassens auf einmal berechnet wird
+  (gebogen, bis zum ersten Treffer). Der Schild muss in genau diesem Moment an sein.
+- Schild spiegelt den Blitz mit halber Wucht (Einfallswinkel = Ausfallswinkel, die andere Hälfte schluckt der Schild).
+  Weil meist fast senkrecht getroffen wird, geht der Rest oft direkt zum Schützen zurück. Trifft der gespiegelte Strahl
+  den Angreifer, zählt das als Treffer des Verteidigers (Punkt, falls er dabei zerstört wird).
 - Der Erfasste hört einen Warnton, der mit der Ladung schneller wird.
 - Überhitzen: Ist die Ladung voll, beginnt eine Hitzephase (Zielstrahl flackert rot, Alarm wird schneller). Loslassen darin
   gibt den vollen Blitz. Wer zu lange wartet, dem explodiert der Laser am eigenen Schiff (Schaden, Stoß, Schuss weg);
@@ -55,6 +59,11 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Hitzephase bei voller Ladung | 1,5 s, danach Explosion am eigenen Schiff: 25 Schaden plus Stoß |
 | Schaden in der Hitzephase | 60 + 60 · h³ (h = 0 … 1 über 1,5 s): ~62 nach 0,5 s, ~90 nach 1,2 s, ~110 nach 1,4 s. Pokern bis zum Anschlag ist tödlich (Hülle 100), Stoß wächst mit |
 | Signal letzte 0,3 s | unmissverständlich (Dauerton oder Flackern), Strahl immer greller und röter |
+
+**Online-Fairness (beobachten)**
+- Ist der Gast Verteidiger, sieht er seinen Schild sofort (Vorhersage), der Host aber 20–40 ms später. In knappen Fällen
+  fühlt sich ein Treffer trotz Schild unfair an. Entschärfung bei Bedarf: kurze Entladung (~0,15 s) zwischen Loslassen und
+  Einschlag, der Schild zählt im ganzen Fenster. Plan: erst lokal ohne Entladung testen, dann online mit `DELAY=40`.
 
 **Offen**
 - Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
