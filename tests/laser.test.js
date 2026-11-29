@@ -1,0 +1,55 @@
+// Laser (Proof-of-Concept): Erfassen, Sperre, Laden, Blitz, Verpuffen, Überhitzen, Schild spiegelt.
+'use strict';
+const { load, suite } = require('./harness');
+const t = suite('Laser (Entwurf)');
+// Szene: Schiff 1 links, schaut nach rechts; Schiff 2 rechts, beide stillgehalten (ohne Schwerkraft-Abdrift)
+function scene(opts = {}) {
+  const g = load({ mode: 'duo', free: true }); g.peek('fr=null;frT=1e9;caps=[]');
+  g.selectAmmo(0, 'Laser');
+  const hold = `Object.assign(ships[0],{x:350,y:150,vx:0,vy:0,a:${opts.a0 || 0},w:0,hp:100,spawnT:0});Object.assign(ships[1],{x:850,y:150,vx:0,vy:0,a:Math.PI,w:0,hp:100,spawnT:0,sh:${!!opts.shield},bat:1,lock:false})`;
+  g.peek(hold); g.hold = () => g.peek(hold.replace(/hp:100,/g, '').replace(',sh:false', '').replace(',sh:true', ''));
+  return g;
+}
+const step = (g, secs, each) => { for (let i = 0; i < Math.round(secs * 60); i++) { if (each) each(); g.run(1); } };
+const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
+
+{ const g = scene(); const k = keep(g);
+  t.check('Laser wählbar', g.$('#am0').textContent.startsWith('Laser'), g.$('#am0').textContent);
+  g.down('ShiftLeft'); step(g, .3, k);
+  t.check('erfasst (noch nicht gesperrt)', g.peek('ships[0].lz.ph') === 1 && g.peek('ships[0].lz.hit'));
+  step(g, .5, k);
+  t.check('nach 0,6 s gesperrt', g.peek('ships[0].lz.ph') === 2);
+  step(g, .1, k); g.up('ShiftLeft'); step(g, .1, k);
+  const hp1 = g.peek('ships[1].hp');
+  t.check('sofort loslassen: schwacher Blitz (~15–20)', hp1 < 100 && hp1 > 75, `Hülle ${hp1.toFixed(0)}`);
+}
+{ const g = scene(); const k = keep(g);
+  g.down('ShiftLeft'); step(g, .6 + 2.5 + 1.3, k); g.up('ShiftLeft'); step(g, .1, k);
+  t.check('fast bis zum Überhitzen gepokert: vernichtender Blitz', !g.peek('ships[1].alive') || g.peek('ships[1].hp') < 20, `Gegner ${g.peek('ships[1].alive') ? 'Hülle ' + g.peek('ships[1].hp').toFixed(0) : 'zerstört'}`);
+}
+{ const g = scene(); const k = keep(g);
+  g.down('ShiftLeft'); step(g, .6 + 2.5 + 1.6, k); g.up('ShiftLeft'); step(g, .1, k);
+  t.check('zu lange: Laser explodiert am eigenen Schiff', g.peek('ships[0].hp') < 100 && g.peek('ships[1].hp') === 100, `eigene Hülle ${g.peek('ships[0].hp').toFixed(0)}`);
+}
+{ const g = scene(); const k = keep(g);
+  g.down('ShiftLeft'); step(g, 1.2, k);
+  g.peek('ships[1].y=600'); step(g, .4, () => { k(); g.peek('ships[1].y=600'); });
+  t.check('Ziel weg nach der Sperre: Ladung verpufft', g.peek('ships[0].lz.ph') === 0); g.up('ShiftLeft'); step(g, .2, k);
+  t.check('… und kein Treffer', g.peek('ships[1].hp') === 100);
+}
+{ const g = scene({ a0: 0.12 }); const k = keep(g); // Nase 7° daneben: Nachführung gleicht aus
+  g.down('ShiftLeft'); step(g, .3, k);
+  t.check('Nachführung: 7° daneben wird trotzdem erfasst', g.peek('ships[0].lz.hit'));
+  g.up('ShiftLeft'); step(g, .3, k);
+}
+{ const g = scene({ shield: true }); const k = () => { keep(g)(); g.peek('ships[1].sh=true;ships[1].spawnT=1'); };
+  g.peek('window.__lz=0;const ol=FX.laser;FX.laser=(...a)=>{window.__lz++;return ol(...a)}');
+  g.down('ShiftLeft'); step(g, .6 + 2.0, k); g.up('ShiftLeft'); step(g, .1, k);
+  t.check('Schild: Ziel unverletzt', g.peek('ships[1].hp') === 100);
+  t.check('Schild spiegelt den Strahl (zweiter Blitz)', g.peek('window.__lz') >= 2, `${g.peek('window.__lz')} Strahlen`);
+  t.info('gespiegelter Strahl trifft den Schützen?', g.peek('ships[0].hp') < 100 ? 'ja' : 'nein (physikalischer Spiegel, knapp daneben)');
+}
+{ const g = load({ mode: 'cvc', cvc: ['ass', 'pilot'], free: true }); g.seconds(30);
+  t.check('Computer gegen Computer mit freier Munition läuft ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+}
+process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
