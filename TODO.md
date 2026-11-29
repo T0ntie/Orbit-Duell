@@ -11,12 +11,7 @@ Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige
    zusammen und es gibt seltsame Fehler ohne klare Meldung. Vorschlag: die Versionsangabe (heute nur unten im Menü,
    „Version 2026-11-30.3“) als Konstante führen und bei `host`/`join` mitschicken; weicht sie ab, Meldung
    „Andere Spielversion – bitte Seite neu laden“ bei beiden. Vor die Partie mit zwei Laptops ziehen.
-2. **Echte Partie mit zwei Laptops über Fly.io** mit Vorhersage und neuer Punkteregel. Bei `DELAY=40`/`60` lokal „ganz ok“.
-   Falls Schüsse dann noch zu spät wirken: Platzhalter-Kugel beim Gast, oder das Schussgeräusch nur bei kleiner
-   Verzögerung sofort abspielen.
-3. **Zeitlimit als Option** (z. B. 5 Minuten, danach entscheidet der nächste Abschuss), falls Partien trotz neuer
-   Punkteregel zu lang dauern.
-4. **Statistik nach dem Match.** Übersicht am Ende pro Spieler: Abschüsse nach Hergang (direkt, in die Sonne geschickt,
+2. **Statistik nach dem Match.** Übersicht am Ende pro Spieler: Abschüsse nach Hergang (direkt, in die Sonne geschickt,
    ins eigene Feuer getrieben …), eigene Selbstzerstörungen, Trefferquote je Waffe, gesammelte Kapseln, Rettungen,
    Laser-Duelle. Die Meldungen zum Hergang gibt es schon, sie müssten nur mitgezählt werden. Online: Host zählt und
    schickt die Statistik mit dem Matchende.
@@ -74,9 +69,9 @@ aber desto größer das Risiko, das Ziel zu verlieren.
   fühlt sich ein Treffer trotz Schild unfair an. Entschärfung bei Bedarf: kurze Entladung (~0,15 s) zwischen Loslassen und
   Einschlag, der Schild zählt im ganzen Fenster. Plan: erst lokal ohne Entladung testen, dann online mit `DELAY=40`.
 
-**Offen**
-- Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
-- Reichweite: bis zum Rand (Vorschlag) oder begrenzt (z. B. 600 px)?
+**Entschieden (30.11.)**
+- Loslassen vor der Sperre kostet nichts.
+- Reichweite bis zum Rand.
 
 **Fertigstellung in drei Schritten**
 1. ✅ Computer-Gegner (Version .6): wählen den Laser auf mittlere Distanz (Neigung je Stufe), laden bis zu einem gewürfelten
@@ -156,11 +151,10 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   und nach ein paar Partien wird entschieden, ob sie zu stark sind.
 - **Einladungslink am Handy prüfen:** Das Teilen-Menü (z. B. WhatsApp) ist nur am Computer getestet,
   dort mit „Link kopieren“.
-- **Nachrichtengröße:** Bei vielen Geschossen werden die Zustandsnachrichten groß (ca. 15 KB bei 100 Geschossen,
+- **Nachrichtengröße:** Seit den gebufften Minen dringender (bis 60 Minen, bei Ketten kurz ~280 Geschosse). Bei vielen Geschossen werden die Zustandsnachrichten groß (ca. 15 KB bei 100 Geschossen,
   20-mal pro Sekunde). Abhilfe wären nur Änderungen senden oder ein kompakteres Format. Wird bei mehr Spielern wichtiger.
 - **Von Hand zu prüfen:** Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo, neuer
   Klang für Raketen am Schild), Gamepads, Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
-- **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
 
