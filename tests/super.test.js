@@ -16,7 +16,7 @@ const t = suite('Super-Kapseln');
 { const g = load({ mode: 'duo' }); g.park(1);
   const col = (k) => g.peek(`(()=>{const s=ships[0];collect(s,{kind:'${k}',x:s.x,y:s.y});return s.lab.text})()`);
   col('superW');
-  t.check('Super-Waffe: jede Munitionssorte auf einmal', g.peek('Object.entries(ships[0].inv).every(([k,v])=>k==="laser"||v>0)'), g.peek('JSON.stringify(ships[0].inv)'));
+  t.check('Super-Waffe: jede Munitionssorte auf einmal (auch Laser)', g.peek('Object.entries(ships[0].inv).every(([k,v])=>v>0)'), g.peek('JSON.stringify(ships[0].inv)'));
   g.peek('Object.assign(ships[0],{hp:20,fuel:0,fuelLock:true,bat:0,lock:true,ejectUsed:true})'); col('superV');
   t.check('Super-Versorgung: alles voll, Rettungskapsel wieder bereit', g.peek('(s=>s.hp===100&&s.fuel===1&&!s.fuelLock&&s.bat===1&&!s.lock&&!s.ejectUsed)(ships[0])'));
   const lab = col('superA');

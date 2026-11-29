@@ -86,7 +86,7 @@ aber desto größer das Risiko, das Ziel zu verlieren.
    Laser-Pause für Computer-Gegner bewusst weggelassen (mit 3 Schuss pro Kapsel vermutlich unnötig), bei Bedarf nachrüsten.
 2. Online: Gast sieht und hört Zielstrahl, Ring, Blitz und Warnung; eigener Zielstrahl folgt der vorhergesagten Drehung;
    Ladeton sofort; Schild-Timing mit `DELAY=40` prüfen, bei Bedarf Entladefenster.
-3. Einbau: Laser-Kapseln vom Frachter (Gewicht), Laser in der Super-Waffe, Regeltext, README, wackeligen `predict`-Test
+3. Einbau: Laser-Kapseln vom Frachter (Gewicht), ✅ Laser in der Super-Waffe (.12), Regeltext, README, wackeligen `predict`-Test
    reparieren (auch `sunwarn` „Pausen werden kürzer“ ist einmal ausgefallen), Merge in master.
 
 ## NPCs (Ideen, noch nichts entschieden)

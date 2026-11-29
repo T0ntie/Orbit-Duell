@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.11 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.12 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -1196,7 +1196,7 @@ function collect(s,k){
   else if(s.assist&&(BUFF[k.kind]||k.kind==='aCrash'||k.kind==='superA'))t='Assistenz schon aktiv';
   else if(BUFF[k.kind]){s[k.kind]=BUFF[k.kind].t;t=`${BUFF[k.kind].name} ${BUFF[k.kind].t} s`}
   else if(k.kind==='aCrash'){t=s.aCrash?'Crash-Assistent vorhanden':'Crash-Assistent bereit';s.aCrash=true}
-  else if(k.kind==='superW'){for(const A of AMMO)if(A.mag&&!A.laser){const M=A.missile?MISSILE:A;s.inv[A.id]=Math.min(M.cap,s.inv[A.id]+M.mag)}t='Super-Waffe: alle Munition'}
+  else if(k.kind==='superW'){for(const A of AMMO)if(A.mag){const M=A.missile?MISSILE:A;s.inv[A.id]=Math.min(M.cap,s.inv[A.id]+M.mag)}t='Super-Waffe: alle Munition'}
   else if(k.kind==='superV'){Object.assign(s,{hp:100,fuel:1,fuelLock:false,bat:1,lock:false,ejectUsed:false});t='Super-Versorgung: alles voll'}
   else if(k.kind==='superA'){s.aShield=BUFF.aShield.t;s.aAim=BUFF.aAim.t;s.aCrash=true;t='Super-Assistenz: alle Assistenten'}
   else if(k.kind==='rettung'){if(s.ejectUsed){s.ejectUsed=false;t='+1 Rettungskapsel'}else t='Rettungskapsel vorhanden'}
