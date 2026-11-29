@@ -1879,7 +1879,7 @@ function leaveOnline(){net.leaving=true;netReset();menu()}
 checkInvite();addEventListener('hashchange',checkInvite);
 // Pause gibt es online nicht (der andere spielt weiter): Esc zeigt nur ein kleines Menü
 function onlinePause(){if(!ov.hidden){ov.hidden=true;return}
-  overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.${net.role==='guest'?` Glättungspuffer: ${Math.round(bufDelay()*1000)} ms.`:''}`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]])}
+  overlay('Online-Spiel',`Raum ${net.code}. Das Spiel läuft weiter.${net.role==='guest'?` Glättungspuffer: ${Math.round(bufDelay()*1000)} ms.`:''}`,[['Zurück',()=>{}],['Spiel verlassen',leaveOnline]]);onlineLook()} // Online-Einstellungen zeigen (z. B. „Mit Assistenz fliegen“), nicht die lokalen
 const LATCH=['fire','ammo','shield'];
 // Host: Eingabe des Gasts für Schiff k, kurze Drücke seit dem letzten Bild zählen mit
 function remoteInput(k){const c=Object.assign({},net.remote[k]||{}),L=net.latch&&net.latch[k];if(L)for(const a in L)c[a]=true;return c}

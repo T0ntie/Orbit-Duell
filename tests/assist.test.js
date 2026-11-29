@@ -51,6 +51,9 @@ const startMode = (g, i) => { g.w.document.querySelectorAll('#ovB .btn')[i].clic
     await play(40);
     t.check('online: Gast mit Assistenz, Host rechnet sie', H.peek('ships[1].assist') && !H.peek('ships[0].assist'));
     t.check('online: Gast sieht „Assistenz“ bei sich', G.$('#bf1').textContent === 'Assistenz', G.$('#bf1').textContent);
+    G.tap('Escape'); await play(5);
+    t.check('online Esc-Menü zeigt „Mit Assistenz fliegen“ statt der lokalen Häkchen', G.$('#ov').classList.contains('online') && !G.$('#ov').hidden);
+    G.tap('Escape'); await play(5);
     check(G, 'opAsMe', false); await play(40);
     t.check('online: Abschalten wirkt beim Host', !H.peek('ships[1].assist'));
     check(G, 'opAsMe', true); await play(10);
