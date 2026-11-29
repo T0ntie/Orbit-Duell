@@ -3,8 +3,8 @@
 const { load, suite } = require('./harness');
 const t = suite('Assistenz-Systeme');
 
-{ // Einsammeln, Anzeige, Ablauf
-  const g = load({ mode: 'duo' });
+{ // Einsammeln, Anzeige, Ablauf (ohne Frachter: sonst sammelt das Schiff manchmal neue Assistenz-Kapseln ein)
+  const g = load({ mode: 'duo' }); g.peek('fr=null;frT=1e9;caps=[]');
   g.peek("collect(ships[0],{kind:'aShield',x:0,y:0});collect(ships[0],{kind:'aAim',x:0,y:0})"); g.run(2);
   t.check('Anzeige mit Restzeit', /Schild-Assistent 20/.test(g.$('#bf0').textContent) && /Ziel-Assistent 30/.test(g.$('#bf0').textContent), g.$('#bf0').textContent);
   g.seconds(21);

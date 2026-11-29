@@ -8,6 +8,7 @@ const check = (g, id, on) => { const el = g.$('#' + id); el.checked = on; el.onc
 const startMode = (g, i) => { g.w.document.querySelectorAll('#ovB .btn')[i].click(); g.run(30); };
 
 { const g = load({}); check(g, 'opAs0', true); startMode(g, 1); // 2 Spieler
+  g.peek('fr=null;frT=1e9;caps=[]'); // ohne Frachter, damit nichts Zufälliges dazwischenkommt
   g.seconds(0.5);
   t.check('Spieler 1 mit Assistenz: alle drei Assistenten', g.peek('(s=>s.assist&&s.aShield>0&&s.aAim>0&&s.aCrash)(ships[0])'));
   t.check('Spieler 2 ohne', g.peek('(s=>!s.assist&&!s.aShield&&!s.aCrash)(ships[1])'));
