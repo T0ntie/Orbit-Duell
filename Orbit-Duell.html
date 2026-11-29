@@ -213,7 +213,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.20 (Korona-Test)</p>
+    <p class="ver">Version 2026-11-30.1 (Korona-Test)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -1300,7 +1300,10 @@ function drawSun(T){
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,SUN_R,0,7);ctx.fill();
   // Oberfläche: helle und dunkle Schlieren, drei Varianten im Wechsel überblendet und langsam drehend (sie brodelt)
   if(sunMot[0]){const R=SUN_R,p=T/1.5,i=Math.floor(p)%3,f=p-Math.floor(p);ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
-    ctx.translate(CX,CY);ctx.rotate(T*.05);ctx.drawImage(sunMot[i],-R,-R,2*R,2*R);ctx.globalAlpha=f;ctx.drawImage(sunMot[(i+1)%3],-R,-R,2*R,2*R);ctx.restore()}
+    ctx.translate(CX,CY);ctx.rotate(T*.05);
+    // weich überblenden: die alte Variante wird im selben Maß durchsichtiger, wie die neue erscheint (die Texturen sind selbst
+    // teilweise durchsichtig, darum reicht es nicht, die neue nur darüberzulegen: die alte verschwände sonst mit einem Ruck)
+    const e=.5-.5*Math.cos(f*Math.PI);ctx.globalAlpha=1-e;ctx.drawImage(sunMot[i],-R,-R,2*R,2*R);ctx.globalAlpha=e;ctx.drawImage(sunMot[(i+1)%3],-R,-R,2*R,2*R);ctx.restore()}
 }
 // Flecken-Texturen für die Sonnenscheibe (eigene Zufallsfolge, ändert den Spielzufall nicht): durchsichtig, wo nichts ist,
 // sonst heller Schimmer oder dunkles Orange
