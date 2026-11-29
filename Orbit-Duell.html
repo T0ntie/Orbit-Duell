@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.6 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.7 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -932,14 +932,20 @@ function lzFire(s,t){
   fx('burst',s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,8+q*20|0,'spark',[255,230,240],180,.3,1,s.vx,s.vy);
   if(r.hit)lzHit(r.hit,pw,s.i,r);
 }
+// Spiegelung am Schild (Einfallswinkel = Ausfallswinkel): Startpunkt außerhalb des Schilds, neue Richtung, Normale.
+// Gemeinsam für Blitz und Zielstrahl, damit der Zielstrahl genau zeigt, wohin der Blitz zurückgeworfen würde.
+function lzMirror(o,r){
+  const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,dl=Math.hypot(r.x-o.x,r.y-o.y)||1,nx=(r.x-o.x)/dl,ny=(r.y-o.y)/dl,d=ux*nx+uy*ny;
+  return {a:Math.atan2(uy-2*d*ny,ux-2*d*nx),nx,ny,sx:o.x+nx*(SHIELD_R+3),sy:o.y+ny*(SHIELD_R+3),
+    r:lzTrace(o.x+nx*(SHIELD_R+3),o.y+ny*(SHIELD_R+3),Math.atan2(uy-2*d*ny,ux-2*d*nx),(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null})};
+}
 // Treffer: Schaden und Stoß; am Schild wird der Strahl mit halber Wucht gespiegelt und kann den Schützen treffen
 function lzHit(o,pw,by,r){
   const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,f=pw/LZ.dmgFull;
   if(o.sh&&!o.pod){
-    const nx=(r.x-o.x)/(Math.hypot(r.x-o.x,r.y-o.y)||1),ny=(r.y-o.y)/(Math.hypot(r.x-o.x,r.y-o.y)||1),d=ux*nx+uy*ny,rx=ux-2*d*nx,ry=uy-2*d*ny,a=Math.atan2(ry,rx);
+    const M=lzMirror(o,r),nx=M.nx,ny=M.ny;
     fx('ripple',o.i,Math.atan2(ny,nx));fx('burst',r.x,r.y,20,'spark',[255,220,240],260,.35,1);fx('sfx','clink',r.x,400);touch(o,by);
-    const back=pw*LZ.reflect,sx=o.x+nx*(SHIELD_R+3),sy=o.y+ny*(SHIELD_R+3);
-    const r2=lzTrace(sx,sy,a,(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null});
+    const back=pw*LZ.reflect,r2=M.r;
     fx('laser',r2.pts.map(v=>Math.round(v)),back/LZ.dmgHeat,COL[o.i]);
     if(r2.hit&&!(r2.hit.sh&&!r2.hit.pod))lzHit(r2.hit,back,o.i,r2); // ein zweiter Schild schluckt den Rest
     return}
@@ -1523,6 +1529,10 @@ function drawLasers(T){
     ctx.strokeStyle=rgba(col,(lz.ph===1?.08:.2+pw*.35)*fl);ctx.lineWidth=lz.ph===1?4:5+pw*10;ctx.stroke();
     ctx.strokeStyle=rgba(col,(lz.ph===1?.4:.7+pw*.3)*fl);ctx.lineWidth=lz.ph===1?1.2:1.4+pw*2.5;ctx.stroke();
     if(lz.ph>=2){ctx.strokeStyle=`rgba(255,250,255,${(.3+pw*.5)*fl})`;ctx.lineWidth=.8+pw;ctx.stroke()}
+    // Schild im Weg: der Zielstrahl wird schon jetzt sichtbar gespiegelt (schwächer), zeigt also, wohin der Blitz ginge
+    if(r.hit&&t.sh&&!t.pod){const M=lzMirror(t,r);path(M.r.pts);
+      ctx.strokeStyle=rgba(col,(lz.ph===1?.05:.1+pw*.2)*fl);ctx.lineWidth=lz.ph===1?3:3+pw*6;ctx.stroke();
+      ctx.strokeStyle=rgba(col,(lz.ph===1?.22:.35+pw*.2)*fl);ctx.lineWidth=lz.ph===1?1:1+pw*1.5;ctx.stroke()}
     if(r.hit&&t.sh&&vrand()<.6)parts.push({x:r.x,y:r.y,vx:t.vx+vrnd(-90,90),vy:t.vy+vrnd(-90,90),life:.25,max:.25,size:1,type:'spark',c:[230,240,255]});
     // Ring um das Ziel: zieht sich beim Erfassen zusammen, füllt sich beim Laden
     if(lz.hit||lz.ph>=2){const q=lz.ph===1?lz.t/LZ.acqT:1,R=24+22*(1-q);
