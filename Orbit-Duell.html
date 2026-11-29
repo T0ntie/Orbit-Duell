@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.9 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.10 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -617,7 +617,10 @@ function step(){
       if(s.aCrash||s.burnT>0)s.crashCd=CRASH_REFILL;else if((s.crashCd-=DT)<=0)s.aCrash=true}
     crashAssist(s);
     if(s.aShield>0)s.aShield=Math.max(0,s.aShield-DT);if(s.aAim>0){s.aAim=Math.max(0,s.aAim-DT);updateAim(s)}else s.aimSol=null;
-    let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)}s.autoSh=autoSh;
+    // Schild-Assistent: hebt den Schild vor Einschlägen und in der Hitzephase eines Lasers, der uns gesperrt hat
+    // (schwache Blitze aus der Ladephase treffen weiter). Lädt man selbst den Laser, bleibt er aus: ein Treffer kostet nur
+    // die Ladung, der eigene Schild dagegen den Schuss.
+    let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0&&!(s.lz&&s.lz.ph>=1)){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)||lzHeatOn(s)}s.autoSh=autoSh;
     if(dbgShield[s.i]){s.sh=true;s.bat=1;s.lock=false}
     else if(s.spawnT>0){s.spawnT-=DT;s.sh=true}
     else if((c.shield||autoSh)&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
@@ -841,6 +844,7 @@ function updateParts(dt){
    Ziel-Assistent: Die Kanone korrigiert Schüsse innerhalb von ±20° auf die berechnete Bahn zum Gegner; Zielmarkierung zeigt die Richtung. */
 const BUFF={aShield:{t:20,name:'Schild-Assistent'},aAim:{t:30,name:'Ziel-Assistent'}},AIM_CONE=.35;
 // kürzeste Zeit bis zu einem Einschlag (ohne Würfeln/Verzögerung: das ist der Reflex des Automaten)
+const lzHeatOn=s=>ships.some(o=>o!==s&&o.alive&&!o.pod&&o.lz&&o.lz.ph===3&&o.lz.hit&&foe(o)===s);
 function threatTime(s){
   let tmin=9;const chk=(dx,dy,rvx,rvy,R)=>{const rv2=rvx*rvx+rvy*rvy;if(rv2<100)return;const t=-(dx*rvx+dy*rvy)/rv2;if(t<0||t>.8)return;const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my<R*R)tmin=Math.min(tmin,t)};
   for(const b of bullets){if(b.life<=0||(b.o===s.i&&(b.age<.35||b.t.mine||b.esc)))continue;chk(b.x-s.x,b.y-s.y,b.vx-s.vx,b.vy-s.vy,SHIP_R+(b.t.blast?b.t.blast.R*.6:8))}

@@ -91,6 +91,25 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
   t.check('Treffer: Schuss bleibt in der Kapsel', g.peek('ships[0].inv.laser') === n0, `${g.peek('ships[0].inv.laser')} von ${n0}`);
   g.up('ShiftLeft');
 }
+{ // Schild-Assistent: hebt den Schild in der Hitzephase eines Lasers, nicht in der Ladephase
+  const g = scene(); const k = keep(g); g.peek('ships[1].aShield=20');
+  g.down('ShiftLeft'); step(g, .6 + 2.0, k);
+  t.check('Schild-Assistent: in der Ladephase kein Schild', !g.peek('ships[1].sh'));
+  step(g, .7, k);
+  t.check('Schild-Assistent: in der Hitzephase Schild oben', g.peek('ships[0].lz.ph') === 3 && g.peek('ships[1].sh'));
+  g.up('ShiftLeft'); step(g, .1, k);
+  t.check('… und der Blitz prallt ab', g.peek('ships[1].hp') === 100, g.peek('ships[1].hp').toFixed(0));
+}
+{ // Schild-Assistent bleibt aus, solange man selbst lädt (sonst wäre der Schuss weg)
+  const g = scene(); const k = keep(g); g.peek('ships[0].aShield=20');
+  g.down('ShiftLeft'); step(g, .6 + .5, k);
+  const shoot = () => g.peek('bullets.push({id:++eid,x:ships[0].x+60,y:ships[0].y,vx:-270,vy:0,life:3,age:1,o:1,t:AMMO[1],m:AMMO[1].m,tr:[]})');
+  shoot(); let up = false; for (let i = 0; i < 12; i++) { k(); g.run(1); up = up || g.peek('ships[0].sh'); }
+  t.check('eigener Laser lädt: Schild-Assistent hebt keinen Schild', !up);
+  g.up('ShiftLeft'); step(g, .5, k);
+  shoot(); up = false; for (let i = 0; i < 12; i++) { k(); g.run(1); up = up || g.peek('ships[0].sh'); }
+  t.check('Gegenprobe ohne Laden: Schild-Assistent hebt den Schild', up);
+}
 { // Ziel-Assistent mit Laser: Strahlvorschau zeichnen
   const g = scene(); g.peek('ships[0].aAim=10;drawBuffs(ships[0],1)');
   t.check('Ziel-Assistent: Laser-Vorschau ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);

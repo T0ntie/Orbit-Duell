@@ -81,11 +81,13 @@ aber desto größer das Risiko, das Ziel zu verlieren.
    Laserblitz) wirft den Laser auf Anfang zurück, Sperre und Ladung weg, der Schuss bleibt (wer zuerst schießt, gewinnt;
    Pilot und Ass schießen im Duell sofort). Verpuffen (Schuss weg) nur noch bei verlorenem Ziel und eigenem Schild. Spiegeltreffer: Blitz kräftig gezeichnet, Ring ums
    Schiff, Hinweis „Eigener Blitz zurück!“. Ziel-Assistent mit Laser: gestrichelte Vorschau des (gebogenen) Strahls.
+   Schild-Assistent: hebt den Schild in der Hitzephase eines Lasers, der uns gesperrt hat (nicht in der Ladephase);
+   bleibt aus, solange man selbst den Laser erfasst oder lädt.
    Laser-Pause für Computer-Gegner bewusst weggelassen (mit 3 Schuss pro Kapsel vermutlich unnötig), bei Bedarf nachrüsten.
 2. Online: Gast sieht und hört Zielstrahl, Ring, Blitz und Warnung; eigener Zielstrahl folgt der vorhergesagten Drehung;
    Ladeton sofort; Schild-Timing mit `DELAY=40` prüfen, bei Bedarf Entladefenster.
 3. Einbau: Laser-Kapseln vom Frachter (Gewicht), Laser in der Super-Waffe, Regeltext, README, wackeligen `predict`-Test
-   reparieren, Merge in master.
+   reparieren (auch `sunwarn` „Pausen werden kürzer“ ist einmal ausgefallen), Merge in master.
 
 ## NPCs (Ideen, noch nichts entschieden)
 
