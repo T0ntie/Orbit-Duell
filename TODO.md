@@ -18,17 +18,27 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
-1. **Granaten stärker:** schneller feuern und größere Munitionspakete. Vorschlag: alle 0,7 s statt 1,1 s,
-   8 pro Kapsel statt 6, Vorrat 16 statt 12. Achtung: mehr Rückstoß und mehr Kettenreaktionen; ausprobieren.
-2. **Crash-Assistent** (neue lila Ausrüstung, wie Auto-Schild und Zielhilfe): Ist das Schiff auf Sonnenkurs
-   (rote Bahn, Warnpiepen), bringt ihn kurz vor dem Aufprall ein einmaliger Sonderschub in eine sichere Umlaufbahn.
-   Baut auf der Sonnenwarnung und der Bahnberechnung des Schleudersitzes auf. Vorschlag: wirkt 30 s und rettet darin
-   genau einmal; sichtbarer kurzer Schub (~0,3 s) mit großer Flamme und eigenem Klang, ohne Treibstoff.
+1. **Crash-Assistent** (neue lila Ausrüstung, wie Auto-Schild und Zielhilfe): Ist das Schiff auf Sonnenkurs
+   (rote Bahn, Warnpiepen), bringt ihn kurz vor dem Aufprall ein Sonderschub in eine sichere Umlaufbahn.
+   **Entschieden:** nicht zeitlich begrenzt, rettet genau einmal, danach ist er verbraucht und muss neu gesammelt werden
+   (Ausnahme von der Regel „lila wirkt auf Zeit“). Baut auf der Sonnenwarnung und der Bahnberechnung des Schleudersitzes auf.
+   Vorschlag: sichtbarer kurzer Schub (~0,3 s) mit großer Flamme und eigenem Klang, ohne Treibstoff.
    Name offen („Crash-Assistent“ oder „Notschub“; nicht „Autopilot“).
-3. **Easy-Mode / Assistenz pro Spieler:** Wer will, startet dauerhaft mit Auto-Schild, Zielhilfe und Crash-Assistent,
-   damit schwächere gegen stärkere Spieler bestehen. Vorschlag: pro Spieler einstellbar, dauerhaft lila Leuchten,
-   online stellt jeder für sich ein und der Gegner sieht es. Offen: Ist das zu stark, braucht es Stufen?
-   Was passiert mit lila Kapseln, die man schon dauerhaft hat?
+2. **Assistenz sichtbar machen:** Jedes Assistenzsystem bekommt ein eigenes Erkennungszeichen am Schiff (Zielhilfe hat
+   schon die Zielmarkierung). Ideen: Auto-Schild als feiner gestrichelter „bereit“-Ring, Crash-Assistent als kleines
+   Düsensymbol am Heck. Dann braucht der Easy-Mode keine eigene Darstellung (kein eigenes Lila-Leuchten).
+3. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Auto-Schild,
+   Zielhilfe und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen. Online stellt jeder für sich ein,
+   der Gegner sieht es an den Erkennungszeichen. Offen: Ist das zu stark, braucht es Stufen? Was passiert mit lila
+   Kapseln, die man schon dauerhaft hat (verbrauchter Crash-Assistent wird nachgefüllt?)
+4. **Super-Kapseln** (seltener als alle anderen, „besser als lila“), jeweils eine Kombination einer Kategorie:
+   - **Super-Waffe:** von jeder Munitionssorte eine Kapsel auf einmal.
+   - **Super-Ladung:** Hülle, Schild, Tank voll und ein neuer Schleudersitz (fasst Gelb und Grün zusammen).
+   - **Super-Assistenz:** Auto-Schild, Zielhilfe und Crash-Assistent zusammen.
+   Erkennbar an goldenem Doppelrahmen um die bekannte Kategorieform, Funkeln, etwas größer, eigener Fanfaren-Ton beim
+   Abwurf, Einblendung „Super-Kapsel!“. Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min) oder höchstens eine im
+   Feld; beim Abschuss des Frachters vielleicht etwas wahrscheinlicher. Später überlegen: Helfen sie zu sehr dem
+   Führenden (dann bevorzugt in der Nähe des Zurückliegenden abwerfen)?
 
 ## NPCs (Ideen, noch nichts entschieden)
 
@@ -83,6 +93,8 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 
 ## Erledigt
 
+- [x] **Granaten stärker** – 29.11. Alle 0,7 s statt 1,1 s, 8 pro Kapsel statt 6, Vorrat 16 statt 12. Nach ein paar
+  Partien prüfen: zu viel Rückstoß oder Kettenreaktionen?
 - [x] **Vorhersage fürs eigene Schiff (Gast)** – 28.11. Drehen und Schild sofort, ebenso Schubflamme und Triebwerk,
   Klicken bei leerem Tank, Munitionswechsel und Schussgeräusch. Position, Geschosse, Treffer und Punkte bleiben beim
   Host. Abschaltbar im Testmenü („Online-Vorhersage“). Funktioniert ohne Physik auf dem Server.
