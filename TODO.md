@@ -6,14 +6,10 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 ## Als Nächstes
 
-1. **Anzeige von Hülle, Schild und Tank verständlicher machen.** Heute sind es dünne, dezente Bögen am Schiff
-   (links Hülle, rechts Schild, unten Tank), die nur bei Treffern oder niedrigem Stand hell werden. Ideen, kombinierbar:
-   Balken mit Symbol oben in der Anzeigeleiste; deutlichere Bögen in eigenen Farben mit sichtbarem leeren Teil;
-   Warnung „Schild leer“; Treffer-Nachlauf am Hüllenbalken. Offen: Was genau stört am meisten?
-2. **Echte Partie mit zwei Laptops über Fly.io** mit Vorhersage und neuer Punkteregel. Bei `DELAY=40`/`60` lokal „ganz ok“.
+1. **Echte Partie mit zwei Laptops über Fly.io** mit Vorhersage und neuer Punkteregel. Bei `DELAY=40`/`60` lokal „ganz ok“.
    Falls Schüsse dann noch zu spät wirken: Platzhalter-Kugel beim Gast, oder das Schussgeräusch nur bei kleiner
    Verzögerung sofort abspielen.
-3. **Zeitlimit als Option** (z. B. 5 Minuten, danach entscheidet der nächste Abschuss), falls Partien trotz neuer
+2. **Zeitlimit als Option** (z. B. 5 Minuten, danach entscheidet der nächste Abschuss), falls Partien trotz neuer
    Punkteregel zu lang dauern.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
@@ -70,6 +66,11 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
+
+- [x] **Statusanzeige neu** – 29.11. Statt dünner Bögen vier gleich lange Balken mit Symbol über dem Schiff (Hülle, Schild-Akku,
+  Tank, Munition der gewählten Waffe, segmentiert bis 16 Schuss). Nachlauf bei Abnahme, Aufleuchten bei Zunahme, gesperrt
+  gestrichelt, blass nach 1,2 s Ruhe. Rettungskapsel als Punkt am Rumpf. Oben nur noch Namen und Punkte. Hüllenanzeige
+  des Mayday-Hilfsschiffs ebenfalls oben (wie beim Frachter).
 
 - [x] **Wackelige Tests stabil** – 29.11. „Rettungsquote“ (eject) und „Autopilot“ (supply) laufen mit festen Zufallswerten.
 
