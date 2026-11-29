@@ -145,6 +145,15 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen |
   | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (bringt eine neue) |
   | Spezial | Violett, Raute | Schild-Assistent (20 s), Ziel-Assistent (30 s) |
+- **Super-Kapseln** (seit 29.11.): etwa 1 von 35 Kapseln. Wer den Frachter abschießt, bekommt mit 35 % Wahrscheinlichkeit
+  eine Super-Kapsel als erste Kapsel der Ladung (gemessen insgesamt ≈ 45 %). Goldener Doppelrahmen um die Kategorieform,
+  goldener Stern, funkelnd, 1,3-mal so groß, Fanfare beim Abwurf, eigener Klang beim Einsammeln, keine Texteinblendung.
+  | Super-Kapsel | Inhalt |
+  |---|---|
+  | Super-Waffe (rot) | je eine Kapsel jeder Munitionssorte (Nadeln, Granaten, Raketen, Streubomben, Minen) |
+  | Super-Versorgung (grün) | Hülle, Schild, Tank voll, Rettungskapsel wieder bereit |
+  | Super-Assistenz (violett) | Schild-Assistent, Ziel-Assistent und Crash-Assistent |
+  Computer-Gegner schätzen sie besonders. Im Testmenü lassen sie sich wie alle Kapseln abwerfen.
 - Die Container am Frachter tragen dieselben Farben. Versorgung fasst seit 29.11. die früheren Kategorien Energie
   (gelb, Kreis) und Überleben (grün) zusammen.
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.

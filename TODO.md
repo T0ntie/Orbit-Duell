@@ -22,14 +22,7 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
    Ziel-Assistent und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen. Online stellt jeder für sich ein,
    der Gegner sieht es an den Erkennungszeichen. Offen: Ist das zu stark, braucht es Stufen? Was passiert mit lila
    Kapseln, die man schon dauerhaft hat (verbrauchter Crash-Assistent wird nachgefüllt?)
-2. **Super-Kapseln** (seltener als alle anderen, „besser als lila“), jeweils eine Kombination einer Kategorie:
-   - **Super-Waffe:** von jeder Munitionssorte eine Kapsel auf einmal.
-   - **Super-Versorgung:** Hülle, Schild, Tank voll und eine neue Rettungskapsel.
-   - **Super-Assistenz:** Schild-Assistent, Ziel-Assistent und Crash-Assistent zusammen.
-   Erkennbar an goldenem Doppelrahmen um die bekannte Kategorieform, Funkeln, etwas größer, eigener Fanfaren-Ton beim
-   Abwurf (keine Texteinblendung). Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min), keine Begrenzung auf eine im
-   Feld. Wer den Frachter abschießt, hat eine deutlich höhere Chance auf eine Super-Kapsel.
-3. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
+2. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
    ein eigener Frachter eine Super-Kapsel gezielt in seine Nähe. Bewusst getrennt von der normalen Super-Kapsel-Regel.
 
 ## NPCs (Ideen, noch nichts entschieden)
@@ -84,6 +77,10 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
+
+- [x] **Super-Kapseln** – 29.11. Super-Waffe (jede Munition), Super-Versorgung (alles voll, Rettungskapsel bereit),
+  Super-Assistenz (alle drei Assistenten). Etwa 1 von 35 Kapseln, beim Abschuss des Frachters ≈ 45 %. Goldener
+  Doppelrahmen, Stern, Funkeln, größer, Fanfare beim Abwurf. Test `super.test.js`.
 
 - [x] **Crash-Assistent** – 29.11. Neues Assistenz-System: rettet genau einmal per Notschub vor dem Sonnensturz
   (ohne Treibstoff, violetter Strahl, eigener Klang, „Notschub!“), danach verbraucht. Erkennungszeichen: pulsierendes
