@@ -142,6 +142,13 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   Klang für Raketen am Schild), Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
+## Sonne optisch (offen, Stand 29.11.)
+
+Die jetzige Sonne wirkt etwas wie naive Malerei. Zwei Versuche verworfen (Branch `sonne` gelöscht): eine realistische
+Sonne mit feiner Körnung und Randverdunkelung, danach ein Feuerball nach einem Vorbild (verwirbelte Glut, Flammenzungen,
+Protuberanzen, Funken). Zu beachten: Im Spiel ist die Sonne nur 60 px groß (SUN_R = 30, daran hängen tödliche Zone und
+Schwerkraft), feine Details gehen dabei unter. Ein fremdes Bild nur mit geklärter Herkunft und Lizenz.
+
 ## Erledigt
 
 - [x] **Minen gebufft** – 29.11. 20 pro Kapsel, Vorrat 40, 30 gleichzeitig, gut 8 pro Sekunde legen, 30 s Lebensdauer.
