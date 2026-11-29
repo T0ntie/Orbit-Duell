@@ -14,7 +14,9 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
-Alles aus diesem Abschnitt ist erledigt, siehe unten.
+1. **Mayday-Auslöser erweitern?** Heute: Gegner hat Matchball und man selbst höchstens 2 Punkte. Überlegung: auch bei
+   einem Rückstand von mindestens 3 Punkten (bei Sieg mit 5 käme nur 3:0 dazu; wichtiger, falls Matches einmal länger
+   gehen, z. B. bis 10). Weiterhin einmal pro Match.
 
 ## NPCs (Ideen, noch nichts entschieden)
 
@@ -66,6 +68,10 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
+
+- [x] **Mayday-Zeitpunkt** – 29.11. Notruf erst bei Bedrängnis (Hülle < 75 %, Akku < 35 % oder gesperrt, Tank < 35 %,
+  Rettungskapsel verbraucht, Rakete im Anflug, gerade getroffen), spätestens nach 12 s, nie im Rückkehr-Schild. Hilfe
+  schneller (erste Kapsel ~2,5 s nach dem Notruf), Kapseln nach Bedarf (zuerst Versorgung, wenn etwas fehlt).
 
 - [x] **Statusanzeige neu** – 29.11. Statt dünner Bögen vier gleich lange Balken mit Symbol über dem Schiff (Hülle, Schild-Akku,
   Tank, Munition der gewählten Waffe, segmentiert bis 16 Schuss). Nachlauf bei Abnahme, Aufleuchten bei Zunahme, gesperrt
