@@ -213,7 +213,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.18</p>
+    <p class="ver">Version 2026-11-30.3</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -563,7 +563,7 @@ function touch(s,by){if(by!=null&&by>=0&&by!==s.i){s.lastBy=by;s.lastByT=simT}}
 function damage(s,d,by){touch(s,by);if(d<=0||!s.alive)return;lzBreak(s);if(dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
 function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=vrnd(0,6.283),v=vrnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:vrnd(.5,1)*life,max:life,size,type,c,rot:vrnd(0,6),vr:vrnd(-8,8)})}}
 function destroy(s,sun,by,why){
-  if(!s.alive||(dbgGod[s.i]&&why!=='__dbg'))return;s.alive=false;s.hp=0;const wasPod=s.pod;s.pod=false;fx('shake',wasPod?4:sun?8:14,1);
+  if(!s.alive||(dbgGod[s.i]&&why!=='__dbg'))return;s.alive=false;s.hp=0;const wasPod=s.pod;s.pod=false;fx('shake',wasPod?4:sun?0:14,1); // Sonnensturz ohne Wackeln (sonst wackelt die Sonne gegen die ruhigen Sterne)
   const c=COL[s.i];
   if(wasPod){fx('burst',s.x,s.y,24,'spark',c,220,.5,1);fx('burst',s.x,s.y,10,'fire',c,80,.5,4);if(why)fx('burst',s.x,s.y,14,'smoke',[200,210,230],30,1.4,6);else fx('sfx','hit',s.x)}
   else{fx('burst',s.x,s.y,60,'spark',c,320,.7,1);fx('burst',s.x,s.y,30,'fire',c,140,.9,7,s.vx*.3,s.vy*.3);fx('burst',s.x,s.y,16,'debris',c,110,2.6,6,s.vx*.6,s.vy*.6);fx('burst',s.x,s.y,12,'smoke',c,50,1.8,10);fx('sfx','boom',s.x)}
@@ -1280,16 +1280,52 @@ function applyState(st){
 }
 
 /* ---------- Zeichnen ---------- */
+// Streifflug: Wer ganz knapp an der Sonne vorbeischießt, glüht auf der Sonnenseite und zieht Flammen und Funken hinter
+// sich her, je näher, desto mehr. Reine Optik aus den Positionen, läuft so auch beim Gast.
+function drawGraze(){
+  for(const s of ships){if(!s.alive)continue;const dx=s.x-CX,dy=s.y-CY,d=Math.hypot(dx,dy)||1,R0=SUN_R+SHIP_R-4,k=1-(d-R0)/40;if(k<=0)continue;
+    const ux=dx/d,uy=dy/d,ex=s.x-ux*8,ey=s.y-uy*8;
+    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ex,ey,0,ex,ey,12+12*k);
+    g.addColorStop(0,`rgba(255,200,110,${.55*k})`);g.addColorStop(.5,`rgba(255,110,30,${.3*k})`);g.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex,ey,12+12*k,0,7);ctx.fill();ctx.restore();
+    const n=k*k*5;for(let i=0;i<Math.floor(n)+(vrand()<n%1?1:0);i++){const sp=vrand()<.25;
+      parts.push({x:ex+vrnd(-5,5),y:ey+vrnd(-5,5),vx:s.vx*.5+ux*vrnd(10,45)+vrnd(-25,25),vy:s.vy*.5+uy*vrnd(10,45)+vrnd(-25,25),life:sp?.3:.4,max:sp?.3:.4,
+        size:sp?1:1.2+k*1.5,type:sp?'spark':'fire',c:[255,vrnd(100,200)|0,40],rot:0,vr:0})}}
+}
 function drawSun(T){
   ctx.save();ctx.globalCompositeOperation='lighter';
   let g=ctx.createRadialGradient(CX,CY,SUN_R*.5,CX,CY,SUN_R*6);g.addColorStop(0,'rgba(255,170,60,.5)');g.addColorStop(.25,'rgba(255,110,30,.14)');g.addColorStop(1,'rgba(255,80,20,0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,SUN_R*6,0,7);ctx.fill();
-  for(let L=0;L<2;L++){ctx.beginPath();for(let k=0;k<=72;k++){const an=k/72*6.2832,r=SUN_R*(1.28+L*.22+.1*Math.sin(an*7+T*(2+L))+.07*Math.sin(an*13-T*3.1)+.05*Math.sin(an*3+T*.7));const x=CX+Math.cos(an)*r,y=CY+Math.sin(an)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
-    ctx.fillStyle=L?'rgba(255,90,20,.18)':'rgba(255,150,40,.35)';ctx.fill()}
+  // Korona: mehrere wabernde Schichten, jede mit einem Verlauf gefüllt, der nach außen ausläuft (keine harte Kante),
+  // leicht gegeneinander versetzt und verschieden schnell: wirkt diffus und nebelig
+  // Jede Schicht wird viermal leicht verkleinert übereinander gezeichnet (Federn), dadurch verschwimmt ihr Rand.
+  for(let L=0;L<5;L++){const ph=L*1.7,sp=1+L*.35,R0=SUN_R*(1.35+L*.3);
+    const gc=ctx.createRadialGradient(CX,CY,SUN_R*.9,CX,CY,R0+SUN_R*.7);
+    gc.addColorStop(0,L<2?'rgba(255,170,60,.06)':'rgba(255,120,35,.05)');gc.addColorStop(.6,L<2?'rgba(255,130,40,.045)':'rgba(255,80,20,.025)');gc.addColorStop(1,'rgba(255,60,10,0)');
+    ctx.fillStyle=gc;
+    for(let q=0;q<4;q++){const sc=1-q*.07;ctx.beginPath();
+      for(let k=0;k<=96;k++){const an=k/96*6.2832,r=SUN_R+(R0-SUN_R+SUN_R*(1+L*.3)*(.12*Math.sin(an*(4+L)+T*sp*.9+ph)+.09*Math.sin(an*(7+L)-T*sp*1.3+ph)+.1*Math.sin(an*2+T*.4+ph)))*sc;const x=CX+Math.cos(an)*r,y=CY+Math.sin(an)*r;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+      ctx.fill()}}
   ctx.restore();
-  g=ctx.createRadialGradient(CX-6,CY-6,2,CX,CY,SUN_R);g.addColorStop(0,'#fffbe8');g.addColorStop(.45,'#ffd86b');g.addColorStop(1,'#ff8a1f');
+  // Scheibe: Verlauf genau aus der Mitte (kein seitlicher Glanzpunkt), zum Rand hin dunkler und orange
+  g=ctx.createRadialGradient(CX,CY,0,CX,CY,SUN_R);g.addColorStop(0,'#fff1c4');g.addColorStop(.5,'#ffd060');g.addColorStop(.85,'#ffa230');g.addColorStop(1,'#ff7a18');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,SUN_R,0,7);ctx.fill();
+  // Oberfläche: helle und dunkle Schlieren, drei Varianten im Wechsel überblendet und langsam drehend (sie brodelt)
+  if(sunMot[0]){const R=SUN_R,p=T/1.5,i=Math.floor(p)%3,f=p-Math.floor(p);ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
+    ctx.translate(CX,CY);ctx.rotate(T*.05);
+    // weich überblenden: die alte Variante wird im selben Maß durchsichtiger, wie die neue erscheint (die Texturen sind selbst
+    // teilweise durchsichtig, darum reicht es nicht, die neue nur darüberzulegen: die alte verschwände sonst mit einem Ruck)
+    const e=.5-.5*Math.cos(f*Math.PI);ctx.globalAlpha=1-e;ctx.drawImage(sunMot[i],-R,-R,2*R,2*R);ctx.globalAlpha=e;ctx.drawImage(sunMot[(i+1)%3],-R,-R,2*R,2*R);ctx.restore()}
 }
+// Flecken-Texturen für die Sonnenscheibe (eigene Zufallsfolge, ändert den Spielzufall nicht): durchsichtig, wo nichts ist,
+// sonst heller Schimmer oder dunkles Orange
+const sunMot=[0,1,2].map(z=>{try{const N=SUN_R*2*3,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');if(!x)return null;
+  const h=(i,j,k)=>{let n=(i*374761393+j*668265263+k*1442695041)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+  const vn=(u,v,k)=>{const i=Math.floor(u),j=Math.floor(v),fu=u-i,fv=v-j,su=fu*fu*(3-2*fu),sv=fv*fv*(3-2*fv);const a=h(i,j,k),b=h(i+1,j,k),cc=h(i,j+1,k),d=h(i+1,j+1,k);return a+(b-a)*su+(cc-a)*sv+(a-b-cc+d)*su*sv};
+  const fbm=(u,v,k)=>{let s=0,a=.5,f=1;for(let q=0;q<4;q++){s+=a*vn(u*f,v*f,k+q*17);f*=2.1;a*=.5}return s/.9375};
+  const img=x.createImageData(N,N),D=img.data;
+  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const u=px/N*5,v=py/N*5,w=fbm(u,v,3+z*31),n=fbm(u+1.8*w,v+1.8*w,7+z*31),k=(py*N+px)*4;
+    if(n>.5){D[k]=255;D[k+1]=230;D[k+2]=150;D[k+3]=Math.min(255,(n-.5)*2*90)}else{D[k]=210;D[k+1]=80;D[k+2]=0;D[k+3]=Math.min(255,(.5-n)*2*200)}}
+  x.putImageData(img,0,0);return c}catch(e){return null}});
 const HULL=[[17,0],[5,-4],[-5,-11],[-11,-11],[-7,-4],[-9,0],[-7,4],[-11,11],[-5,11],[5,4]];
 function drawBuffs(s,T){
   // Notschub: kräftiger violetter Strahl entgegen der Schubrichtung
@@ -1666,7 +1702,7 @@ function draw(){
   const T=simT;ctx.setTransform(scale,0,0,scale,0,0);
   ctx.drawImage(stars,0,0,W,H);
   if(shake>.2){ctx.translate(vrnd(-shake,shake),vrnd(-shake,shake));shake*=.9}
-  drawSun(T);
+  drawSun(T);drawGraze();
   if(opts.prev&&(state!=='menu'||demo))drawPreview(T);
   for(const p of parts)if(p.type==='smoke'){const k=p.life/p.max;ctx.fillStyle=`rgba(130,130,150,${.28*k})`;ctx.beginPath();ctx.arc(p.x,p.y,p.size*(1.8-k),0,7);ctx.fill()}
   ctx.globalCompositeOperation='lighter';
