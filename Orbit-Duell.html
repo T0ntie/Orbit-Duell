@@ -172,7 +172,7 @@ h1 span{color:var(--sun)}
           <div class="dbgrow">Kapsel abwerfen:</div>
           <div class="dbgrow" id="dbgCaps"></div>
           <div class="dbgrow"><button class="dbtn" id="dbgFr">Frachter rufen</button><button class="dbtn" id="dbgFull">Voll ausrüsten</button><button class="dbtn" id="dbgKill">Gegner zerstören</button><button class="dbtn" id="dbgScore">Punkte auf 0</button></div>
-          <div class="dbgrow"><label><input type="checkbox" id="dbgGod"> Unverwundbar</label><label><input type="checkbox" id="dbgSlow"> Zeitlupe (halbe Geschwindigkeit)</label><label><input type="checkbox" id="dbgPred"> Online-Vorhersage (Gast: Drehen und Schild sofort)</label></div>
+          <div class="dbgrow"><label><input type="checkbox" id="dbgGod"> Unverwundbar</label><label><input type="checkbox" id="dbgShield"> Schild dauerhaft an</label><label><input type="checkbox" id="dbgSlow"> Zeitlupe (halbe Geschwindigkeit)</label><label><input type="checkbox" id="dbgPred"> Online-Vorhersage (Gast: Drehen und Schild sofort)</label></div>
           <div class="dbgrow" id="dbgMsg"></div>
         </div>
       </div>
@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.4 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.5 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -448,8 +448,12 @@ const sfx={
   // Laser: Sperre (kurzes Doppelklicken), Ladeton (steigt mit der Ladung, zuletzt Dauerton), Blitz (heller Knall, je nach Ladung)
   lzLock(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',1200,0,.04,.04,x);tone(t+.06,'square',1600,0,.05,.04,x)},
   lzTick(x,pw,last){if(!AC)return;const t=AC.currentTime;tone(t,last?'sawtooth':'sine',500+pw*1500,0,last?.12:.05,.035+pw*.03,x)},
-  lzShot(x,pw){if(!AC)return;const t=AC.currentTime;tone(t,'sawtooth',2400,200,.18+pw*.3,.08+pw*.12,x);noise(t,.1+pw*.25,'highpass',3000,.2+pw*.3,x);
-    if(pw>.4)tone(t,'sine',90,30,.4,.3*pw,x)},
+  // Blitz: harter Knall mit Bass, je stärker geladen, desto tiefer und länger
+  lzShot(x,pw){if(!AC)return;const t=AC.currentTime;noise(t,.03,'highpass',2500,.5,x);tone(t,'sawtooth',1800,90,.12+pw*.35,.14+pw*.14,x);
+    tone(t,'sine',140,32,.3+pw*.6,.45+pw*.45,x);const f=noise(t,.25+pw*.5,'lowpass',2600,.4+pw*.5,x);f.frequency.exponentialRampToValueAtTime(80,t+.2+pw*.5)},
+  lzImpact(x,pw){if(!AC)return;const t=AC.currentTime+.02;tone(t,'sine',110,35,.25+pw*.5,.3+pw*.5,x);const f=noise(t,.2+pw*.6,'lowpass',1600,.35+pw*.5,x);f.frequency.exponentialRampToValueAtTime(70,t+.2+pw*.5)},
+  lzFizzle(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,.5,'bandpass',3000,.3,x,2);f.frequency.exponentialRampToValueAtTime(400,t+.45);tone(t,'sawtooth',900,120,.4,.05,x)},
+  lzSiren(x,k){if(!AC)return;const t=AC.currentTime;tone(t,'square',880+k*600,0,.07,.05,x)},
   // Super-Kapsel abgeworfen: kurze Fanfare (aufsteigender Dreiklang mit Glitzern)
   fanfare(x){if(!AC)return;const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>{tone(t+i*.09,'triangle',f,0,.28,.13,x);tone(t+i*.09,'sine',f*2,0,.18,.04,x)});
     for(let i=0;i<5;i++)tone(t+.36+i*.05,'sine',rnd(2500,4200),0,.08,.03,x)},
@@ -613,7 +617,8 @@ function step(){
     crashAssist(s);
     if(s.aShield>0)s.aShield=Math.max(0,s.aShield-DT);if(s.aAim>0){s.aAim=Math.max(0,s.aAim-DT);updateAim(s)}else s.aimSol=null;
     let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)}s.autoSh=autoSh;
-    if(s.spawnT>0){s.spawnT-=DT;s.sh=true}
+    if(dbgShield[s.i]){s.sh=true;s.bat=1;s.lock=false}
+    else if(s.spawnT>0){s.spawnT-=DT;s.sh=true}
     else if((c.shield||autoSh)&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
     else{s.sh=false;s.bat=Math.min(1,s.bat+DT/6);if(s.lock&&s.bat>=1)s.lock=false}
     s.cd-=DT;
@@ -813,7 +818,7 @@ function ambientFx(){
     parts.push({x:h.qx+gx*FR_R,y:h.qy+gy*FR_R,vx:fr.vx+gx*vrnd(60,110)+vrnd(-12,12),vy:fr.vy+gy*vrnd(60,110)+vrnd(-12,12),life:vrnd(.2,.35),max:.35,size:3.2,type:'fire',c:[190,220,255]})}
 }
 function updateParts(dt){
-  for(const f of lzFlashes)f.t+=dt;if(lzFlashes.length)lzFlashes=lzFlashes.filter(f=>f.t<.25);
+  for(const f of lzFlashes)f.t+=dt;if(lzFlashes.length)lzFlashes=lzFlashes.filter(f=>f.t<.35);
   for(const p of parts){p.life-=dt;
     if(p.type==='debris'){const g=grav(p.x,p.y);p.vx+=g[0]*dt;p.vy+=g[1]*dt;p.rot+=p.vr*dt;if(Math.hypot(p.x-CX,p.y-CY)<SUN_R)p.life=0}
     else if(p.type!=='spark'){p.vx*=.97;p.vy*=.97}
@@ -864,7 +869,7 @@ function crashAssist(s){
    Ziel verloren nach der Sperre = verpufft (Schuss weg). Hitzephase vorbei = Laser explodiert am eigenen Schiff.
    Der Blitz wird sofort berechnet; Schild spiegelt ihn mit reflect-facher Wucht. Erfasst werden nur gegnerische Schiffe,
    nur die Sonne blockt. Alles läuft beim Host, der Zustand steht in s.lz (für Gast und Computer-Gegner später). */
-const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,chargeT:2.5,heatT:1.5,dmgLock:15,dmgFull:60,dmgHeat:120,cool:1.5,turn:.5,
+const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,graceLock:.3,chargeT:2.5,heatT:1.5,dmgLock:15,dmgFull:60,dmgHeat:120,cool:1.5,turn:.5,
   c:600,step:6,maxLen:2000,push:120,spin:1.2,overDmg:40,overPush:150,overCool:3,reflect:.5};
 let lzFlashes=[];
 const lzPower=lz=>lz.ph===2?LZ.dmgLock+(LZ.dmgFull-LZ.dmgLock)*Math.min(1,lz.t/LZ.chargeT):lz.ph===3?LZ.dmgFull+(LZ.dmgHeat-LZ.dmgFull)*Math.min(1,lz.t/LZ.heatT)**3:0;
@@ -888,7 +893,7 @@ function lzAim(s,t){
   if(s.lz.hit)for(let k=-3;k<=3;k++)tryA(s.lz.aim+k*.01);
   if(bm>=R)for(let k=-12;k<=12;k++)tryA(s.a+k*tol/12);
   if(best!=null&&bm<R){for(const st of [.006,.002,.0007]){const a0=best;for(let k=-3;k<=3;k++)tryA(a0+k*st)}}
-  return{a:best==null?s.a:best,hit:bm<R*.6}; // erfasst nur, wenn der Strahl nahe der Mitte liegt
+  return{a:best==null?s.a:best,hit:bm<R}; // zielt auf die Mitte, hält die Sperre aber, solange der Strahl das Ziel trifft
 }
 function lzReset(s,cd){Object.assign(s.lz,{ph:0,t:0,lost:0,hit:false});if(cd)s.lz.cd=cd}
 function lzSpend(s){if(!opts.free){s.inv.laser=Math.max(0,s.inv.laser-1);if(s.inv.laser<=0){s.ammo=AMMO_DEFAULT;s.lab={text:'Laser leer',t:1.5}}}}
@@ -902,8 +907,9 @@ function laserStep(s,c,A){
   if(!hold){if(lz.ph>=2)lzFire(s,t);else if(lz.ph===1)lzReset(s);return}
   if(lz.ph===0){lz.ph=1;lz.t=0;lz.lost=0;lz.aim=s.a;lz.chk=0}
   if((lz.chk-=DT)<=0){lz.chk=1/30;const r=lzAim(s,t);lz.aim=r.a;lz.hit=r.hit}
-  if(lz.hit)lz.lost=0;else if((lz.lost+=DT)>LZ.grace){
-    if(lz.ph>=2){lzSpend(s);fx('sfx','fizzle',s.x);s.lab={text:'Ziel verloren',t:1.2};lzReset(s,.5);lz.rel=true}else{lz.t=0}
+  if(lz.hit)lz.lost=0;else if((lz.lost+=DT)>(lz.ph>=2?LZ.graceLock:LZ.grace)){
+    if(lz.ph>=2){lzSpend(s);fx('sfx','lzFizzle',s.x);fx('burst',s.x,s.y,26,'spark',[255,160,190],200,.4,1,s.vx,s.vy);fx('burst',s.x,s.y,8,'smoke',[200,150,170],40,1,6);
+      s.lab={text:'Ziel verloren',t:1.2};lzReset(s,.5);lz.rel=true}else{lz.t=0}
     return}
   lz.t+=DT;
   if(lz.ph===1&&lz.t>=LZ.acqT){lz.ph=2;lz.t=0;fx('sfx','lzLock',s.x)}
@@ -914,13 +920,15 @@ function laserStep(s,c,A){
     fx('ring',s.x,s.y,70);fx('shake',13);fx('sfx','blast',s.x);fx('sfx','boom',s.x);s.lab={text:'Laser überhitzt!',t:2};
     damage(s,LZ.overDmg,s.i);return}
   // Töne: Ladeton beim Schützen (steigt), Warnton beim Ziel (schneller mit der Ladung)
-  if(lz.ph>=2&&(lz.tick-=DT)<=0){const pw=lzPower(lz)/LZ.dmgHeat;lz.tick=Math.max(.05,.28-pw*.23);fx('sfx','lzTick',s.x,pw,lz.ph===3&&lz.t>LZ.heatT-.3);fx('sfx','warn',t.x)}
+  if(lz.ph>=2&&(lz.tick-=DT)<=0){const pw=lzPower(lz)/LZ.dmgHeat;lz.tick=Math.max(.05,.28-pw*.23);
+    if(lz.ph===3){const k=lz.t/LZ.heatT;lz.tick=Math.max(.04,.16-k*.12);fx('sfx','lzSiren',s.x,k)}else fx('sfx','lzTick',s.x,pw,false);fx('sfx','warn',t.x)}
 }
 function lzFire(s,t){
   const lz=s.lz,pw=lzPower(lz),fresh=lzAim(s,t),a=fresh.hit?fresh.a:lz.aim;lzSpend(s);lzReset(s,LZ.cool); // Richtung im Moment des Loslassens
   const enemy=(x,y)=>{for(const o of ships)if(o!==s&&o.alive&&Math.hypot(o.x-x,o.y-y)<lzRad(o))return o;return null};
   const r=lzTrace(s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,a,enemy);
-  fx('laser',r.pts.map(v=>Math.round(v)),pw/LZ.dmgHeat,COL[s.i]);fx('sfx','lzShot',s.x,pw/LZ.dmgHeat);
+  const q=pw/LZ.dmgHeat;fx('laser',r.pts.map(v=>Math.round(v)),q,COL[s.i]);fx('sfx','lzShot',s.x,q);fx('shake',3+q*12);
+  fx('burst',s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,8+q*20|0,'spark',[255,230,240],180,.3,1,s.vx,s.vy);
   if(r.hit)lzHit(r.hit,pw,s.i,r);
 }
 // Treffer: Schaden und Stoß; am Schild wird der Strahl mit halber Wucht gespiegelt und kann den Schützen treffen
@@ -936,7 +944,8 @@ function lzHit(o,pw,by,r){
     return}
   if(o.pod){podHit(o,pw/12,by,ux*f*60,uy*f*60);return}
   touch(o,by);o.vx+=ux*LZ.push*f;o.vy+=uy*LZ.push*f;o.w+=rnd(-1,1)*SPIN_KICK*LZ.spin*f;
-  fx('burst',r.x,r.y,10+pw/3|0,'spark',[255,200,220],200+pw*2,.4,1,o.vx,o.vy);fx('burst',r.x,r.y,6+pw/8|0,'fire',[255,120,160],90,.4,4,o.vx,o.vy);fx('sfx','hit',r.x);
+  fx('burst',r.x,r.y,20+pw/2|0,'spark',[255,220,235],220+pw*3,.5,1,o.vx,o.vy);fx('burst',r.x,r.y,10+pw/4|0,'fire',[255,110,170],100+pw,.55,4+f*3,o.vx,o.vy);
+  fx('ring',r.x,r.y,20+pw*.6);fx('sfx','lzImpact',r.x,pw/LZ.dmgHeat);
   damage(o,pw,by);
 }
 // Ziel-Assistent: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
@@ -1502,27 +1511,43 @@ function drawPod(s,T){
   if(Math.sin(T*8)>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(c,.95);ctx.beginPath();ctx.arc(s.x,s.y-POD_R-2,1.8,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
 }
 function drawLasers(T){
+  const path=pts=>{ctx.beginPath();for(let i=0;i<pts.length;i+=2)i?ctx.lineTo(pts[i],pts[i+1]):ctx.moveTo(pts[i],pts[i+1])};
   // Zielstrahl, Sperre und Ladung (aus dem Zustand am Schiff, läuft so auch beim Gast)
   for(const s of ships){const lz=s.lz;if(!s.alive||s.pod||!lz||lz.ph<1)continue;const t=foe(s);if(!t)continue;
     const r=lzTrace(s.x+Math.cos(lz.aim)*14,s.y+Math.sin(lz.aim)*14,lz.aim,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
-    const pw=lzPower(lz)/LZ.dmgHeat,last=lz.ph===3&&lz.t>LZ.heatT-.3,fl=lz.ph===3?(.6+.4*Math.sin(T*(30+lz.t*30))):1;
-    const col=lz.ph===1?[220,225,255]:lz.ph===2?[255,180,210]:[255,70,60];
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
-    if(lz.ph===1)ctx.setLineDash([4,6]);
-    ctx.strokeStyle=rgba(col,(lz.ph===1?.35:.35+pw*.6)*fl);ctx.lineWidth=lz.ph===1?1:1+pw*3.5;ctx.beginPath();
-    for(let i=0;i<r.pts.length;i+=2)i?ctx.lineTo(r.pts[i],r.pts[i+1]):ctx.moveTo(r.pts[i],r.pts[i+1]);ctx.stroke();ctx.setLineDash([]);
+    const pw=lzPower(lz)/LZ.dmgHeat,h=lz.ph===3?lz.t/LZ.heatT:0,last=lz.ph===3&&lz.t>LZ.heatT-.3,fl=lz.ph===3?(.55+.45*Math.sin(T*(25+h*50))):(.85+.15*Math.sin(T*9));
+    const col=lz.ph===1?[200,215,255]:lz.ph===2?[255,150,200]:[255,60+80*(1-h)|0,50];
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';path(r.pts);
+    // Leuchten außen, heller Kern innen
+    ctx.strokeStyle=rgba(col,(lz.ph===1?.08:.2+pw*.35)*fl);ctx.lineWidth=lz.ph===1?4:5+pw*10;ctx.stroke();
+    ctx.strokeStyle=rgba(col,(lz.ph===1?.4:.7+pw*.3)*fl);ctx.lineWidth=lz.ph===1?1.2:1.4+pw*2.5;ctx.stroke();
+    if(lz.ph>=2){ctx.strokeStyle=`rgba(255,250,255,${(.3+pw*.5)*fl})`;ctx.lineWidth=.8+pw;ctx.stroke()}
     // Ring um das Ziel: zieht sich beim Erfassen zusammen, füllt sich beim Laden
     if(lz.hit||lz.ph>=2){const q=lz.ph===1?lz.t/LZ.acqT:1,R=24+22*(1-q);
       ctx.strokeStyle=rgba(col,.8*fl);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(t.x,t.y,R,0,7);ctx.stroke();
-      if(lz.ph>=2){const f=lz.ph===2?lz.t/LZ.chargeT:1;ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,R+4,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}
-      if(last){ctx.fillStyle=`rgba(255,60,60,${.25*fl})`;ctx.beginPath();ctx.arc(s.x,s.y,22,0,7);ctx.fill()}}
-    // Hitze: Rauch am eigenen Schiff
-    if(lz.ph===3&&vrand()<.5)parts.push({x:s.x+vrnd(-5,5),y:s.y+vrnd(-5,5),vx:s.vx*.3+vrnd(-20,20),vy:s.vy*.3+vrnd(-20,20),life:.6,max:.6,size:4,type:'smoke',c:[200,120,120]});
+      if(lz.ph>=2){const f=lz.ph===2?lz.t/LZ.chargeT:1;ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,R+4,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}}
+    // Hitze: Schiff glüht rot, sprüht Funken und raucht, zuletzt grelles Pulsieren
+    if(lz.ph===3){const g=ctx.createRadialGradient(s.x,s.y,4,s.x,s.y,26+h*14);g.addColorStop(0,`rgba(255,80,40,${(.25+h*.45)*fl})`);g.addColorStop(1,'rgba(255,40,20,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,26+h*14,0,7);ctx.fill();
+      if(vrand()<.3+h*.6)parts.push({x:s.x+vrnd(-6,6),y:s.y+vrnd(-6,6),vx:s.vx+vrnd(-120,120),vy:s.vy+vrnd(-120,120),life:.3,max:.3,size:1,type:'spark',c:[255,200,150]});
+      if(vrand()<.4+h*.5)parts.push({x:s.x+vrnd(-5,5),y:s.y+vrnd(-5,5),vx:s.vx*.3+vrnd(-25,25),vy:s.vy*.3+vrnd(-25,25),life:.8,max:.8,size:4+h*4,type:'smoke',c:[200,110,100]});
+      if(last){ctx.fillStyle=`rgba(255,240,220,${.35*fl})`;ctx.beginPath();ctx.arc(s.x,s.y,16,0,7);ctx.fill()}
+      shake=Math.max(shake,h*3)}
     ctx.restore()}
-  // Blitze
-  for(const f of lzFlashes){const k=1-f.t/.25;if(k<=0)continue;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
-    for(const [w,c] of [[3+f.pw*14,rgba(f.col,.35*k)],[1.5+f.pw*5,`rgba(255,240,250,${.95*k})`]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();
-      for(let i=0;i<f.pts.length;i+=2)i?ctx.lineTo(f.pts[i],f.pts[i+1]):ctx.moveTo(f.pts[i],f.pts[i+1]);ctx.stroke()}ctx.restore()}
+  // Blitze: breites farbiges Leuchten, greller Kern, zuckende Entladungsbögen, Nachglühen
+  for(const f of lzFlashes){const k=Math.max(0,1-f.t/.35),k2=k*k;if(k<=0)continue;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+    const pw=f.pw,c=[255,90,170];path(f.pts);
+    ctx.strokeStyle=rgba(f.col,.18*k);ctx.lineWidth=10+pw*40;ctx.stroke();
+    ctx.strokeStyle=rgba(c,.5*k);ctx.lineWidth=4+pw*16;ctx.stroke();
+    ctx.strokeStyle=`rgba(255,255,255,${k})`;ctx.lineWidth=(2+pw*6)*(.4+.6*k2);ctx.stroke();
+    // Entladungsbögen: zufällig zur Seite versetzt, nur am Anfang
+    if(f.t<.18)for(let n=0;n<2+pw*3;n++){ctx.beginPath();const P=f.pts,j=6+pw*16;
+      for(let i=0;i<P.length;i+=2){const x=P[i]+vrnd(-j,j),y=P[i+1]+vrnd(-j,j);i?ctx.lineTo(x,y):ctx.moveTo(P[0],P[1])}
+      ctx.strokeStyle=`rgba(255,210,240,${.6*k})`;ctx.lineWidth=1;ctx.stroke()}
+    ctx.restore()}
+  // kurzer Bildschirmblitz bei starken Blitzen
+  const big=lzFlashes.reduce((m,f)=>f.t<.08?Math.max(m,f.pw*(1-f.t/.08)):m,0);
+  if(big>.15){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,230,245,${big*.22})`;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
 }
 function drawEscorts(T){
   for(const e of escorts){const c=COL[e.o],cc=c.map(v=>Math.min(255,v*.6+110)|0);ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);
@@ -1862,14 +1887,14 @@ opMute.onclick=()=>{initAudio();opMute.blur();opts.mute=!opts.mute;muteLook();st
 /* ---------- Testmenü (nur in der Pause; freischalten mit #debug in der Adresse oder Geheimwort "debug") ---------- */
 let debugOn=location.hash==='#debug',dbgP=0,timeScale=1;const dbgGod=[false,false];
 const dbgEl=document.getElementById('dbg'),dbgMsg=document.getElementById('dbgMsg'),tbadge=document.getElementById('tbadge');
-const dbgGodEl=document.getElementById('dbgGod'),dbgSlowEl=document.getElementById('dbgSlow'),dbgPredEl=document.getElementById('dbgPred');
+const dbgShield=[],dbgShieldEl=document.getElementById('dbgShield'),dbgGodEl=document.getElementById('dbgGod'),dbgSlowEl=document.getElementById('dbgSlow'),dbgPredEl=document.getElementById('dbgPred');
 addEventListener('hashchange',()=>{if(location.hash==='#debug')setDebug(true)});
 function setDebug(on){debugOn=on;if(state==='pause')dbgEl.hidden=!on;dbgSync();if(on)dbgSay('Testmenü freigeschaltet')}
 function dbgSay(t){dbgMsg.textContent=t}
 function dbgSync(){
   [0,1].forEach(k=>document.getElementById('dbgP'+k).classList.toggle('sel',dbgP===k));
   document.getElementById('dbgP0').textContent=pname(0);document.getElementById('dbgP1').textContent=pname(1);
-  dbgGodEl.checked=dbgGod[dbgP];dbgSlowEl.checked=timeScale!==1;dbgPredEl.checked=opts.pred!==false;
+  dbgGodEl.checked=dbgGod[dbgP];dbgShieldEl.checked=!!dbgShield[dbgP];dbgSlowEl.checked=timeScale!==1;dbgPredEl.checked=opts.pred!==false;
   tbadge.hidden=!(dbgGod[0]||dbgGod[1]||timeScale!==1);
 }
 document.getElementById('dbgCaps').innerHTML=Object.keys(CAPS).map(k=>`<button class="dbtn cap" data-k="${k}" style="--c:${rgba(CAPS[k].col,1)}">${esc(CAPS[k].name)}</button>`).join('');
@@ -1887,6 +1912,7 @@ dbgEl.addEventListener('click',e=>{
   if(b.id==='dbgScore'){wins=zeroWins();dbgSay('Punkte zurückgesetzt');return}
 });
 dbgGodEl.onchange=()=>{dbgGod[dbgP]=dbgGodEl.checked;dbgSync()};
+dbgShieldEl.onchange=()=>{dbgShield[dbgP]=dbgShieldEl.checked;dbgSync()};
 dbgSlowEl.onchange=()=>{timeScale=dbgSlowEl.checked?.5:1;dbgSync()};
 dbgPredEl.onchange=()=>{opts.pred=dbgPredEl.checked;store.set('od-opts',opts);dbgSay(opts.pred?'Online-Vorhersage an':'Online-Vorhersage aus (wie früher)')};
 /* ---------- Demo hinter dem Hauptmenü ---------- */
