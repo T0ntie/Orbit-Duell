@@ -24,7 +24,7 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
    (Ausnahme von der Regel „lila wirkt auf Zeit“). Baut auf der Sonnenwarnung und der Bahnberechnung des Schleudersitzes auf.
    Vorschlag: sichtbarer kurzer Schub (~0,3 s) mit großer Flamme und eigenem Klang, ohne Treibstoff.
    Name offen („Crash-Assistent“ oder „Notschub“; nicht „Autopilot“).
-2. **Assistenz sichtbar machen:** Jedes Assistenzsystem bekommt ein eigenes Erkennungszeichen am Schiff (Zielhilfe hat
+2. **Assistenz sichtbar machen** (entschieden): Jedes Assistenzsystem bekommt ein eigenes Erkennungszeichen am Schiff (Zielhilfe hat
    schon die Zielmarkierung). Ideen: Auto-Schild als feiner gestrichelter „bereit“-Ring, Crash-Assistent als kleines
    Düsensymbol am Heck. Dann braucht der Easy-Mode keine eigene Darstellung (kein eigenes Lila-Leuchten).
 3. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Auto-Schild,
@@ -36,9 +36,15 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
    - **Super-Ladung:** Hülle, Schild, Tank voll und ein neuer Schleudersitz (fasst Gelb und Grün zusammen).
    - **Super-Assistenz:** Auto-Schild, Zielhilfe und Crash-Assistent zusammen.
    Erkennbar an goldenem Doppelrahmen um die bekannte Kategorieform, Funkeln, etwas größer, eigener Fanfaren-Ton beim
-   Abwurf, Einblendung „Super-Kapsel!“. Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min) oder höchstens eine im
-   Feld; beim Abschuss des Frachters vielleicht etwas wahrscheinlicher. Später überlegen: Helfen sie zu sehr dem
-   Führenden (dann bevorzugt in der Nähe des Zurückliegenden abwerfen)?
+   Abwurf (keine Texteinblendung). Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min), keine Begrenzung auf eine im
+   Feld. Wer den Frachter abschießt, hat eine deutlich höhere Chance auf eine Super-Kapsel.
+5. **Kategorien Gelb (Energie) und Grün (Überleben) zusammenlegen?** Heute: Gelb/Kreis = Treibstoff, Schildbatterie;
+   Grün/Quadrat = Reparatur, Rettungskapsel. Alle vier füllen etwas am eigenen Schiff auf. Vorschlag: eine Kategorie
+   „Versorgung“, grün mit Quadrat (Gelb liegt zu nahe an Sonne und Tankanzeige); Symbole in der Mitte unterscheiden
+   die Kapseln. Dann gibt es drei Kategorien (Waffen, Versorgung, Spezial) und die Super-Ladung wird „Super-Versorgung“.
+   Noch nicht entschieden.
+6. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
+   ein eigener Frachter eine Super-Kapsel gezielt in seine Nähe. Bewusst getrennt von der normalen Super-Kapsel-Regel.
 
 ## NPCs (Ideen, noch nichts entschieden)
 
