@@ -192,7 +192,7 @@ h1 span{color:var(--sun)}
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (3 Stück, höchstens 6). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 5 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild zerschellen sie ohne Schaden (dumpfer Knall statt Treffergeräusch), Schüsse und Granaten zerstören sie.</p></div>
-    <div><h2>Mayday</h2><p>Hat der Gegner Matchball und man selbst höchstens 2 Punkte, funkt das Schiff einmal pro Match „Mayday“. Kurz darauf kommt ein kleines Verstärkungsschiff in der eigenen Farbe, fliegt etwa 30 Sekunden knapp vor einem her, legt zwei Super-Kapseln auf die eigene Bahn (spätestens vor dem Abflug) und beschießt den Gegner gemächlich mit Nadeln. Eigene Schüsse treffen es nicht. Der Gegner kann es abschießen, dann platzt seine restliche Ladung frei ins Feld. Punkte gibt es dafür keine.</p></div>
+    <div><h2>Mayday</h2><p>Hat der Gegner Matchball und man selbst höchstens 2 Punkte, funkt das Schiff einmal pro Match „Mayday“, sobald es in Bedrängnis gerät (Treffer, Schild oder Tank knapp), spätestens nach 12 Sekunden. Kurz darauf kommt ein kleines Verstärkungsschiff in der eigenen Farbe, fliegt etwa 30 Sekunden knapp vor einem her, legt zwei verschiedene Super-Kapseln auf die eigene Bahn (zuerst Versorgung, wenn etwas fehlt) (spätestens vor dem Abflug) und beschießt den Gegner gemächlich mit Nadeln. Eigene Schüsse treffen es nicht. Der Gegner kann es abschießen, dann platzt seine restliche Ladung frei ins Feld. Punkte gibt es dafür keine.</p></div>
     <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), grün mit Quadrat ist Versorgung (Treibstoff, Schildbatterie, Reparatur, Rettungskapsel), violett mit Raute sind Assistenz-Systeme (Schild-Assistent, Ziel-Assistent, Crash-Assistent). Sehr selten kommt eine Super-Kapsel mit goldenem Doppelrahmen und Stern, angekündigt von einer Fanfare: Super-Waffe bringt jede Munitionssorte auf einmal, Super-Versorgung füllt alles auf (Hülle, Schild, Tank, Rettungskapsel), Super-Assistenz gibt alle drei Assistenten. Wer den Frachter abschießt, hat gute Chancen auf eine. Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div class="padbox"><h2>Gamepad</h2><dl class="padmap">
@@ -523,7 +523,7 @@ function placeShips(){
   for(let k=0;k<nShips;k++){const s=ships[k]=Object.assign(ships[k]||mkShip(k),mkShip(k)),th=Math.PI+k*2*Math.PI/nShips,c=q(Math.cos(th)),sn=q(Math.sin(th));
     s.x=CX+c*r;s.y=CY+sn*r;s.vx=-sn*v;s.vy=c*v;s.a=Math.atan2(s.vy,s.vx)}
 }
-function newMatch(){endT=0;placeShips();wins=zeroWins();hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
+function newMatch(){endT=0;placeShips();wins=zeroWins();hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];maydayW=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
 const RESPAWN_T=3,SPAWN_SHIELD_T=2;
 // Rückkehr nach einem Abschuss: frisch ausgerüstet, stabile Bahn gegenüber den Gegnern (ihrem Mittelpunkt), Schild für 2 s an
 function respawn(s){
@@ -873,26 +873,37 @@ let hulks=[],drones=[];
    auf dessen Bahn, legt dort ESC_DROPS Super-Kapseln ab (sie fallen langsam zurück, das Schiff fliegt hinein), feuert
    gemächlich Nadeln auf den Gegner und fliegt nach ESC_TIME s wieder ab. Es lässt sich abschießen (kein Punkt), dann
    platzt seine restliche Ladung frei. Seine Nadeln zählen für den Besitzer, treffen ihn aber nie. */
-const MAYDAY_DELAY=2.5,ESC_TIME=30,ESC_DROPS=2,ESC_HP=40,ESC_R=8,ESC_ACC=420,ESC_FIRE=.5,ESC_DROP_AT=[1.5,14];
-let escorts=[],maydayUsed=[],maydayT=[];
+const MAYDAY_DELAY=1.5,MAYDAY_MAXWAIT=12,ESC_TIME=30,ESC_DROPS=2,ESC_HP=40,ESC_R=8,ESC_ACC=420,ESC_FIRE=.5,ESC_DROP_AT=[.5,14];
+let escorts=[],maydayUsed=[],maydayT=[],maydayW=[];
 function stepMayday(){
+  // Die Lage (Gegner Matchball, selbst höchstens WIN-3) macht den Notruf nur möglich. Gefunkt wird beim ersten Anzeichen
+  // von Bedrängnis (maydaySignal), spätestens nach MAYDAY_MAXWAIT s, nie während des Rückkehr-Schilds.
   if(state==='play'&&!demo)for(const s of ships){const k=s.i;
-    if(maydayUsed[k]||!s.alive||s.pod||wins[k]>WIN-3||!wins.some((w,j)=>j!==k&&w>=WIN-1))continue;
+    if(maydayUsed[k]||!s.alive||s.pod||s.spawnT>0||wins[k]>WIN-3||!wins.some((w,j)=>j!==k&&w>=WIN-1))continue;
+    maydayW[k]=(maydayW[k]||0)+DT;if(!maydaySignal(s)&&maydayW[k]<MAYDAY_MAXWAIT)continue;
     maydayUsed[k]=true;maydayT[k]=MAYDAY_DELAY;s.lab={text:'Mayday!',t:2.5};fx('sfx','mayday',s.x)}
   for(let k=0;k<maydayT.length;k++)if(maydayT[k]>0&&(maydayT[k]-=DT)<=0)spawnEscort(k);
   for(const e of escorts)stepEscort(e);
   escorts=escorts.filter(e=>!e.dead);
 }
+const maydayNeed=s=>s.hp<70||s.bat<.5||s.lock||s.fuel<.4||s.ejectUsed;
+const maydaySignal=s=>s.hp<75||s.bat<.35||s.lock||s.fuel<.35||s.ejectUsed||simT-s.lastByT<.5||
+  missiles.some(m=>!m.dead&&m.o!==s.i&&m.fuel>0&&foe(ships[m.o],m.x,m.y)===s&&Math.hypot(m.x-s.x,m.y-s.y)<600);
 function spawnEscort(k){
   const s=ships[k];if(!s)return;
-  // vom Rand, auf der Seite, auf der das eigene Schiff gerade ist
-  const a=s.alive?Math.atan2(s.y-CY,s.x-CX):rnd(0,6.283),R=Math.hypot(W,H)/2+20,x=CX+Math.cos(a)*R,y=CY+Math.sin(a)*R;
-  const e={id:++eid,o:k,x:Math.max(-20,Math.min(W+20,x)),y:Math.max(-20,Math.min(H+20,y)),vx:0,vy:0,a:a+Math.PI,hp:ESC_HP,ph:'in',t:0,
-    drops:ESC_DROPS,fireT:2,thr:false,hitT:0,dead:false};
-  e.vx=Math.cos(a+Math.PI)*220;e.vy=Math.sin(a+Math.PI)*220;escorts.push(e);fx('sfx','launch',e.x);
+  // vom nächstgelegenen Rand, direkt auf das Schiff zu
+  const sx=s.alive?s.x:CX,sy=s.alive?s.y:CY,d=[sx,W-sx,sy,H-sy],m=d.indexOf(Math.min(...d));
+  const x=m===0?-20:m===1?W+20:sx,y=m===2?-20:m===3?H+20:sy,a=Math.atan2(sy-y,sx-x);
+  const e={id:++eid,o:k,x,y,vx:Math.cos(a)*240,vy:Math.sin(a)*240,a,hp:ESC_HP,ph:'in',t:0,drops:ESC_DROPS,fireT:2,thr:false,hitT:0,dead:false};
+  escorts.push(e);fx('sfx','launch',e.x);
 }
-// Super-Kapsel fürs Hilfsschiff: nie zweimal dieselbe Sorte
-function escPick(e){const got=e.got||(e.got=[]),left=SUPERS.filter(k=>!got.includes(k)),k=(left.length?left:SUPERS)[Math.floor(Math.random()*(left.length||SUPERS.length))];got.push(k);return k}
+// Super-Kapsel fürs Hilfsschiff, nach Bedarf: fehlt dem Schiff etwas, zuerst Super-Versorgung, sonst Waffe und Assistenz
+function escPick(e){const got=e.got||(e.got=[]),s=ships[e.o];let left=SUPERS.filter(k=>!got.includes(k));
+  if(!left.length)left=[...SUPERS];
+  const need=s&&s.alive&&!s.pod&&maydayNeed(s);let k;
+  if(need&&left.includes('superV'))k='superV';
+  else{const w=left.filter(x=>x!=='superV'),pool=w.length?w:left;k=pool[Math.floor(Math.random()*pool.length)]}
+  got.push(k);return k}
 function escortBoom(e,quiet){
   e.dead=true;const c=COL[e.o];
   // restliche Ladung platzt frei ins Feld
@@ -1053,7 +1064,7 @@ function collect(s,k){
   const C=CAPS[k.kind];let t=C.name;
   const AK=AMMO.find(a=>a.id===k.kind&&a.mag&&!a.missile);
   if(AK){const A=AK,b=s.inv[A.id];s.inv[A.id]=Math.min(A.cap,b+A.mag);t=s.inv[A.id]>b?`+${s.inv[A.id]-b} ${C.name}`:`${C.name} voll`}
-  else if(k.kind==='repair'){const b=s.hp;s.hp=Math.min(100,s.hp+30);t=`+${Math.round(s.hp-b)} Hülle`}
+  else if(k.kind==='repair'){const b=s.hp;s.hp=Math.min(100,s.hp+30);t=s.hp-b>=.5?`+${Math.round(s.hp-b)} Hülle`:'Hülle voll'}
   else if(k.kind==='fuel'){s.fuel=1;s.fuelLock=false;t='Tank voll'}
   else if(k.kind==='rakete'){const b=s.inv.rakete;s.inv.rakete=Math.min(MISSILE.cap,b+MISSILE.mag);t=s.inv.rakete>b?`+${s.inv.rakete-b} Raketen`:'Raketen voll'}
   else if(s.assist&&(BUFF[k.kind]||k.kind==='aCrash'||k.kind==='superA'))t='Assistenz schon aktiv';
@@ -1711,7 +1722,7 @@ function setNames(){if(hudN!==ships.length)buildHud();ships.forEach((s,k)=>docum
 const opSide=document.getElementById('opSide');opSide.value=String(opts.human);
 opSide.onchange=()=>{opts.human=+opSide.value;store.set('od-opts',opts);setNames();if(ovT.textContent==='Online spielen'){readSrv();onlineMenu()}else if(net.invite&&ovT.textContent.startsWith('Einladung'))inviteMenu(net.invite)};
 function startMode(m){demo=false;fitView();opts.mode=m;store.set('od-opts',opts);bots.length=0;setNames();newMatch()}
-function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
+function menu(){state='menu';demo=true;bots.length=0;msg=null;placeShips();wins=zeroWins();hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];maydayW=[];missiles=[];bullets=[];parts=[];ripples=[];resetSupply();endT=0;setNames();lastInput=performance.now();
   overlay('Orbit-Duell','Dreht euch, gebt Schub, nutzt die Schwerkraft. Bremsen gibt es nicht, nur umdrehen und gegenhalten. Esc blendet das Menü aus.',[['Gegen Computer',()=>startMode('bot')],['2 Spieler',()=>startMode('duo')],['Computer gegen Computer',()=>startMode('cvc')],['Online',onlineMenu]]);ov.classList.add('demo')}
 const opC=[0,1].map(k=>document.getElementById('opC'+k));opC.forEach((el,k)=>{el.value=opts.cvc[k];el.onchange=()=>{opts.cvc[k]=el.value;store.set('od-opts',opts);setNames()}});
 const opDiff=document.getElementById('opDiff');opDiff.value=opts.diff;

@@ -154,14 +154,19 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   in der Sonne verglüht sie, am Frachter explodiert sie
 
 ### Mayday-Verstärkung (seit 29.11.)
-- Auslöser: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2. Einmal pro Match und Spieler, auch für
-  Computer-Gegner, immer aktiv (kein Schalter).
-- Das Schiff funkt „Mayday“ (Morse · · · – – – · · ·, „Mayday!“ am Schiff). Nach 2,5 s kommt vom Rand ein kleines
-  Verstärkungsschiff in der eigenen Farbe (kleiner, heller, weiße Kennstreifen, Blinklicht).
-- Es setzt sich knapp vor das Schiff auf dessen Bahn und legt nach 1,5 s und nach 14 s je eine Super-Kapsel (zwei
-  verschiedene Sorten) direkt auf die
-  Bahn (etwas langsamer als das Schiff, es fliegt von selbst hinein). Nebenbei feuert es alle 0,5 s eine Nadel auf den
-  Gegner, nur bei guter Schusslinie. Treffer zählen für den Besitzer, die Nadeln treffen ihn nie.
+- Lage: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2. Einmal pro Match und Spieler, auch für
+  Computer-Gegner, immer aktiv (kein Schalter). Die Lage entsteht meist durch den eigenen Abschuss; darum wird nicht sofort
+  gefunkt, sondern beim ersten Anzeichen von Bedrängnis: Hülle unter 75 %, Schild-Akku unter 35 % oder gesperrt, Tank unter
+  35 %, Rettungskapsel verbraucht, gegnerische Lenkrakete im Anflug (< 600 px) oder gerade getroffen bzw. weggestoßen.
+  Spätestens nach 12 s, nie während des Rückkehr-Schilds. Achtung: Bei Matchball beendet ein Abschuss durch den Gegner das
+  Match, die Hilfe muss also früh und schnell kommen.
+- Das Schiff funkt „Mayday“ (Morse · · · – – – · · ·, „Mayday!“ am Schiff). Nach 1,5 s kommt vom nächstgelegenen Rand ein
+  kleines Verstärkungsschiff in der eigenen Farbe (kleiner, heller, weiße Kennstreifen, Blinklicht).
+- Es setzt sich knapp vor das Schiff auf dessen Bahn und legt 0,5 s nach dem Aufschließen und nach 14 s je eine Super-Kapsel
+  direkt auf die Bahn (etwas langsamer als das Schiff, es fliegt von selbst hinein); erste Kapsel etwa 2,5 s nach dem Notruf.
+  Inhalt nach Bedarf: fehlt etwas (Hülle < 70 %, Akku < 50 % oder gesperrt, Tank < 40 %, Rettungskapsel verbraucht),
+  zuerst Super-Versorgung, sonst Super-Waffe und Super-Assistenz; nie zweimal dieselbe Sorte. Nebenbei feuert es alle 0,5 s
+  eine Nadel auf den Gegner, nur bei guter Schusslinie. Treffer zählen für den Besitzer, die Nadeln treffen ihn nie.
 - Nach 30 s fliegt es ab. Was es bis dahin nicht abwerfen konnte (etwa weil man gerade abgeschossen war), gibt es vor dem
   Abflug in jedem Fall ab: auf die eigene Bahn, wenn man in der Nähe ist, sonst frei ins Feld. Es hat 40 Hülle und lässt sich abschießen (Geschosse, Raketen, Druckwellen); dann platzt die
   restliche Ladung als Super-Kapseln frei, Punkte gibt es keine. Ist der Besitzer gerade abgeschossen, wartet es auf einer
