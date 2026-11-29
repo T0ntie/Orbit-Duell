@@ -154,7 +154,8 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   in der Sonne verglüht sie, am Frachter explodiert sie
 
 ### Mayday-Verstärkung (seit 29.11.)
-- Lage: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2. Einmal pro Match und Spieler, auch für
+- Lage: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2, oder man liegt mindestens 3 Punkte zurück
+  (bei Sieg mit 5 kommt damit 3:0 dazu). Einmal pro Match und Spieler, auch für
   Computer-Gegner, immer aktiv (kein Schalter). Die Lage entsteht meist durch den eigenen Abschuss; darum wird nicht sofort
   gefunkt, sondern beim ersten Anzeichen von Bedrängnis: Hülle unter 75 %, Schild-Akku unter 35 % oder gesperrt, Tank unter
   35 %, Rettungskapsel verbraucht, gegnerische Lenkrakete im Anflug (< 600 px) oder gerade getroffen bzw. weggestoßen.
