@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.5 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.6 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -271,10 +271,11 @@ if(!Array.isArray(opts.as))opts.as=[false,false];
 const DIFF={
   // eject = Wahrscheinlichkeit, in aussichtsloser Lage die Rettungskapsel zu nutzen
   // collect = Reichweite für gezieltes Einsammeln (0 = nur zufällig), smart = Munitionswahl, fr = schießt auch auf den Frachter
-  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:'last',eject:.15,mine:.2},
-  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45,collect:0,smart:'last',eject:.5,mine:.5},
-  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9,collect:180,smart:1,eject:.85,mine:.85},
-  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1,eject:.97,mine:.95}};
+  // lzP = Neigung, den Laser zu wählen; lzGoal = Ladedauer ab der Sperre (s, von–bis; über 2,5 s = Hitzephase); lzDef = Abwehr-Geschick
+  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:'last',eject:.15,mine:.2,lzP:.3,lzGoal:[0,.6],lzDef:.1},
+  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45,collect:0,smart:'last',eject:.5,mine:.5,lzP:.5,lzGoal:[.5,2],lzDef:.35},
+  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9,collect:180,smart:1,eject:.85,mine:.85,lzP:.8,lzGoal:[1.8,3.1],lzDef:.75},
+  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1,eject:.97,mine:.95,lzP:.9,lzGoal:[3.3,3.8],lzDef:.95}};
 if(!DIFF[opts.diff])opts.diff='pilot';
 if(opts.human!==0&&opts.human!==1)opts.human=0;
 if(!Array.isArray(opts.cvc)||!opts.cvc.every(d=>DIFF[d]))opts.cvc=['ass','rookie'];
@@ -829,7 +830,7 @@ function updateParts(dt){
   for(const s of ships){
     // Anzeige-Ringe: dezent, hell bei Treffer, Schild, Sperre oder wenig Hülle
     const tg=(s.sh||s.hp<30||s.fuel<.25||s.fuelLock)?.45:(s.lock||(s.fuel<1&&Math.hypot(s.x-CX,s.y-CY)<190))?.3:.15;s.gl=s.gl>tg?Math.max(tg,s.gl-dt*.5):tg;
-    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=vrnd(.15,.6);burst(s.x+vrnd(-6,6),s.y+vrnd(-6,6),vrnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
+    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=.15+.45*((s.i*.618+simT*7.31)%1);burst(s.x+vrnd(-6,6),s.y+vrnd(-6,6),vrnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
   for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+vrnd(-4,4),y:s.y+vrnd(-4,4),vx:s.vx*.4+vrnd(-15,15),vy:s.vy*.4+vrnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
   if(msg&&(msg.t-=dt)<=0)msg=null;
   for(const s of ships)if(s.lab&&(s.lab.t-=dt)<=0)s.lab=null;
@@ -1522,6 +1523,7 @@ function drawLasers(T){
     ctx.strokeStyle=rgba(col,(lz.ph===1?.08:.2+pw*.35)*fl);ctx.lineWidth=lz.ph===1?4:5+pw*10;ctx.stroke();
     ctx.strokeStyle=rgba(col,(lz.ph===1?.4:.7+pw*.3)*fl);ctx.lineWidth=lz.ph===1?1.2:1.4+pw*2.5;ctx.stroke();
     if(lz.ph>=2){ctx.strokeStyle=`rgba(255,250,255,${(.3+pw*.5)*fl})`;ctx.lineWidth=.8+pw;ctx.stroke()}
+    if(r.hit&&t.sh&&vrand()<.6)parts.push({x:r.x,y:r.y,vx:t.vx+vrnd(-90,90),vy:t.vy+vrnd(-90,90),life:.25,max:.25,size:1,type:'spark',c:[230,240,255]});
     // Ring um das Ziel: zieht sich beim Erfassen zusammen, füllt sich beim Laden
     if(lz.hit||lz.ph>=2){const q=lz.ph===1?lz.t/LZ.acqT:1,R=24+22*(1-q);
       ctx.strokeStyle=rgba(col,.8*fl);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(t.x,t.y,R,0,7);ctx.stroke();
@@ -1742,7 +1744,11 @@ function pickCapsule(s,D){
   return{ang,dmin:best.dmin};
 }
 // Munitionswahl je nach Lage (nur was vorhanden ist)
+const AMMO_LASER=AMMO.findIndex(a=>a.laser);
 function chooseAmmo(s,e,D){
+  if(s.lz&&s.lz.ph>0)return AMMO_LASER; // nicht mitten im Erfassen/Laden wechseln
+  {const B=bot(s.i),dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999;
+    if(hasAmmo(s,AMMO_LASER)&&e.alive&&!e.pod&&dist>180&&dist<750&&B.lzOK)return AMMO_LASER}
   const B=bot(s.i);
   if(!D.smart)return AMMO_DEFAULT;
   const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
@@ -1783,6 +1789,7 @@ function botInput(s,e){
     else{B.wantEject=false;if(simT-(B.lastDoom||-9)>2)B.ejRoll=null}
     B.fireOK=Math.random()<D.fireP;
     if(simT>(B.mineRollT||0)){B.mineRollT=simT+2;B.mineOK=Math.random()<(D.mine||0)}
+    if(simT>(B.lzRollT||0)){B.lzRollT=simT+4;B.lzOK=Math.random()<(D.lzP||0)}
     B.want=chooseAmmo(s,e,D);
     B.aim=null;B.miss=1e9;
     if(e.alive){const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));B.aim=A.a+rnd(-1,1)*D.err;B.miss=A.m;B.atFr=false}
@@ -1792,10 +1799,30 @@ function botInput(s,e){
     B.goal=D.collect&&!B.danger?pickCapsule(s,D):null;
   }
   let target=B.aim;
+  if(AMMO[s.ammo].laser&&e.alive&&!B.danger)target=s.lz.ph>0&&s.lz.hit?s.lz.aim:Math.atan2(e.y-s.y,e.x-s.x);
   const t=incoming(s,D),canShield=!s.lock&&s.bat>0;
   // Schild: rechtzeitig vor dem Einschlag an, danach wieder aus, damit der Akku lädt
   if(canShield&&(t<.3||(B.shieldOn&&t<.5)))c.shield=true;
+  // Laser-Abwehr: wer erfasst wird, rät den Moment des Blitzes. Gute Piloten halten den Schild in der Hitzephase oben
+  // (dort lohnt sich das Pokern, der Akku reicht für die ganzen 1,5 s), schwächere raten einen Zeitpunkt.
+  // Während des Erfassens versuchen sie, quer auszuweichen, um die Sperre gar nicht erst zuzulassen.
+  let lzEvade=false;
+  for(const o of ships){if(o===s||!o.alive||o.pod||!o.lz||o.lz.ph<1||!o.lz.hit||foe(o)!==s)continue;const L=o.lz;
+    if(L.ph===1){if(B.lzEv==null)B.lzEv=Math.random()<D.lzDef*.6;lzEvade=B.lzEv&&s.fuel>.3;continue}
+    B.lzEv=null;const since=L.ph===2?L.t:LZ.chargeT+L.t;
+    if(B.lzLockOf!==o.i||since<(B.lzSince||0)){B.lzLockOf=o.i;B.lzRead=Math.random()<D.lzDef;
+      // wer den Moment nicht liest, rät; geschickte Piloten raten näher an der Hitzephase und halten länger
+      B.lzGuess=(1-D.lzDef)*rnd(.3,LZ.chargeT+1.2)+D.lzDef*rnd(LZ.chargeT-.3,LZ.chargeT+.5);B.lzWin=1+D.lzDef*.6}
+    B.lzSince=since;
+    const up=B.lzRead?since>LZ.chargeT-.1:(since>B.lzGuess&&since<B.lzGuess+B.lzWin);
+    if(up&&canShield)c.shield=true}
+  if(!ships.some(o=>o!==s&&o.alive&&o.lz&&o.lz.ph>=2&&foe(o)===s)){B.lzLockOf=null;B.lzSince=0}
   B.shieldOn=c.shield;
+  if(lzEvade&&!B.danger&&!c.shield&&e.alive){
+    // quer zur Linie zum Angreifer ausweichen
+    const ax=e.x-s.x,ay=e.y-s.y,sg=(ax*s.vy-ay*s.vx)>=0?1:-1;const want=Math.atan2(ax*sg,-ay*sg);
+    const d=angDiff(want,s.a);if(d>.03)c.right=true;else if(d<-.03)c.left=true;if(Math.abs(d)<.5)c.thrust=true;
+    B.ammoHeld=false;return c}
   if(B.danger){
     // Notmanöver: Schub quer zur Sonne (im bisherigen Drehsinn) und etwas nach außen hebt den sonnennächsten Punkt der Bahn
     const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1;
@@ -1824,7 +1851,16 @@ function botInput(s,e){
   }else if(!B.danger&&!c.shield&&B.aim!=null&&B.fireOK&&!tooClose&&B.miss<tol&&Math.abs(angDiff(B.aim,s.a))<D.tol)c.fire=true;
   // Fernzünder: eigene Streubombe nahe am Gegner? Dann Feuer neu drücken (loslassen, drücken)
   if(e.alive&&bullets.some(b=>b.o===s.i&&b.t.cluster&&!b.t.mine&&b.life>0&&b.age>.25&&Math.hypot(b.x-e.x,b.y-e.y)<90))c.fire=!B.fireHeld;
-  if(AMMO[s.ammo].laser)c.fire=false; // Laser: Computer-Gegner benutzen ihn noch nicht (Proof-of-Concept)
+  if(AMMO[s.ammo].laser){
+    // Laser: Feuer halten, sobald die Nase grob stimmt; nach der Sperre bis zum gewürfelten Ladeziel halten, dann loslassen.
+    // Hat der Gegner den Schild oben, warten (bis er unten ist), aber nie bis zum Überhitzen. In Gefahr sofort loslassen.
+    const L=s.lz,since=L.ph===2?L.t:L.ph===3?LZ.chargeT+L.t:0;
+    if(L.ph===0)B.lzGoal=rnd(D.lzGoal[0],D.lzGoal[1]);
+    const maxT=LZ.chargeT+LZ.heatT-.12;let hold=false;
+    if(L.ph===0||L.ph===1)hold=!B.danger&&!c.shield&&e.alive&&!L.rel&&L.cd<=0&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<LZ.tol*1.5;
+    else hold=!B.danger&&since<maxT&&(since<B.lzGoal||(e.sh&&!e.lock&&D.lzDef>.5));
+    c.fire=hold;
+  }
   B.fireHeld=c.fire;
   if(B.wantEject&&!s.ejectUsed)c.eject=true;
   return c;

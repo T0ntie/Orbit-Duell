@@ -68,7 +68,17 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 **Offen**
 - Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
 - Reichweite: bis zum Rand (Vorschlag) oder begrenzt (z. B. 600 px)?
-- Computer-Gegner: wie lange laden sie je Stufe (Rookie früh loslassen, Ass knapp vor dem Überhitzen)?
+
+**Fertigstellung in drei Schritten**
+1. ✅ Computer-Gegner (Version .6): wählen den Laser auf mittlere Distanz (Neigung je Stufe), laden bis zu einem gewürfelten
+   Ziel (Rookie 0–0,6 s nach der Sperre, Kadett 0,5–2, Pilot 1,8–3,1, Ass 3,3–3,8 s, also tief in der Hitzephase) und lassen
+   immer vor dem Überhitzen los. Hat das Ziel den Schild oben, warten Pilot und Ass, bis er unten ist. Abwehr: beim Erfassen
+   quer ausweichen, nach der Sperre den Schild zum vermuteten Blitz heben (Ass hält ihn in der ganzen Hitzephase oben,
+   Rookie rät). Trifft der Zielstrahl auf einen Schild, sprühen Funken. Tests: `laserbot.test.js`.
+2. Online: Gast sieht und hört Zielstrahl, Ring, Blitz und Warnung; eigener Zielstrahl folgt der vorhergesagten Drehung;
+   Ladeton sofort; Schild-Timing mit `DELAY=40` prüfen, bei Bedarf Entladefenster.
+3. Einbau: Laser-Kapseln vom Frachter (Gewicht), Laser in der Super-Waffe, Regeltext, README, wackeligen `predict`-Test
+   reparieren, Merge in master.
 
 ## NPCs (Ideen, noch nichts entschieden)
 
