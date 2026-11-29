@@ -144,6 +144,11 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 
 ## Erledigt
 
+- [x] **Minen gebufft** – 29.11. 20 pro Kapsel, Vorrat 40, 30 gleichzeitig, gut 8 pro Sekunde legen, 30 s Lebensdauer.
+  Minen-Nadeln vergehen nach etwa 3 s, damit das Feld nicht dauerhaft voll ist (Rettungsschiffe kommen durch).
+
+- [x] **Laser** – 29.11. Neue Waffe, Details oben im Abschnitt Laser.
+
 - [x] **Mayday auch bei 3 Punkten Rückstand** (z. B. 3:0) – 29.11. Weiterhin einmal pro Match.
 
 - [x] **Mayday-Zeitpunkt** – 29.11. Notruf erst bei Bedrängnis (Hülle < 75 %, Akku < 35 % oder gesperrt, Tank < 35 %,
