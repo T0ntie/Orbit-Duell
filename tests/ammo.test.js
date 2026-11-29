@@ -77,7 +77,9 @@ const still = (g, i, x, y, a = 0) => g.peek(`Object.assign(ships[${i}],{x:${x},y
   g.run(2);
   const fresh = g.peek("bullets.filter(b=>b.t.id==='nadel')").filter((b) => !old.has(b)).length;
   t.check('Gegner in der Nähe löst aus (10 Nadeln)', m.boom && fresh >= 10, `${fresh} neue Nadeln`);
-  g.park(1); g.seconds(26);
+  { const ids = new Set(g.peek("bullets.filter(b=>b.t.id==='nadel').map(b=>b.id)")); g.seconds(3.5);
+    t.check('Minen-Nadeln vergehen nach etwa 3 s', g.peek("bullets.filter(b=>b.t.id==='nadel'&&b.life>0)").filter((b) => ids.has(b.id)).length === 0); }
+  g.park(1); g.seconds(22.5);
   t.check('Übrige Minen explodieren nach 30 s', mines().length === 0, `${mines().length} übrig`);
   t.check('Minen ohne Skriptfehler', g.errors.length === 0, g.errors[0] || '');
 }
