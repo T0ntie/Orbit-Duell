@@ -27,10 +27,16 @@ aber desto größer das Risiko, das Ziel zu verlieren.
   wie übers Netz; das Loslassen kommt online mit der Netzverzögerung an.)
 - Der Laser führt selbst nach (Toleranzwinkel), kein eigenes Assistenz-Item. Der Ziel-Assistent vergrößert den Winkel.
 - Licht wird von der Schwerkraft gebogen, bewusst stark übertrieben (real wäre es winzig).
-- Kein Rückstoß und kein Stoß beim Treffer (Licht hat praktisch keinen Impuls).
+- Zielen und Erfassen bewirken nichts. Der Einschlag stößt das Ziel weg (je voller die Ladung, desto stärker; voller Blitz
+  etwa wie eine Granaten-Druckwelle, dazu Taumeln). Kein Rückstoß für den Schützen.
 - Ziel verloren während des Ladens: Ladung verpufft (Zischen), der Schuss aus der Kapsel ist verbraucht.
 - Schild blockt den Blitz (zerschellt grell daran). Spiegeln vielleicht später.
 - Der Erfasste hört einen Warnton, der mit der Ladung schneller wird.
+- Überhitzen: Ist die Ladung voll, beginnt eine Hitzephase (Zielstrahl flackert rot, Alarm wird schneller). Loslassen darin
+  gibt den vollen Blitz. Wer zu lange wartet, dem explodiert der Laser am eigenen Schiff (Schaden, Stoß, Schuss weg);
+  zählt als Selbstzerstörung (kein Punktabzug, außer der Gegner hat nachgeholfen).
+- Erfasst werden nur gegnerische Schiffe (auch in der Rettungskapsel: Blitz kostet Wärme). Frachter, Hilfsschiff,
+  Raketen, Minen und Kapseln ignoriert der Strahl. Nur die Sonne blockt (biegt sich der Strahl hinein, ist die Erfassung weg).
 
 **Parameter (Startwerte zum Tunen)**
 | Parameter | Wert |
@@ -45,13 +51,13 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Drehen beim Erfassen/Laden | halbe Geschwindigkeit |
 | Blitze pro Kapsel / Vorrat | 3 / 6 (Statusbalken in Segmenten) |
 | Biegung durch die Sonne | Schwerkraft abgeschwächt, Strahl als sehr schnelles Teilchen gerechnet |
+| Stoß beim Einschlag | bis etwa Granaten-Druckwelle (120 px/s) bei voller Ladung, anteilig weniger |
+| Hitzephase bei voller Ladung | 1,5 s, danach Explosion am eigenen Schiff: 25 Schaden plus Stoß |
 
 **Offen**
-- Volle Ladung: beliebig lange halten oder nach ~1,5 s überhitzen? Wenn überhitzen: von selbst feuern (Vorschlag) oder verpuffen?
 - Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
-- Reichweite: bis zum Rand oder begrenzt (z. B. 600 px)?
-- Andere Ziele: Sonne, Frachter, Hilfsschiff blocken; Raketen und Minen im Weg werden zerstört (Vorschlag). Kapseln?
-- Computer-Gegner: wie lange laden sie je Stufe (Rookie früh loslassen, Ass pokert)?
+- Reichweite: bis zum Rand (Vorschlag) oder begrenzt (z. B. 600 px)?
+- Computer-Gegner: wie lange laden sie je Stufe (Rookie früh loslassen, Ass knapp vor dem Überhitzen)?
 
 ## NPCs (Ideen, noch nichts entschieden)
 
