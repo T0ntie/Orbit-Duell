@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.2 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.3 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -497,7 +497,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,lz:{ph:0,t:0,lost:0,aim:0,hit:false,cd:0,tick:0,chk:0},assist:false,assistInit:false,crashCd:0,lastBy:-1,lastByT:-99,podBy:-1,aCrash:false,burnT:0,burnA:0,crashChk:0,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0,laser:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
+const mkShip=i=>({i,lz:{ph:0,t:0,lost:0,aim:0,hit:false,cd:0,tick:0,chk:0,rel:false},assist:false,assistInit:false,crashCd:0,lastBy:-1,lastByT:-99,podBy:-1,aCrash:false,burnT:0,burnA:0,crashChk:0,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0,laser:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
 // Schiffe als Liste: nShips Stück (Standard 2), Nummer i = Index in ships, wins[i] = Punkte von Schiff i
 const ships=Array.from({length:nShips},(_,k)=>mkShip(k));
 const zeroWins=()=>Array(nShips).fill(0);
@@ -865,7 +865,7 @@ function crashAssist(s){
    Der Blitz wird sofort berechnet; Schild spiegelt ihn mit reflect-facher Wucht. Erfasst werden nur gegnerische Schiffe,
    nur die Sonne blockt. Alles läuft beim Host, der Zustand steht in s.lz (für Gast und Computer-Gegner später). */
 const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,chargeT:2.5,heatT:1.5,dmgLock:15,dmgFull:60,dmgHeat:120,cool:1.5,turn:.5,
-  c:600,step:6,maxLen:2000,push:120,spin:1.2,overDmg:25,overPush:90,reflect:.5};
+  c:600,step:6,maxLen:2000,push:120,spin:1.2,overDmg:40,overPush:150,overCool:3,reflect:.5};
 let lzFlashes=[];
 const lzPower=lz=>lz.ph===2?LZ.dmgLock+(LZ.dmgFull-LZ.dmgLock)*Math.min(1,lz.t/LZ.chargeT):lz.ph===3?LZ.dmgFull+(LZ.dmgHeat-LZ.dmgFull)*Math.min(1,lz.t/LZ.heatT)**3:0;
 // Lichtstrahl als sehr schnelles Teilchen (Geschwindigkeit LZ.c) unter der Schwerkraft; endet an Sonne oder Rand.
@@ -897,19 +897,21 @@ function laserStep(s,c,A){
   // Waffe gewechselt oder Schild hoch: vor der Sperre einfach abbrechen, danach verpufft die Ladung
   if(lz.ph>0&&(!A.laser||s.sh)){if(lz.ph>=2){lzSpend(s);fx('sfx','fizzle',s.x)}lzReset(s,.3);return}
   if(!A.laser)return;
-  const hold=c.fire&&lz.cd<=0&&(opts.free||s.inv.laser>0)&&t&&t.alive;
+  if(!c.fire)lz.rel=false; // nach Überhitzen oder Verpuffen erst loslassen
+  const hold=c.fire&&!lz.rel&&lz.cd<=0&&(opts.free||s.inv.laser>0)&&t&&t.alive;
   if(!hold){if(lz.ph>=2)lzFire(s,t);else if(lz.ph===1)lzReset(s);return}
   if(lz.ph===0){lz.ph=1;lz.t=0;lz.lost=0;lz.aim=s.a;lz.chk=0}
   if((lz.chk-=DT)<=0){lz.chk=1/30;const r=lzAim(s,t);lz.aim=r.a;lz.hit=r.hit}
   if(lz.hit)lz.lost=0;else if((lz.lost+=DT)>LZ.grace){
-    if(lz.ph>=2){lzSpend(s);fx('sfx','fizzle',s.x);s.lab={text:'Ziel verloren',t:1.2};lzReset(s,.5)}else{lz.t=0}
+    if(lz.ph>=2){lzSpend(s);fx('sfx','fizzle',s.x);s.lab={text:'Ziel verloren',t:1.2};lzReset(s,.5);lz.rel=true}else{lz.t=0}
     return}
   lz.t+=DT;
   if(lz.ph===1&&lz.t>=LZ.acqT){lz.ph=2;lz.t=0;fx('sfx','lzLock',s.x)}
   else if(lz.ph===2&&lz.t>=LZ.chargeT){lz.ph=3;lz.t=0}
   else if(lz.ph===3&&lz.t>=LZ.heatT){ // überhitzt: der Laser explodiert am eigenen Schiff
-    lzSpend(s);lzReset(s,LZ.cool);const a=rnd(0,6.283);s.vx+=Math.cos(a)*LZ.overPush;s.vy+=Math.sin(a)*LZ.overPush;s.w+=rnd(-1,1)*SPIN_KICK*2;
-    fx('burst',s.x,s.y,30,'fire',[255,120,90],140,.5,5,s.vx,s.vy);fx('ring',s.x,s.y,40);fx('shake',8);fx('sfx','blast',s.x);s.lab={text:'Laser überhitzt!',t:1.6};
+    lzSpend(s);lzReset(s,LZ.overCool);lz.rel=true;const a=rnd(0,6.283);s.vx+=Math.cos(a)*LZ.overPush;s.vy+=Math.sin(a)*LZ.overPush;s.w+=rnd(-1,1)*SPIN_KICK*3;
+    fx('burst',s.x,s.y,50,'fire',[255,110,80],190,.7,7,s.vx,s.vy);fx('burst',s.x,s.y,50,'spark',[255,200,180],340,.5,1,s.vx,s.vy);fx('burst',s.x,s.y,14,'smoke',[150,110,110],60,1.6,10);
+    fx('ring',s.x,s.y,70);fx('shake',13);fx('sfx','blast',s.x);fx('sfx','boom',s.x);s.lab={text:'Laser überhitzt!',t:2};
     damage(s,LZ.overDmg,s.i);return}
   // Töne: Ladeton beim Schützen (steigt), Warnton beim Ziel (schneller mit der Ladung)
   if(lz.ph>=2&&(lz.tick-=DT)<=0){const pw=lzPower(lz)/LZ.dmgHeat;lz.tick=Math.max(.05,.28-pw*.23);fx('sfx','lzTick',s.x,pw,lz.ph===3&&lz.t>LZ.heatT-.3);fx('sfx','warn',t.x)}

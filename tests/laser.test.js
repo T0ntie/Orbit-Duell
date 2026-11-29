@@ -28,8 +28,12 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
   t.check('fast bis zum Überhitzen gepokert: vernichtender Blitz', !g.peek('ships[1].alive') || g.peek('ships[1].hp') < 20, `Gegner ${g.peek('ships[1].alive') ? 'Hülle ' + g.peek('ships[1].hp').toFixed(0) : 'zerstört'}`);
 }
 { const g = scene(); const k = keep(g);
-  g.down('ShiftLeft'); step(g, .6 + 2.5 + 1.6, k); g.up('ShiftLeft'); step(g, .1, k);
-  t.check('zu lange: Laser explodiert am eigenen Schiff', g.peek('ships[0].hp') < 100 && g.peek('ships[1].hp') === 100, `eigene Hülle ${g.peek('ships[0].hp').toFixed(0)}`);
+  g.down('ShiftLeft'); step(g, .6 + 2.5 + 1.6, k);
+  t.check('zu lange: Laser explodiert am eigenen Schiff (40 Schaden)', Math.abs(g.peek('ships[0].hp') - 60) < 1 && g.peek('ships[1].hp') === 100, `eigene Hülle ${g.peek('ships[0].hp').toFixed(0)}`);
+  step(g, 3.5, k); // Taste weiter gehalten, Abkühlzeit vorbei
+  t.check('weiter gehalten: kein neues Erfassen, erst loslassen', g.peek('ships[0].lz.ph') === 0);
+  g.up('ShiftLeft'); step(g, .1, k); g.down('ShiftLeft'); step(g, .2, k);
+  t.check('nach dem Loslassen erfasst er wieder', g.peek('ships[0].lz.ph') === 1); g.up('ShiftLeft');
 }
 { const g = scene(); const k = keep(g);
   g.down('ShiftLeft'); step(g, 1.2, k);
