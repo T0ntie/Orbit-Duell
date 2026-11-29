@@ -243,6 +243,12 @@ Gamepad (Standard-Belegung): Stick oder Steuerkreuz dreht, A/RT/Stick hoch = Sch
 Steuerkreuz einen Knopf, A bestätigt, im Hauptmenü blendet B oder Start das Menü aus. Mit simuliertem Gamepad getestet,
 mit echter Hardware noch von Hand zu prüfen.
 
+## Version
+
+Ganz unten auf der Seite steht „Version JJJJ-MM-TT.N“ (Datum und laufende Nummer des Tages). Sie wird bei jeder
+Änderung an `Orbit-Duell.html` von Hand hochgezählt (Zeile mit `class="ver"`). So sieht man sofort, ob online
+(orbit-duell.fly.dev) derselbe Stand läuft wie lokal.
+
 ## Online spielen
 
 Ein Spieler ist **Host** (sein Browser rechnet das Spiel), der andere **Gast** (schickt nur seine Eingaben und zeigt,
