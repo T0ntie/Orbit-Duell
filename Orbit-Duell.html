@@ -181,7 +181,7 @@ h1 span{color:var(--sun)}
 
   <div class="keys" id="keys"></div>
   <div class="keybar"><span id="keyMsg" role="status"></span><button class="btn small" id="keyReset">Standardbelegung</button></div>
-  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Zum Umbelegen pausieren (Esc oder P) und ein Feld anklicken.</p>
+  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Zum Umbelegen pausieren (Esc oder P, online öffnet Esc das Menü, das Spiel läuft weiter) und ein Feld anklicken.</p>
 
   <div class="rules">
     <div><h2>Schwerkraft</h2><p>Die Sonne zieht alles an, Schiffe wie Geschosse. Schub in Flugrichtung hebt die Bahn, Schub gegen die Flugrichtung senkt sie. Wer in die Sonne stürzt, verglüht.</p></div>
@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.13 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.14 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -408,7 +408,8 @@ function renderKeys(){
 const keyMsgEl=document.getElementById('keyMsg');let keyMsgT=0;
 function keyMsg(t,keep){keyMsgEl.textContent=t;clearTimeout(keyMsgT);if(!keep)keyMsgT=setTimeout(()=>keyMsgEl.textContent='',7000)}
 keysEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;e.stopPropagation();
-  if(state==='play'||state==='roundEnd'){keyMsg('Zum Umbelegen erst pausieren (Esc oder P)');return}
+  // online läuft das Spiel weiter: Umbelegen geht, solange das Online-Menü (Esc) offen ist
+  if((state==='play'||state==='roundEnd')&&!(online()&&!ov.hidden)){keyMsg(online()?'Zum Umbelegen erst das Menü öffnen (Esc), das Spiel läuft dabei weiter':'Zum Umbelegen erst pausieren (Esc oder P)');return}
   rebinding={k:+b.dataset.k,a:b.dataset.a};renderKeys();keyMsg(`Neue Taste für ${LABEL[rebinding.a]} von ${pname(rebinding.k)} drücken. Esc oder Klick daneben bricht ab.`,true)});
 document.addEventListener('click',()=>{if(rebinding){rebinding=null;renderKeys();keyMsg('Umbelegen abgebrochen')}});
 document.getElementById('keyReset').addEventListener('click',e=>{e.stopPropagation();rebinding=null;binds=JSON.parse(JSON.stringify(DEF));store.set('od-binds',binds);renderKeys();keyMsg('Standardbelegung wiederhergestellt');e.currentTarget.blur()});

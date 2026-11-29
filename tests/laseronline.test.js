@@ -56,6 +56,14 @@ const ang = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 2
       t.check('… danach gleicher Winkel wie beim Host', diff < 0.03, `${(diff * 57.3).toFixed(1)}° Abweichung`);
       t.check('… Sperre hält', H.peek('ships[1].lz.ph') >= 2); }
     G.up('ShiftLeft'); await frames(both, 20);
+    // Tastenbelegung online ändern: nur bei offenem Online-Menü, das Spiel läuft weiter
+    G.w.document.querySelector('.chip[data-k="0"][data-a="thrust"]').click();
+    t.check('online im Flug: Umbelegen erst nach Esc', /Menü öffnen/.test(G.$('#keyMsg').textContent), G.$('#keyMsg').textContent);
+    G.down('Escape'); G.up('Escape'); await frames(both, 2);
+    t.check('Esc öffnet das Online-Menü', !G.$('#ov').hidden);
+    G.w.document.querySelector('.chip[data-k="0"][data-a="thrust"]').click(); G.down('KeyI'); G.up('KeyI');
+    t.check('online im Menü: Umbelegen möglich', G.peek('binds[0].thrust') === 'KeyI' && G.peek('state') === 'play', G.$('#keyMsg').textContent);
+    G.peek('binds=JSON.parse(JSON.stringify(DEF))');
     t.check('keine Skriptfehler', H.errors.length + G.errors.length === 0, (H.errors[0] || G.errors[0] || '').split('\n')[0]);
   } catch (e) { t.check('Ablauf ohne Ausnahme', false, e.message); }
   srv.kill();
