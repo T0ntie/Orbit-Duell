@@ -65,13 +65,13 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   dort mit „Link kopieren“.
 - **Nachrichtengröße:** Bei vielen Geschossen werden die Zustandsnachrichten groß (ca. 15 KB bei 100 Geschossen,
   20-mal pro Sekunde). Abhilfe wären nur Änderungen senden oder ein kompakteres Format. Wird bei mehr Spielern wichtiger.
-- **Wackelige Tests:** Die statistischen Tests „Rettungsquote“ (eject) und „Autopilot“ (supply) schlagen gelegentlich fehl.
-  Mit fester Zufallszahl oder mehr Durchläufen wären sie stabil.
 - **Von Hand zu prüfen** (aus dem README): Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo, neuer
   Klang für Raketen am Schild), Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
+
+- [x] **Wackelige Tests stabil** – 29.11. „Rettungsquote“ (eject) und „Autopilot“ (supply) laufen mit festen Zufallswerten.
 
 - [x] **Mayday-Verstärkung** (statt „Hilfs-Frachter“) – 29.11. Bei Matchball des Gegners und höchstens 2 eigenen
   Punkten funkt das Schiff einmal pro Match Mayday. Ein kleines Verstärkungsschiff begleitet es 30 s, legt zwei

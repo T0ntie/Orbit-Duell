@@ -41,7 +41,8 @@ const t = suite('Versorgung: Frachter und Kapseln');
 }
 
 { // Frachter: weicher Stoß, wird weggedrückt, Autopilot fängt ihn wieder
-  const g = load({ mode: 'duo' });
+  // feste Zufallswerte und Schiff 2 geparkt: früher verließ der Frachter gelegentlich vorher das Feld oder wurde getroffen
+  const g = load({ mode: 'duo', seed: 7 }); g.park(1);
   g.peek('spawnFreighter()'); g.seconds(2);
   const F = g.peek('fr'), ux = Math.cos(F.ang), uy = Math.sin(F.ang), nx = -uy, ny = ux, fv = [F.vx, F.vy];
   g.peek(`Object.assign(ships[0],{x:fr.x+(${nx})*60,y:fr.y+(${ny})*60,vx:fr.vx-(${nx})*150,vy:fr.vy-(${ny})*150,collT:0})`);

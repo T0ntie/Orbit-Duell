@@ -1,11 +1,12 @@
 // Rettungskapsel: Auslösen, sichere Bahn, Rettung, Punkte-Regeln, Wärme der Kapsel, Rettungskapsel.
 'use strict';
-const { load, suite } = require('./harness');
+const { load, suite, mulberry32 } = require('./harness');
 const t = suite('Rettungskapsel und Rettung');
 
 // Schiff 0 in eine zufällige Notlage setzen (irgendwo zwischen 60 und 400 px, grob auf die Sonne zu)
-const emergency = (g) => {
-  const r = 60 + Math.random() * 340, an = Math.random() * 6.283, sp = 50 + Math.random() * 250, va = an + Math.PI + (Math.random() - .5) * 1.5;
+// rnd: Zufallsquelle; für die Rettungsquote fest (mulberry32), damit der Test nicht mehr gelegentlich wackelt
+const emergency = (g, rnd = Math.random) => {
+  const r = 60 + rnd() * 340, an = rnd() * 6.283, sp = 50 + rnd() * 250, va = an + Math.PI + (rnd() - .5) * 1.5;
   g.peek(`Object.assign(ships[0],{x:${600 + Math.cos(an) * r},y:${400 + Math.sin(an) * r},vx:${Math.cos(va) * sp},vy:${Math.sin(va) * sp}})`);
 };
 
@@ -56,10 +57,10 @@ const emergency = (g) => {
   t.check('Kapsel landet in sicherer Bahn (alle)', ok === n, `${ok}/${n}`);
 }
 
-{ // Rettungsquote ohne Eingriff des Gegners
-  let ok = 0; const n = 30, ts = [];
+{ // Rettungsquote ohne Eingriff des Gegners (feste Zufallswerte: Notlagen und Spielablauf sind bei jedem Lauf gleich)
+  let ok = 0; const n = 30, ts = [], rnd = mulberry32(2026);
   for (let k = 0; k < n; k++) {
-    const g = load({ mode: 'duo' }); g.park(1); emergency(g); g.peek('eject(ships[0])');
+    const g = load({ mode: 'duo', seed: 500 + k }); g.park(1); emergency(g, rnd); g.peek('eject(ships[0])');
     let tt = 0; for (; tt < 60 * 11 && g.peek('ships[0].pod&&ships[0].alive'); tt++) g.run(1);
     if (g.peek('ships[0].alive&&!ships[0].pod')) { ok++; ts.push(tt / 60); }
   }
