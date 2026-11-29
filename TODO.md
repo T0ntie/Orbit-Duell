@@ -16,7 +16,7 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 Alles aus diesem Abschnitt ist erledigt, siehe unten.
 
-## Laser (Entwurf, Stand 29.11.)
+## Laser (fertig, in master seit 29.11.)
 
 Neue Waffe aus einer roten Laser-Kapsel. Grundidee: Ziel erfassen, aufladen, Blitz. Je länger man lädt, desto stärker,
 aber desto größer das Risiko, das Ziel zu verlieren.
@@ -48,8 +48,8 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Nachführ-Toleranz | ±10° (mit Ziel-Assistent ±20°) |
 | Erfassungszeit bis „gesperrt“ | 0,6 s ununterbrochen |
 | verziehener Aussetzer | bis 0,15 s außerhalb der Toleranz |
-| Schaden bei Sperre (sofort loslassen) | 15 |
-| Schaden bei voller Ladung | 60 |
+| Schaden bei Sperre (sofort loslassen) | 5 (vor allem Unterbrecher: jeder Treffer wirft den Gegner zurück) |
+| Schaden in der Ladephase | 5 + 20 · k² (k = 0 … 1 über 2,5 s): 8 nach 1 s, 18 nach 2 s, 25 am Ende |
 | Ladezeit bis voll | 2,5 s nach der Sperre |
 | Abkühlen nach dem Blitz | 1,5 s |
 | Drehen beim Erfassen/Laden | halbe Geschwindigkeit |
@@ -57,7 +57,7 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Biegung durch die Sonne | Schwerkraft abgeschwächt, Strahl als sehr schnelles Teilchen gerechnet |
 | Stoß beim Einschlag | bis etwa Granaten-Druckwelle (120 px/s) bei voller Ladung, anteilig weniger |
 | Hitzephase bei voller Ladung | 1,5 s, danach Explosion am eigenen Schiff: 25 Schaden plus Stoß |
-| Schaden in der Hitzephase | 60 + 60 · h³ (h = 0 … 1 über 1,5 s): ~62 nach 0,5 s, ~90 nach 1,2 s, ~110 nach 1,4 s. Pokern bis zum Anschlag ist tödlich (Hülle 100), Stoß wächst mit |
+| Schaden in der Hitzephase | springt auf 40, dann 40 + 80 · h² (h = 0 … 1 über 1,5 s): 49 nach 0,5 s, 76 nach 1 s, 110 nach 1,4 s. Stoß wächst mit (voll bei 60) |
 | Signal letzte 0,3 s | unmissverständlich (Dauerton oder Flackern), Strahl immer greller und röter |
 
 **Online-Fairness (beobachten)**
@@ -68,7 +68,30 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 **Offen**
 - Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
 - Reichweite: bis zum Rand (Vorschlag) oder begrenzt (z. B. 600 px)?
-- Computer-Gegner: wie lange laden sie je Stufe (Rookie früh loslassen, Ass knapp vor dem Überhitzen)?
+
+**Fertigstellung in drei Schritten**
+1. ✅ Computer-Gegner (Version .6): wählen den Laser auf mittlere Distanz (Neigung je Stufe), laden bis zu einem gewürfelten
+   Ziel (Rookie 0–0,6 s nach der Sperre, Kadett 0,5–2, Pilot 1,8–3,1, Ass 3,3–3,8 s, also tief in der Hitzephase) und lassen
+   immer vor dem Überhitzen los. Hat das Ziel den Schild oben, warten Pilot und Ass, bis er unten ist. Abwehr: beim Erfassen
+   quer ausweichen, nach der Sperre den Schild zum vermuteten Blitz heben (Ass hält ihn in der ganzen Hitzephase oben,
+   Rookie rät). Trifft der Zielstrahl auf einen Schild, sprühen Funken. Tests: `laserbot.test.js`.
+   Nachtrag (Version .7/.8): Zielstrahl wird am Schild schon sichtbar gespiegelt. Strahlen und Ringe in der Farbe des
+   Schützen (Erfassen blasser, Hitze zunehmend rot). Laser-Duell: erfassen sich beide, treffen sich die Strahlen an einem
+   knisternden Kontaktpunkt, der zum schwächer Geladenen wandert; jeder Treffer (Geschoss, Druckwelle, Rammen,
+   Laserblitz) wirft den Laser auf Anfang zurück, Sperre und Ladung weg, der Schuss bleibt (wer zuerst schießt, gewinnt;
+   Pilot und Ass schießen im Duell sofort). Verpuffen (Schuss weg) nur noch bei verlorenem Ziel und eigenem Schild. Spiegeltreffer: Blitz kräftig gezeichnet, Ring ums
+   Schiff, Hinweis „Eigener Blitz zurück!“. Ziel-Assistent mit Laser: gestrichelte Vorschau des (gebogenen) Strahls.
+   Schild-Assistent: hebt den Schild in der Hitzephase eines Lasers, der uns gesperrt hat (nicht in der Ladephase);
+   bleibt aus, solange man selbst den Laser erfasst oder lädt.
+   Laser-Pause für Computer-Gegner bewusst weggelassen (mit 3 Schuss pro Kapsel vermutlich unnötig), bei Bedarf nachrüsten.
+2. Online (Version .13): Laserzustand gehört zum Schiff und kommt mit jedem Zustandspaket, Blitz und Töne als Ereignisse.
+   Die Drehvorhersage des Gasts kennt jetzt das halbe Drehtempo beim Laden (vorher ~6° Überdrehen und Zurückziehen pro
+   Korrektur), der eigene Zielstrahl des Gasts wird aus der vorhergesagten Nase gezielt. Lade- und Warnton kommen beim
+   Gast mit der Netzverzögerung (bewusst nicht vorhergesagt: bei verlorenem Ziel wären die Töne sonst falsch).
+   Test: `laseronline.test.js` (DELAY=60). Offen: von Hand mit `DELAY=40` das Schild-Timing für den Gast prüfen,
+   bei Bedarf Entladefenster (~0,15 s).
+3. ✅ Einbau (Version .15): Laser-Kapseln vom Frachter (Gewicht 10), Laser in der Super-Waffe (.12), Regeltext, README.
+   Noch offen: wackelige Tests `predict` („Host hat den Schuss abgegeben“) und `sunwarn` („Pausen werden kürzer“).
 
 ## NPCs (Ideen, noch nichts entschieden)
 

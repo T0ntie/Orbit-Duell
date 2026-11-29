@@ -11,7 +11,7 @@ const emergency = (g, rnd = Math.random) => {
 };
 
 { // Doppeltipp auf Schild löst aus; Rettung ohne Punktverlust; danach keine Rettungskapsel mehr
-  const g = load({ mode: 'duo' });
+  const g = load({ mode: 'duo', seed: 11 }); // fester Startwert: ohne ihn kam der Frachter selten zu spät
   g.peek('wins[0]=2');
   g.tap('KeyS', 3); g.tap('KeyS', 2);
   t.check('Doppeltipp auf S löst die Rettungskapsel aus', g.peek('ships[0].pod'), g.peek('msg&&msg.text'));

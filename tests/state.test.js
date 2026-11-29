@@ -17,6 +17,7 @@ function scripted(g, f) {
 // 1) Hin und zurück: Zustand bleibt gleich, Paket ist reines JSON
 {
   const g = load({ mode: 'cvc', cvc: ['ass', 'ass'], free: true, seed: 7 });
+  g.peek('DIFF.ass.lzP=0'); // ohne Laser, damit sicher Geschosse unterwegs sind
   g.seconds(40);
   g.peek('spawnFreighter()'); g.seconds(4); // damit Frachter und Kapseln sicher dabei sind
   const a = g.peek('JSON.stringify(serializeState())');

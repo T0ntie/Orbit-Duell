@@ -153,6 +153,25 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   Eigener Klang (dumpfer Knall mit Schildklang statt Treffergeräusch). Schüsse und Granaten zerstören sie,
   in der Sonne verglüht sie, am Frachter explodiert sie
 
+### Laser (seit 29.11.)
+- Aus Kapseln (3 Schuss pro Kapsel, Vorrat höchstens 6), auch in der Super-Waffe. Rote Sechseck-Kapsel
+- Feuer **halten** = erfassen (0,6 s, Toleranz ±10°, mit Ziel-Assistent ±20°, der Laser führt selbst nach) und laden,
+  **loslassen** = Blitz. Der Blitz ist ein Strahl, der sofort einschlägt; die Sonne biegt ihn (übertrieben) und blockt ihn
+- Schaden: Ladephase 5 + 20 · k² (bis 25 nach 2,5 s), Hitzephase 40 + 80 · h² (bis 120 nach 1,5 s). Danach explodiert
+  der Laser am eigenen Schiff (40 Schaden, Stoß). Der Einschlag stößt das Ziel weg, voll ab 60 Schaden
+- Jeder Treffer am Schützen wirft den Laser auf Anfang zurück (Sperre und Ladung weg, der Schuss bleibt).
+  Ziel verloren oder eigener Schild: Ladung verpufft, Schuss weg
+- Schild spiegelt Zielstrahl und Blitz (halbe Wucht), der gespiegelte Blitz kann den Schützen treffen
+  („Eigener Blitz zurück!“). Laser-Duell: erfassen sich beide, treffen sich die Strahlen an einem Kontaktpunkt;
+  wer zuerst loslässt, gewinnt
+- Strahl und Ring in der Farbe des Schützen, Hitzephase rot flackernd mit Alarm; der Erfasste hört einen Warnton
+- Beim Erfassen und Laden dreht das Schiff mit halber Geschwindigkeit
+- Schild-Assistent: Schild hoch in der Hitzephase eines Gegners, der einen gesperrt hat; aus, solange man selbst lädt.
+  Ziel-Assistent: gestrichelte Vorschau des Strahls
+- Computer-Gegner: laden je Stufe unterschiedlich lange (Rookie kurz, Ass tief in die Hitzephase), überhitzen nie,
+  warten bei erhobenem Schild, heben den Schild selbst zum vermuteten Blitz
+- Online: Laserzustand kommt mit dem Zustand, Drehvorhersage des Gasts kennt das halbe Drehtempo
+
 ### Mayday-Verstärkung (seit 29.11.)
 - Lage: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2, oder man liegt mindestens 3 Punkte zurück
   (bei Sieg mit 5 kommt damit 3:0 dazu). Einmal pro Match und Spieler, auch für
@@ -178,7 +197,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Kapseln nach Kategorien (Farbe und Rahmenform, kein Orange/Cyan wegen der Spielerfarben):
   | Kategorie | Farbe / Rahmen | Kapseln |
   |---|---|---|
-  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen |
+  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen, Laser |
   | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (bringt eine neue) |
   | Spezial | Violett, Raute | Schild-Assistent (20 s), Ziel-Assistent (30 s) |
 - **Super-Kapseln** (seit 29.11.): etwa 1 von 35 Kapseln. Wer den Frachter abschießt, bekommt mit 35 % Wahrscheinlichkeit

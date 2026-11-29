@@ -172,7 +172,7 @@ h1 span{color:var(--sun)}
           <div class="dbgrow">Kapsel abwerfen:</div>
           <div class="dbgrow" id="dbgCaps"></div>
           <div class="dbgrow"><button class="dbtn" id="dbgFr">Frachter rufen</button><button class="dbtn" id="dbgFull">Voll ausrüsten</button><button class="dbtn" id="dbgKill">Gegner zerstören</button><button class="dbtn" id="dbgScore">Punkte auf 0</button></div>
-          <div class="dbgrow"><label><input type="checkbox" id="dbgGod"> Unverwundbar</label><label><input type="checkbox" id="dbgSlow"> Zeitlupe (halbe Geschwindigkeit)</label><label><input type="checkbox" id="dbgPred"> Online-Vorhersage (Gast: Drehen und Schild sofort)</label></div>
+          <div class="dbgrow"><label><input type="checkbox" id="dbgGod"> Unverwundbar</label><label><input type="checkbox" id="dbgShield"> Schild dauerhaft an</label><label><input type="checkbox" id="dbgSlow"> Zeitlupe (halbe Geschwindigkeit)</label><label><input type="checkbox" id="dbgPred"> Online-Vorhersage (Gast: Drehen und Schild sofort)</label></div>
           <div class="dbgrow" id="dbgMsg"></div>
         </div>
       </div>
@@ -181,7 +181,7 @@ h1 span{color:var(--sun)}
 
   <div class="keys" id="keys"></div>
   <div class="keybar"><span id="keyMsg" role="status"></span><button class="btn small" id="keyReset">Standardbelegung</button></div>
-  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Zum Umbelegen pausieren (Esc oder P) und ein Feld anklicken.</p>
+  <p class="hint">Tastentest: Die Felder leuchten, solange eine Taste ankommt. Bleibt eines dunkel, obwohl ihr drückt, verschluckt eure Tastatur diese Kombination. Zum Umbelegen pausieren (Esc oder P, online öffnet Esc das Menü, das Spiel läuft weiter) und ein Feld anklicken.</p>
 
   <div class="rules">
     <div><h2>Schwerkraft</h2><p>Die Sonne zieht alles an, Schiffe wie Geschosse. Schub in Flugrichtung hebt die Bahn, Schub gegen die Flugrichtung senkt sie. Wer in die Sonne stürzt, verglüht.</p></div>
@@ -193,8 +193,9 @@ h1 span{color:var(--sun)}
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
     <div><h2>Lenkraketen</h2><p>Raketen gibt es aus Kapseln (3 Stück, höchstens 6). Sie werden wie Munition mit Q bzw. Enter angewählt und mit der Feuertaste gezündet. Sie lenken 5 Sekunden lang mit eigenem Antrieb auf den Gegner zu, eine feine Linie zeigt ihr Ziel, und der Verfolgte hört einen Warnton. Danach fliegen sie auf ihrer Bahn weiter. Am Schild zerschellen sie ohne Schaden (dumpfer Knall statt Treffergeräusch), Schüsse und Granaten zerstören sie.</p></div>
+    <div><h2>Laser</h2><p>Aus Kapseln (3 Schuss, höchstens 6). Feuertaste halten: Der Laser erfasst den Gegner, der grob vor der Nase ist (er führt selbst nach), nach 0,6 Sekunden ist er gesperrt und lädt. Loslassen feuert einen Blitz, der sofort einschlägt. Die Sonne biegt den Strahl und blockt ihn. In den ersten 2,5 Sekunden ist der Blitz schwach (5 bis 25), danach beginnt die Hitzephase: Der Strahl wird rot und flackert, der Blitz wird stark (40 bis 120). Wer zu lange hält, dem explodiert der Laser am eigenen Schiff. Jeder Treffer, den der Schütze einsteckt, wirft ihn auf Anfang zurück, der Schuss bleibt. Ein Schild spiegelt Zielstrahl und Blitz, der gespiegelte Blitz hat halbe Wucht und kann den Schützen treffen. Erfassen sich beide gegenseitig, gewinnt, wer zuerst loslässt. Beim Laden dreht das Schiff nur halb so schnell, mit erhobenem Schild verpufft die Ladung.</p></div>
     <div><h2>Mayday</h2><p>Liegt man mindestens 3 Punkte zurück oder hat der Gegner Matchball und man selbst höchstens 2 Punkte, funkt das Schiff einmal pro Match „Mayday“, sobald es in Bedrängnis gerät (Treffer, Schild oder Tank knapp), spätestens nach 12 Sekunden. Kurz darauf kommt ein kleines Verstärkungsschiff in der eigenen Farbe, fliegt etwa 30 Sekunden knapp vor einem her, legt zwei verschiedene Super-Kapseln auf die eigene Bahn (zuerst Versorgung, wenn etwas fehlt) (spätestens vor dem Abflug) und beschießt den Gegner gemächlich mit Nadeln. Eigene Schüsse treffen es nicht. Der Gegner kann es abschießen, dann platzt seine restliche Ladung frei ins Feld. Punkte gibt es dafür keine.</p></div>
-    <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen), grün mit Quadrat ist Versorgung (Treibstoff, Schildbatterie, Reparatur, Rettungskapsel), violett mit Raute sind Assistenz-Systeme (Schild-Assistent, Ziel-Assistent, Crash-Assistent). Sehr selten kommt eine Super-Kapsel mit goldenem Doppelrahmen und Stern, angekündigt von einer Fanfare: Super-Waffe bringt jede Munitionssorte auf einmal, Super-Versorgung füllt alles auf (Hülle, Schild, Tank, Rettungskapsel), Super-Assistenz gibt alle drei Assistenten. Wer den Frachter abschießt, hat gute Chancen auf eine. Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
+    <div><h2>Versorgung</h2><p>Alle 15 bis 25 Sekunden fliegt ein Frachtschiff vorbei und wirft Kapseln ab. Rot mit Sechseck sind Waffen (Nadeln, Granaten, Raketen, Streubomben, Minen, Laser), grün mit Quadrat ist Versorgung (Treibstoff, Schildbatterie, Reparatur, Rettungskapsel), violett mit Raute sind Assistenz-Systeme (Schild-Assistent, Ziel-Assistent, Crash-Assistent). Sehr selten kommt eine Super-Kapsel mit goldenem Doppelrahmen und Stern, angekündigt von einer Fanfare: Super-Waffe bringt jede Munitionssorte auf einmal, Super-Versorgung füllt alles auf (Hülle, Schild, Tank, Rettungskapsel), Super-Assistenz gibt alle drei Assistenten. Wer den Frachter abschießt, hat gute Chancen auf eine. Eingesammelt wird durch Berührung, aber nur ohne Schild. Wer den Frachter abschießt, bekommt seine ganze Ladung. Kapseln verglühen in der Sonne und lassen sich mit Schüssen wegstoßen.</p></div>
     <div><h2>Treibstoff</h2><p>Der Tank reicht für etwa 8 Sekunden Dauerschub. Beim Gleiten lädt er sich mit Sonnenenergie auf, je näher an der Sonne, desto schneller. Ist er leer, springt der Antrieb erst ab 20 % wieder an.</p></div>
     <div class="padbox"><h2>Gamepad</h2><dl class="padmap">
       <dt>Drehen</dt><dd>linker Stick oder Steuerkreuz links/rechts</dd>
@@ -212,7 +213,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.1</p>
+    <p class="ver">Version 2026-11-29.15</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -233,7 +234,9 @@ const AMMO=[
   {id:'granate',name:'Granate', m:1/9,  v:220,cd:.5,  life:4, dmg:0,  r:4,  max:8, mag:8,  cap:16,blast:{R:70,push:120,dmg:12}},
   {id:'rakete', name:'Raketen', m:1/12, v:90, cd:.8,  life:10,dmg:35, r:5,  max:6, mag:3,  cap:6, missile:true},
   {id:'streu',  name:'Streubombe',m:1/10,v:190,cd:1.2, life:3, dmg:0,  r:4,  max:3, mag:3,  cap:6, blast:{R:45,push:35,dmg:4},cluster:{n:20,v:150}},
-  {id:'mine',   name:'Minen',     m:1/20,v:-22,cd:.25, life:15,dmg:0,  r:4,  max:8, mag:6,  cap:12,spread:.4,bounce:.5,blast:{R:35,push:25,dmg:3},cluster:{n:10,v:140},mine:{arm:1.5,trig:50}}];
+  {id:'mine',   name:'Minen',     m:1/20,v:-22,cd:.25, life:15,dmg:0,  r:4,  max:8, mag:6,  cap:12,spread:.4,bounce:.5,blast:{R:35,push:25,dmg:3},cluster:{n:10,v:140},mine:{arm:1.5,trig:50}},
+  {id:'laser',  name:'Laser',     m:0,   v:0,  cd:0,   life:0, dmg:0,  r:0,  max:0, mag:3,  cap:6, laser:true}];
+// laser = Zielerfassung mit Laden und Blitz (eigene Logik, siehe LZ); Proof-of-Concept auf Branch laser
 // mine = ohne Antrieb nach hinten ausgesetzt (v<0), scharf nach arm s, löst nur beim Gegner im Umkreis trig px aus
 // cluster = beim Explodieren n Nadeln strahlenförmig mit v px/s (relativ zur Bombe); Fernzünder: erneut Feuer drücken
 // missile = Lenkrakete (eigene Physik, siehe MISSILE)
@@ -269,10 +272,11 @@ if(!Array.isArray(opts.as))opts.as=[false,false];
 const DIFF={
   // eject = Wahrscheinlichkeit, in aussichtsloser Lage die Rettungskapsel zu nutzen
   // collect = Reichweite für gezieltes Einsammeln (0 = nur zufällig), smart = Munitionswahl, fr = schießt auch auf den Frachter
-  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:'last',eject:.15,mine:.2},
-  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45,collect:0,smart:'last',eject:.5,mine:.5},
-  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9,collect:180,smart:1,eject:.85,mine:.85},
-  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1,eject:.97,mine:.95}};
+  // lzP = Neigung, den Laser zu wählen; lzGoal = Ladedauer ab der Sperre (s, von–bis; über 2,5 s = Hitzephase); lzDef = Abwehr-Geschick
+  rookie:{name:'Rookie',react:.7,err:.38,tol:.24,miss:70,shield:.12,fireP:.22,collect:0,smart:'last',eject:.15,mine:.2,lzP:.3,lzGoal:[0,.6],lzDef:.1},
+  kadett:{name:'Kadett',react:.4,err:.17,tol:.14,miss:38,shield:.4,fireP:.45,collect:0,smart:'last',eject:.5,mine:.5,lzP:.5,lzGoal:[.5,2],lzDef:.35},
+  pilot:{name:'Pilot',react:.18,err:.045,tol:.07,miss:18,shield:.8,fireP:.9,collect:180,smart:1,eject:.85,mine:.85,lzP:.8,lzGoal:[1.8,3.1],lzDef:.75},
+  ass:{name:'Ass',react:.08,err:.015,tol:.04,miss:12,shield:.97,fireP:1,collect:280,smart:1,fr:1,eject:.97,mine:.95,lzP:.9,lzGoal:[3.3,3.8],lzDef:.95}};
 if(!DIFF[opts.diff])opts.diff='pilot';
 if(opts.human!==0&&opts.human!==1)opts.human=0;
 if(!Array.isArray(opts.cvc)||!opts.cvc.every(d=>DIFF[d]))opts.cvc=['ass','rookie'];
@@ -405,7 +409,8 @@ function renderKeys(){
 const keyMsgEl=document.getElementById('keyMsg');let keyMsgT=0;
 function keyMsg(t,keep){keyMsgEl.textContent=t;clearTimeout(keyMsgT);if(!keep)keyMsgT=setTimeout(()=>keyMsgEl.textContent='',7000)}
 keysEl.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;e.stopPropagation();
-  if(state==='play'||state==='roundEnd'){keyMsg('Zum Umbelegen erst pausieren (Esc oder P)');return}
+  // online läuft das Spiel weiter: Umbelegen geht, solange das Online-Menü (Esc) offen ist
+  if((state==='play'||state==='roundEnd')&&!(online()&&!ov.hidden)){keyMsg(online()?'Zum Umbelegen erst das Menü öffnen (Esc), das Spiel läuft dabei weiter':'Zum Umbelegen erst pausieren (Esc oder P)');return}
   rebinding={k:+b.dataset.k,a:b.dataset.a};renderKeys();keyMsg(`Neue Taste für ${LABEL[rebinding.a]} von ${pname(rebinding.k)} drücken. Esc oder Klick daneben bricht ab.`,true)});
 document.addEventListener('click',()=>{if(rebinding){rebinding=null;renderKeys();keyMsg('Umbelegen abgebrochen')}});
 document.getElementById('keyReset').addEventListener('click',e=>{e.stopPropagation();rebinding=null;binds=JSON.parse(JSON.stringify(DEF));store.set('od-binds',binds);renderKeys();keyMsg('Standardbelegung wiederhergestellt');e.currentTarget.blur()});
@@ -443,6 +448,15 @@ const sfx={
     const base=rnd(520,600);[1,2.4,3.9].forEach((m,i)=>tone(t+.01,'sine',base*m,0,[.9,.6,.35][i],.16/(i+1),x));noise(t,.04,'highpass',4500,.2,x)},
   mayday(x){if(!AC)return;let t=AC.currentTime;const P=[.06,.06,.06,.18,.18,.18,.06,.06,.06];
     P.forEach((d,i)=>{tone(t,'sine',880,0,d,.09,x);noise(t,d,'bandpass',2600,.03,x,4);t+=d+(i===2||i===5?.14:.07)})},
+  // Laser: Sperre (kurzes Doppelklicken), Ladeton (steigt mit der Ladung, zuletzt Dauerton), Blitz (heller Knall, je nach Ladung)
+  lzLock(x){if(!AC)return;const t=AC.currentTime;tone(t,'square',1200,0,.04,.04,x);tone(t+.06,'square',1600,0,.05,.04,x)},
+  lzTick(x,pw,last){if(!AC)return;const t=AC.currentTime;tone(t,last?'sawtooth':'sine',500+pw*1500,0,last?.12:.05,.035+pw*.03,x)},
+  // Blitz: harter Knall mit Bass, je stärker geladen, desto tiefer und länger
+  lzShot(x,pw){if(!AC)return;const t=AC.currentTime;noise(t,.03,'highpass',2500,.5,x);tone(t,'sawtooth',1800,90,.12+pw*.35,.14+pw*.14,x);
+    tone(t,'sine',140,32,.3+pw*.6,.45+pw*.45,x);const f=noise(t,.25+pw*.5,'lowpass',2600,.4+pw*.5,x);f.frequency.exponentialRampToValueAtTime(80,t+.2+pw*.5)},
+  lzImpact(x,pw){if(!AC)return;const t=AC.currentTime+.02;tone(t,'sine',110,35,.25+pw*.5,.3+pw*.5,x);const f=noise(t,.2+pw*.6,'lowpass',1600,.35+pw*.5,x);f.frequency.exponentialRampToValueAtTime(70,t+.2+pw*.5)},
+  lzFizzle(x){if(!AC)return;const t=AC.currentTime;const f=noise(t,.5,'bandpass',3000,.3,x,2);f.frequency.exponentialRampToValueAtTime(400,t+.45);tone(t,'sawtooth',900,120,.4,.05,x)},
+  lzSiren(x,k){if(!AC)return;const t=AC.currentTime;tone(t,'square',880+k*600,0,.07,.05,x)},
   // Super-Kapsel abgeworfen: kurze Fanfare (aufsteigender Dreiklang mit Glitzern)
   fanfare(x){if(!AC)return;const t=AC.currentTime;[523,659,784,1047].forEach((f,i)=>{tone(t+i*.09,'triangle',f,0,.28,.13,x);tone(t+i*.09,'sine',f*2,0,.18,.04,x)});
     for(let i=0;i<5;i++)tone(t+.36+i*.05,'sine',rnd(2500,4200),0,.08,.03,x)},
@@ -490,7 +504,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,assist:false,assistInit:false,crashCd:0,lastBy:-1,lastByT:-99,podBy:-1,aCrash:false,burnT:0,burnA:0,crashChk:0,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
+const mkShip=i=>({i,lz:{ph:0,t:0,lost:0,aim:0,hit:false,cd:0,tick:0,chk:0,rel:false},assist:false,assistInit:false,crashCd:0,lastBy:-1,lastByT:-99,podBy:-1,aCrash:false,burnT:0,burnA:0,crashChk:0,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0,laser:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
 // Schiffe als Liste: nShips Stück (Standard 2), Nummer i = Index in ships, wins[i] = Punkte von Schiff i
 const ships=Array.from({length:nShips},(_,k)=>mkShip(k));
 const zeroWins=()=>Array(nShips).fill(0);
@@ -513,7 +527,8 @@ const FX={
   ring:(x,y,R)=>rings.push({x,y,t:0,R}),
   shake:(v,set)=>{shake=set?v:Math.max(shake,v)},
   // own: Ereignis gehört zu Schiff i (der Gast hat es für sein eigenes Schiff schon selbst vorhergesagt)
-  own:(i,...e)=>FX[e[0]](...e.slice(1))};
+  own:(i,...e)=>FX[e[0]](...e.slice(1)),
+  laser:(pts,pw,col)=>lzFlashes.push({pts,pw,col,t:0})};
 let fxQueue=[];
 function fx(...e){fxQueue.push(e)}
 // gesammelte Ereignisse abholen (leert die Liste) und abspielen
@@ -545,7 +560,7 @@ function edge(o,r,e){let b=0;
 // „Nachhelfen“: wer ein Schiff zuletzt getroffen, weggestoßen oder gerammt hat (für Punkte bei Selbstzerstörung)
 const ASSIST_T=5;
 function touch(s,by){if(by!=null&&by>=0&&by!==s.i){s.lastBy=by;s.lastByT=simT}}
-function damage(s,d,by){touch(s,by);if(d<=0||!s.alive||dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
+function damage(s,d,by){touch(s,by);if(d<=0||!s.alive)return;lzBreak(s);if(dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
 function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=vrnd(0,6.283),v=vrnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:vrnd(.5,1)*life,max:life,size,type,c,rot:vrnd(0,6),vr:vrnd(-8,8)})}}
 function destroy(s,sun,by,why){
   if(!s.alive||(dbgGod[s.i]&&why!=='__dbg'))return;s.alive=false;s.hp=0;const wasPod=s.pod;s.pod=false;fx('shake',wasPod?4:sun?8:14,1);
@@ -584,7 +599,7 @@ function step(){
     // Rettungskapsel: Doppeltipp auf die Schild-Taste (Mensch), c.eject (Gamepad L3 + R3 oder Computer)
     if(c.shield&&!s.shPrev){if(!isBot(s.i)&&simT-s.tapT<EJECT_TAP&&!s.ejectUsed){s.shPrev=true;eject(s);continue}s.tapT=simT}
     s.shPrev=!!c.shield;if(c.eject&&!s.ejectUsed){eject(s);continue}
-    s.a+=((c.right?1:0)-(c.left?1:0))*ROT*DT+s.w*DT;s.w*=SPIN_DAMP;
+    s.a+=((c.right?1:0)-(c.left?1:0))*ROT*DT*(s.lz&&s.lz.ph>0?LZ.turn:1)+s.w*DT;s.w*=SPIN_DAMP;
     const ca=Math.cos(s.a),sa=Math.sin(s.a),rS=Math.hypot(s.x-CX,s.y-CY);
     // Treibstoff: Schub verbraucht, Gleiten lädt per Sonnenenergie nach, fast leer stottert der Antrieb
     const sputter=s.fuel<.12&&hr(Math.floor(simT*14)+s.i*500)<(.12-s.fuel)*6;
@@ -604,8 +619,12 @@ function step(){
       if(s.aCrash||s.burnT>0)s.crashCd=CRASH_REFILL;else if((s.crashCd-=DT)<=0)s.aCrash=true}
     crashAssist(s);
     if(s.aShield>0)s.aShield=Math.max(0,s.aShield-DT);if(s.aAim>0){s.aAim=Math.max(0,s.aAim-DT);updateAim(s)}else s.aimSol=null;
-    let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)}s.autoSh=autoSh;
-    if(s.spawnT>0){s.spawnT-=DT;s.sh=true}
+    // Schild-Assistent: hebt den Schild vor Einschlägen und in der Hitzephase eines Lasers, der uns gesperrt hat
+    // (schwache Blitze aus der Ladephase treffen weiter). Lädt man selbst den Laser, bleibt er aus: ein Treffer kostet nur
+    // die Ladung, der eigene Schild dagegen den Schuss.
+    let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0&&!(s.lz&&s.lz.ph>=1)){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)||lzHeatOn(s)}s.autoSh=autoSh;
+    if(dbgShield[s.i]){s.sh=true;s.bat=1;s.lock=false}
+    else if(s.spawnT>0){s.spawnT-=DT;s.sh=true}
     else if((c.shield||autoSh)&&!s.lock&&s.bat>0){s.sh=true;s.bat-=DT/1.8;if(s.bat<=0){s.bat=0;s.lock=true;s.sh=false}}
     else{s.sh=false;s.bat=Math.min(1,s.bat+DT/6);if(s.lock&&s.bat>=1)s.lock=false}
     s.cd-=DT;
@@ -620,7 +639,8 @@ function step(){
     if(c.fire&&!s.firePrev){const own=bullets.filter(b=>b.o===s.i&&b.t.cluster&&!b.t.mine&&b.life>0&&!b.boom&&b.age>.2);
       if(own.length){own.forEach(b=>explode(b));detonated=true;s.cd=Math.max(s.cd,.3)}}
     s.firePrev=!!c.fire;
-    if(detonated){}
+    if(A.laser||(s.lz&&s.lz.ph>0))laserStep(s,c,A);
+    if(detonated||A.laser){}
     else if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);
       if(!opts.free){s.inv.rakete--;if(s.inv.rakete<=0){s.inv.rakete=0;s.ammo=AMMO_DEFAULT;s.lab={text:'Raketen leer',t:1.5}}}}
     else if(!A.missile&&c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
@@ -804,6 +824,7 @@ function ambientFx(){
     parts.push({x:h.qx+gx*FR_R,y:h.qy+gy*FR_R,vx:fr.vx+gx*vrnd(60,110)+vrnd(-12,12),vy:fr.vy+gy*vrnd(60,110)+vrnd(-12,12),life:vrnd(.2,.35),max:.35,size:3.2,type:'fire',c:[190,220,255]})}
 }
 function updateParts(dt){
+  for(const f of lzFlashes)f.t+=dt;if(lzFlashes.length)lzFlashes=lzFlashes.filter(f=>f.t<.35);
   for(const p of parts){p.life-=dt;
     if(p.type==='debris'){const g=grav(p.x,p.y);p.vx+=g[0]*dt;p.vy+=g[1]*dt;p.rot+=p.vr*dt;if(Math.hypot(p.x-CX,p.y-CY)<SUN_R)p.life=0}
     else if(p.type!=='spark'){p.vx*=.97;p.vy*=.97}
@@ -814,7 +835,7 @@ function updateParts(dt){
   for(const s of ships){
     // Anzeige-Ringe: dezent, hell bei Treffer, Schild, Sperre oder wenig Hülle
     const tg=(s.sh||s.hp<30||s.fuel<.25||s.fuelLock)?.45:(s.lock||(s.fuel<1&&Math.hypot(s.x-CX,s.y-CY)<190))?.3:.15;s.gl=s.gl>tg?Math.max(tg,s.gl-dt*.5):tg;
-    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=vrnd(.15,.6);burst(s.x+vrnd(-6,6),s.y+vrnd(-6,6),vrnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
+    if(s.alive&&s.hp<25&&(s.sparkT-=dt)<=0){s.sparkT=.15+.45*((s.i*.618+simT*7.31)%1);burst(s.x+vrnd(-6,6),s.y+vrnd(-6,6),vrnd(3,7)|0,'spark',[255,220,160],120,.3,1,s.vx,s.vy)}}
   for(const s of ships){if(s.alive&&s.hp<45&&(s.smokeT-=dt)<=0){s.smokeT=s.hp<20?.04:.1;parts.push({x:s.x+vrnd(-4,4),y:s.y+vrnd(-4,4),vx:s.vx*.4+vrnd(-15,15),vy:s.vy*.4+vrnd(-15,15),life:1,max:1,size:5,type:'smoke',c:COL[s.i]})}}
   if(msg&&(msg.t-=dt)<=0)msg=null;
   for(const s of ships)if(s.lab&&(s.lab.t-=dt)<=0)s.lab=null;
@@ -825,6 +846,7 @@ function updateParts(dt){
    Ziel-Assistent: Die Kanone korrigiert Schüsse innerhalb von ±20° auf die berechnete Bahn zum Gegner; Zielmarkierung zeigt die Richtung. */
 const BUFF={aShield:{t:20,name:'Schild-Assistent'},aAim:{t:30,name:'Ziel-Assistent'}},AIM_CONE=.35;
 // kürzeste Zeit bis zu einem Einschlag (ohne Würfeln/Verzögerung: das ist der Reflex des Automaten)
+const lzHeatOn=s=>ships.some(o=>o!==s&&o.alive&&!o.pod&&o.lz&&o.lz.ph===3&&o.lz.hit&&foe(o)===s);
 function threatTime(s){
   let tmin=9;const chk=(dx,dy,rvx,rvy,R)=>{const rv2=rvx*rvx+rvy*rvy;if(rv2<100)return;const t=-(dx*rvx+dy*rvy)/rv2;if(t<0||t>.8)return;const mx=dx+rvx*t,my=dy+rvy*t;if(mx*mx+my*my<R*R)tmin=Math.min(tmin,t)};
   for(const b of bullets){if(b.life<=0||(b.o===s.i&&(b.age<.35||b.t.mine||b.esc)))continue;chk(b.x-s.x,b.y-s.y,b.vx-s.vx,b.vy-s.vy,SHIP_R+(b.t.blast?b.t.blast.R*.6:8))}
@@ -846,6 +868,106 @@ function crashAssist(s){
   if(!p.dead)return;
   s.aCrash=false;s.burnT=CRASH_BURN;s.lab={text:'Notschub!',t:1.4};s.gl=.55;
   fx('sfx','notschub',s.x);fx('burst',s.x,s.y,18,'fire',[210,160,255],140,.4,4,s.vx,s.vy);
+}
+/* ---------- Laser (Proof-of-Concept) ----------
+   Feuer halten: Zielstrahl (von der Schwerkraft gebogen) mit eigener Nachführung innerhalb ±tol um die Nase. Trifft er
+   acqT s ununterbrochen (Aussetzer bis grace s verziehen), ist das Ziel gesperrt; danach lädt er chargeT s (Schaden dmgLock
+   bis dmgFull, langsam: k²), dann Hitzephase heatT s (Schaden springt auf dmgHot, dann dmgHot + (dmgHeat-dmgHot)·h²).
+   Ernsthaften Schaden macht nur die Hitzephase; der schnelle Blitz dient vor allem als Unterbrecher (jeder Treffer wirft zurück). Loslassen ab der Sperre = Blitz.
+   Ziel verloren nach der Sperre = verpufft (Schuss weg). Hitzephase vorbei = Laser explodiert am eigenen Schiff.
+   Der Blitz wird sofort berechnet; Schild spiegelt ihn mit reflect-facher Wucht. Erfasst werden nur gegnerische Schiffe,
+   nur die Sonne blockt. Alles läuft beim Host, der Zustand steht in s.lz (für Gast und Computer-Gegner später). */
+const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,graceLock:.3,chargeT:2.5,heatT:1.5,dmgLock:5,dmgFull:25,dmgHot:40,dmgHeat:120,pushRef:60,cool:1.5,turn:.5,
+  c:600,step:6,maxLen:2000,push:120,spin:1.2,overDmg:40,overPush:150,overCool:3,reflect:.5};
+let lzFlashes=[];
+const lzPower=lz=>lz.ph===2?LZ.dmgLock+(LZ.dmgFull-LZ.dmgLock)*Math.min(1,lz.t/LZ.chargeT)**2:lz.ph===3?LZ.dmgHot+(LZ.dmgHeat-LZ.dmgHot)*Math.min(1,lz.t/LZ.heatT)**2:0;
+// Lichtstrahl als sehr schnelles Teilchen (Geschwindigkeit LZ.c) unter der Schwerkraft; endet an Sonne oder Rand.
+// hitFn(x,y) liefert ein getroffenes Objekt oder null. Ergebnis: Punkte, Treffer, Richtung am Ende, nächste Annäherung an near
+function lzTrace(x,y,a,hitFn,near){
+  let vx=Math.cos(a)*LZ.c,vy=Math.sin(a)*LZ.c;const h=LZ.step/LZ.c,pts=[x,y];let L=0,hit=null,dmin=1e9;
+  while(L<LZ.maxLen){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;const v=Math.hypot(vx,vy);vx*=LZ.c/v;vy*=LZ.c/v;x+=vx*h;y+=vy*h;L+=LZ.step;
+    if(near){const d=Math.hypot(near.x-x,near.y-y);if(d<dmin)dmin=d}
+    if((x-CX)**2+(y-CY)**2<SUN_R*SUN_R){pts.push(x,y);return{pts,hit:null,sun:true,x,y,vx,vy,dmin}}
+    if(x<0||x>W||y<0||y>H){pts.push(x,y);break}
+    if(hitFn){hit=hitFn(x,y);if(hit){pts.push(x,y);return{pts,hit,x,y,vx,vy,dmin}}}
+    if(pts.length<4||L%(LZ.step*4)<LZ.step)pts.push(x,y)}
+  return{pts,hit:null,x,y,vx,vy,dmin};
+}
+const lzRad=t=>t.pod?POD_R+2:t.sh?SHIELD_R:SHIP_R+2;
+// beste Richtung innerhalb der Toleranz, die das Ziel trifft (erst nahe der letzten, sonst grob suchen)
+function lzAim(s,t){
+  const tol=LZ.tol*(s.aAim>0?2:1),R=lzRad(t),miss=a=>lzTrace(s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,a,null,t).dmin;
+  let best=null,bm=1e9;const tryA=a=>{if(Math.abs(angDiff(a,s.a))>tol)return;const m=miss(a);if(m<bm){bm=m;best=a}};
+  if(s.lz.hit)for(let k=-3;k<=3;k++)tryA(s.lz.aim+k*.01);
+  if(bm>=R)for(let k=-12;k<=12;k++)tryA(s.a+k*tol/12);
+  if(best!=null&&bm<R){for(const st of [.006,.002,.0007]){const a0=best;for(let k=-3;k<=3;k++)tryA(a0+k*st)}}
+  return{a:best==null?s.a:best,hit:bm<R}; // zielt auf die Mitte, hält die Sperre aber, solange der Strahl das Ziel trifft
+}
+function lzReset(s,cd){Object.assign(s.lz,{ph:0,t:0,lost:0,hit:false});if(cd)s.lz.cd=cd}
+function lzSpend(s){if(!opts.free){s.inv.laser=Math.max(0,s.inv.laser-1);if(s.inv.laser<=0){s.ammo=AMMO_DEFAULT;s.lab={text:'Laser leer',t:1.5}}}}
+function laserStep(s,c,A){
+  const lz=s.lz;lz.cd-=DT;const t=foe(s);
+  // Waffe gewechselt oder Schild hoch: vor der Sperre einfach abbrechen, danach verpufft die Ladung
+  if(lz.ph>0&&(!A.laser||s.sh)){if(lz.ph>=2){lzSpend(s);fx('sfx','fizzle',s.x)}lzReset(s,.3);return}
+  if(!A.laser)return;
+  if(!c.fire)lz.rel=false; // nach Überhitzen oder Verpuffen erst loslassen
+  const hold=c.fire&&!lz.rel&&lz.cd<=0&&(opts.free||s.inv.laser>0)&&t&&t.alive;
+  if(!hold){if(lz.ph>=2)lzFire(s,t);else if(lz.ph===1)lzReset(s);return}
+  if(lz.ph===0){lz.ph=1;lz.t=0;lz.lost=0;lz.aim=s.a;lz.chk=0}
+  if((lz.chk-=DT)<=0){lz.chk=1/30;const r=lzAim(s,t);lz.aim=r.a;lz.hit=r.hit}
+  if(lz.hit)lz.lost=0;else if((lz.lost+=DT)>(lz.ph>=2?LZ.graceLock:LZ.grace)){
+    if(lz.ph>=2){lzSpend(s);fx('sfx','lzFizzle',s.x);fx('burst',s.x,s.y,26,'spark',[255,160,190],200,.4,1,s.vx,s.vy);fx('burst',s.x,s.y,8,'smoke',[200,150,170],40,1,6);
+      s.lab={text:'Ziel verloren',t:1.2};lzReset(s,.5);lz.rel=true}else{lz.t=0}
+    return}
+  lz.t+=DT;
+  if(lz.ph===1&&lz.t>=LZ.acqT){lz.ph=2;lz.t=0;fx('sfx','lzLock',s.x)}
+  else if(lz.ph===2&&lz.t>=LZ.chargeT){lz.ph=3;lz.t=0}
+  else if(lz.ph===3&&lz.t>=LZ.heatT){ // überhitzt: der Laser explodiert am eigenen Schiff
+    lzSpend(s);lzReset(s,LZ.overCool);lz.rel=true;const a=rnd(0,6.283);s.vx+=Math.cos(a)*LZ.overPush;s.vy+=Math.sin(a)*LZ.overPush;s.w+=rnd(-1,1)*SPIN_KICK*3;
+    fx('burst',s.x,s.y,50,'fire',[255,110,80],190,.7,7,s.vx,s.vy);fx('burst',s.x,s.y,50,'spark',[255,200,180],340,.5,1,s.vx,s.vy);fx('burst',s.x,s.y,14,'smoke',[150,110,110],60,1.6,10);
+    fx('ring',s.x,s.y,70);fx('shake',13);fx('sfx','blast',s.x);fx('sfx','boom',s.x);s.lab={text:'Laser überhitzt!',t:2};
+    damage(s,LZ.overDmg,s.i);return}
+  // Töne: Ladeton beim Schützen (steigt), Warnton beim Ziel (schneller mit der Ladung)
+  if(lz.ph>=2&&(lz.tick-=DT)<=0){const pw=lzPower(lz)/LZ.dmgHeat;lz.tick=Math.max(.05,.28-pw*.23);
+    if(lz.ph===3){const k=lz.t/LZ.heatT;lz.tick=Math.max(.04,.16-k*.12);fx('sfx','lzSiren',s.x,k)}else fx('sfx','lzTick',s.x,pw,false);fx('sfx','warn',t.x)}
+}
+function lzFire(s,t){
+  const lz=s.lz,pw=lzPower(lz),fresh=lzAim(s,t),a=fresh.hit?fresh.a:lz.aim;lzSpend(s);lzReset(s,LZ.cool); // Richtung im Moment des Loslassens
+  const enemy=(x,y)=>{for(const o of ships)if(o!==s&&o.alive&&Math.hypot(o.x-x,o.y-y)<lzRad(o))return o;return null};
+  const r=lzTrace(s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,a,enemy);
+  const q=pw/LZ.dmgHeat;fx('laser',r.pts.map(v=>Math.round(v)),q,COL[s.i]);fx('sfx','lzShot',s.x,q);fx('shake',3+q*12);
+  fx('burst',s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,8+q*20|0,'spark',[255,230,240],180,.3,1,s.vx,s.vy);
+  if(r.hit)lzHit(r.hit,pw,s.i,r);
+}
+// Spiegelung am Schild (Einfallswinkel = Ausfallswinkel): Startpunkt außerhalb des Schilds, neue Richtung, Normale.
+// Gemeinsam für Blitz und Zielstrahl, damit der Zielstrahl genau zeigt, wohin der Blitz zurückgeworfen würde.
+function lzMirror(o,r){
+  const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,dl=Math.hypot(r.x-o.x,r.y-o.y)||1,nx=(r.x-o.x)/dl,ny=(r.y-o.y)/dl,d=ux*nx+uy*ny;
+  return {a:Math.atan2(uy-2*d*ny,ux-2*d*nx),nx,ny,sx:o.x+nx*(SHIELD_R+3),sy:o.y+ny*(SHIELD_R+3),
+    r:lzTrace(o.x+nx*(SHIELD_R+3),o.y+ny*(SHIELD_R+3),Math.atan2(uy-2*d*ny,ux-2*d*nx),(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null})};
+}
+// Treffer: Schaden und Stoß; am Schild wird der Strahl mit halber Wucht gespiegelt und kann den Schützen treffen
+// Jeder Treffer (Geschoss, Druckwelle, Rakete, Rammen, Laserblitz) wirft den Laser auf Anfang zurück: Sperre und Ladung
+// sind weg, der Schuss aus der Kapsel bleibt. Wer weiter Feuer hält, erfasst sofort neu. (Laser-Duell: wer zuerst schießt, gewinnt)
+function lzBreak(o){const lz=o.lz;if(!lz||lz.ph<1)return;
+  if(lz.ph>=2){fx('sfx','fizzle',o.x);fx('burst',o.x,o.y,12,'spark',[255,160,190],160,.3,1,o.vx,o.vy);if(!o.lab||o.lab.t<=0)o.lab={text:'Erfassung verloren',t:1.2}}
+  lzReset(o)}
+function lzHit(o,pw,by,r,refl){
+  const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,f=pw/LZ.pushRef;
+  if(o.sh&&!o.pod){
+    const M=lzMirror(o,r),nx=M.nx,ny=M.ny;
+    fx('ripple',o.i,Math.atan2(ny,nx));fx('burst',r.x,r.y,20,'spark',[255,220,240],260,.35,1);fx('sfx','clink',r.x,400);touch(o,by);
+    const back=pw*LZ.reflect,r2=M.r;
+    // gespiegelter Blitz kräftig gezeichnet (fast wie der ankommende), damit man sieht, wohin er geht
+    fx('laser',r2.pts.map(v=>Math.round(v)),Math.max(back,pw*.8)/LZ.dmgHeat,COL[o.i]);
+    if(r2.hit&&!(r2.hit.sh&&!r2.hit.pod))lzHit(r2.hit,back,o.i,r2,by); // ein zweiter Schild schluckt den Rest
+    return}
+  if(o.pod){podHit(o,pw/12,by,ux*f*60,uy*f*60);return}
+  touch(o,by);o.vx+=ux*LZ.push*f;o.vy+=uy*LZ.push*f;o.w+=rnd(-1,1)*SPIN_KICK*LZ.spin*f;
+  fx('burst',r.x,r.y,20+pw/2|0,'spark',[255,220,235],220+pw*3,.5,1,o.vx,o.vy);fx('burst',r.x,r.y,10+pw/4|0,'fire',[255,110,170],100+pw,.55,4+f*3,o.vx,o.vy);
+  fx('ring',r.x,r.y,20+pw*.6);fx('ring',o.x,o.y,30+pw*.5);fx('sfx','lzImpact',r.x,pw/LZ.dmgHeat);
+  if(refl===o.i)o.lab={text:'Eigener Blitz zurück!',t:1.6};
+  damage(o,pw,by);
 }
 // Ziel-Assistent: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
 function updateAim(s){
@@ -962,7 +1084,7 @@ function eject(s){
   // Kapsel auf eine Kreisbahn um die Sonne im bisherigen Drehsinn, etwas nach außen versetzt (mindestens 130 px Abstand)
   const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1,r2=Math.max(r+14,130),v=Math.sqrt(GM/r2);
   s.x=CX+rx*r2;s.y=CY+ry*r2;s.vx=-ry*sg*v;s.vy=rx*sg*v;
-  Object.assign(s,{pod:true,podBy:-1,o2:POD_O2,sh:false,thr:false,w:0,ejectUsed:true,drone:null,beepT:0,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},ammo:AMMO_DEFAULT});
+  Object.assign(s,{pod:true,podBy:-1,o2:POD_O2,sh:false,thr:false,w:0,ejectUsed:true,drone:null,beepT:0,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0,laser:0},ammo:AMMO_DEFAULT});
   fx('burst',s.x,s.y,16,'fire',[255,230,180],120,.4,3);fx('sfx','ejectS',s.x);msg={text:`${pname(s.i)} steigt aus`,t:1.6};
   if(!fr)spawnFreighter();
 }
@@ -1030,6 +1152,7 @@ const CAPS={
   aShield:{name:'Schild-Assistent',     cat:'spezial',col:[180,140,255],w:6},
   aAim:   {name:'Ziel-Assistent',       cat:'spezial',col:[220,120,255],w:6},
   aCrash: {name:'Crash-Assistent',      cat:'spezial',col:[150,120,255],w:6},
+  laser:  {name:'Laser',                cat:'waffe',     col:[255,70,120], w:10}, // etwas seltener als Streubomben und Minen
   // Super-Kapseln: je eine Kategorie auf einmal, sehr selten (SUPER_P), goldener Doppelrahmen, Stern in der Mitte
   superW: {name:'Super-Waffe',          cat:'waffe',     col:[255,95,115], w:0,sup:1},
   superV: {name:'Super-Versorgung',     cat:'versorgung',col:[110,240,140],w:0,sup:1},
@@ -1188,7 +1311,12 @@ function drawBuffs(s,T){
     ctx.beginPath();ctx.arc(s.x,s.y,SHIELD_R+4,0,7);ctx.stroke();ctx.setLineDash([])}
   const bl=blink(s.aAim);
   // Ziel-Assistent: Markierung in Richtung der berechneten Schussbahn; hell, wenn die Kanone sie erreicht (innerhalb ±20°)
-  if(s.aAim>0&&s.aimSol){const ok=Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE,a=s.aimSol.a;
+  if(s.aAim>0&&AMMO[s.ammo].laser&&s.alive&&!s.pod&&s.lz&&s.lz.ph===0){const t=foe(s);
+    // Laser: zeigt den (gebogenen) Strahl, den eine Erfassung jetzt nehmen würde; hell, wenn er das Ziel trifft
+    if(t&&t.alive){const A=lzAim(s,t),r=lzTrace(s.x+Math.cos(A.a)*14,s.y+Math.sin(A.a)*14,A.a,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
+      ctx.setLineDash([3,6]);ctx.lineDashOffset=-T*20;ctx.lineWidth=A.hit?1.4:1;ctx.strokeStyle=`rgba(225,150,255,${(A.hit?.75:.25)*bl})`;
+      ctx.beginPath();for(let i=0;i<r.pts.length;i+=2)i?ctx.lineTo(r.pts[i],r.pts[i+1]):ctx.moveTo(r.pts[i],r.pts[i+1]);ctx.stroke();ctx.setLineDash([])}}
+  else if(s.aAim>0&&s.aimSol&&!AMMO[s.ammo].laser){const ok=Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE,a=s.aimSol.a;
     ctx.strokeStyle=`rgba(225,150,255,${(ok?.95:.35)*bl})`;ctx.lineWidth=ok?2:1.3;ctx.beginPath();
     ctx.moveTo(s.x+Math.cos(a)*38,s.y+Math.sin(a)*38);ctx.lineTo(s.x+Math.cos(a)*52,s.y+Math.sin(a)*52);ctx.stroke();
     const tx=s.x+Math.cos(a)*56,ty=s.y+Math.sin(a)*56,n=-Math.sin(a),m=Math.cos(a);
@@ -1307,6 +1435,7 @@ function glyph(kind,c){
   else if(kind==='fuel'){ctx.moveTo(0,-4.2);ctx.quadraticCurveTo(3.8,.6,0,3.8);ctx.quadraticCurveTo(-3.8,.6,0,-4.2);ctx.fill()}
   else if(kind==='aShield'){ctx.arc(0,0,3.6,Math.PI*1.1,Math.PI*1.9);ctx.lineWidth=1.6;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(-1.6,2.2);ctx.lineTo(.4,1.6);ctx.lineTo(-.6,4.2);ctx.lineWidth=1.2;ctx.stroke()}
   else if(kind==='superW'||kind==='superV'||kind==='superA'){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.1:4.8;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill()}
+  else if(kind==='laser'){ctx.lineWidth=1.4;ctx.moveTo(-4.5,3);ctx.quadraticCurveTo(0,-4,4.5,3);ctx.stroke();ctx.beginPath();ctx.arc(-4.5,3,1.6,0,7);ctx.fill()}
   else if(kind==='aCrash'){ctx.lineWidth=1.5;ctx.moveTo(0,4.2);ctx.lineTo(0,-3);ctx.moveTo(-3,-.6);ctx.lineTo(0,-4.2);ctx.lineTo(3,-.6);ctx.stroke();ctx.beginPath();ctx.arc(0,4.6,1.4,0,7);ctx.fill()}
   else if(kind==='aAim'){ctx.arc(0,0,3.2,0,7);ctx.lineWidth=1.3;ctx.stroke();ctx.beginPath();ctx.moveTo(0,-4.8);ctx.lineTo(0,-2);ctx.moveTo(0,4.8);ctx.lineTo(0,2);ctx.moveTo(-4.8,0);ctx.lineTo(-2,0);ctx.moveTo(4.8,0);ctx.lineTo(2,0);ctx.stroke()}
   else if(kind==='mine'){ctx.arc(0,0,2.4,0,7);ctx.fill();ctx.beginPath();for(let i=0;i<4;i++){const a=i/4*6.2832+.785;ctx.moveTo(Math.cos(a)*2.4,Math.sin(a)*2.4);ctx.lineTo(Math.cos(a)*4.8,Math.sin(a)*4.8)}ctx.lineWidth=1.5;ctx.stroke()}
@@ -1406,6 +1535,68 @@ function drawPod(s,T){
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,POD_R,0,7);ctx.fill();
   ctx.strokeStyle=rgba(c,1);ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(s.x,s.y,POD_R-1.6,Math.PI*.15,Math.PI*.85);ctx.stroke();
   if(Math.sin(T*8)>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(c,.95);ctx.beginPath();ctx.arc(s.x,s.y-POD_R-2,1.8,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
+}
+// Strahl auf einen Anteil seiner Länge kürzen (für den Kontaktpunkt im Laser-Duell)
+function lzCut(pts,f){let L=0;for(let i=2;i<pts.length;i+=2)L+=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1]);
+  let want=L*f;const out=[pts[0],pts[1]];
+  for(let i=2;i<pts.length;i+=2){const d=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1]);
+    if(d>=want){const k=d?want/d:0,x=pts[i-2]+(pts[i]-pts[i-2])*k,y=pts[i-1]+(pts[i+1]-pts[i-1])*k;out.push(x,y);return{pts:out,x,y}}
+    want-=d;out.push(pts[i],pts[i+1])}
+  return{pts:out,x:pts[pts.length-2],y:pts[pts.length-1]}}
+function drawLasers(T){
+  const path=pts=>{ctx.beginPath();for(let i=0;i<pts.length;i+=2)i?ctx.lineTo(pts[i],pts[i+1]):ctx.moveTo(pts[i],pts[i+1])};
+  // Zielstrahl, Sperre und Ladung (aus dem Zustand am Schiff, läuft so auch beim Gast)
+  for(const s of ships){const lz=s.lz;if(!s.alive||s.pod||!lz||lz.ph<1)continue;const t=foe(s);if(!t)continue;
+    // Gast: der eigene Strahl wird aus der vorhergesagten Nase neu gezielt (sonst hinkt er der Drehung hinterher)
+    let aim=lz.aim;if(net.role==='guest'&&s.i===net.slot&&opts.pred!==false){const A=lzAim(s,t);aim=A.hit?A.a:s.a}
+    const r=lzTrace(s.x+Math.cos(aim)*14,s.y+Math.sin(aim)*14,aim,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
+    const pw=lzPower(lz)/LZ.dmgHeat,h=lz.ph===3?lz.t/LZ.heatT:0,last=lz.ph===3&&lz.t>LZ.heatT-.3,fl=lz.ph===3?(.55+.45*Math.sin(T*(25+h*50))):(.85+.15*Math.sin(T*9));
+    // Farbe des Schützen; beim Erfassen blasser, in der Hitzephase zunehmend rot (Warnsignal)
+    const oc=COL[s.i%COL.length],mixc=(a,b,k)=>a.map((v,j)=>v+(b[j]-v)*k|0);
+    const col=lz.ph===1?mixc(oc,[230,235,255],.45):lz.ph===2?oc:mixc(oc,[255,50,40],.35+.65*h);
+    // Laser-Duell: beide erfassen sich gegenseitig, die Strahlen treffen sich an einem Kontaktpunkt,
+    // der zu dem wandert, der weniger geladen hat
+    const tl=t.lz,duel=r.hit&&tl&&tl.ph>=1&&tl.hit&&t.alive&&!t.pod&&foe(t)===s;let pts=r.pts,cp=null;
+    if(duel){const f=Math.min(.85,Math.max(.15,.5+.4*(lzPower(lz)-lzPower(tl))/LZ.dmgHeat));const cut=lzCut(r.pts,f);pts=cut.pts;cp=cut}
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';path(pts);
+    // Leuchten außen, heller Kern innen
+    ctx.strokeStyle=rgba(col,(lz.ph===1?.08:.2+pw*.35)*fl);ctx.lineWidth=lz.ph===1?4:5+pw*10;ctx.stroke();
+    ctx.strokeStyle=rgba(col,(lz.ph===1?.4:.7+pw*.3)*fl);ctx.lineWidth=lz.ph===1?1.2:1.4+pw*2.5;ctx.stroke();
+    if(lz.ph>=2){ctx.strokeStyle=`rgba(255,250,255,${(.3+pw*.5)*fl})`;ctx.lineWidth=.8+pw;ctx.stroke()}
+    if(cp&&s.i<t.i){const q=.6+.4*Math.sin(T*40),g=ctx.createRadialGradient(cp.x,cp.y,1,cp.x,cp.y,16);
+      g.addColorStop(0,`rgba(255,255,255,${.8*q})`);g.addColorStop(1,'rgba(255,200,240,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cp.x,cp.y,16,0,7);ctx.fill();
+      for(let k=0;k<2;k++)if(vrand()<.8)parts.push({x:cp.x,y:cp.y,vx:vrnd(-140,140),vy:vrnd(-140,140),life:.25,max:.25,size:1,type:'spark',c:[255,235,250]})}
+    // Schild im Weg: der Zielstrahl wird schon jetzt sichtbar gespiegelt (schwächer), zeigt also, wohin der Blitz ginge
+    if(r.hit&&t.sh&&!t.pod){const M=lzMirror(t,r);path(M.r.pts);
+      ctx.strokeStyle=rgba(col,(lz.ph===1?.05:.1+pw*.2)*fl);ctx.lineWidth=lz.ph===1?3:3+pw*6;ctx.stroke();
+      ctx.strokeStyle=rgba(col,(lz.ph===1?.22:.35+pw*.2)*fl);ctx.lineWidth=lz.ph===1?1:1+pw*1.5;ctx.stroke()}
+    if(r.hit&&t.sh&&vrand()<.6)parts.push({x:r.x,y:r.y,vx:t.vx+vrnd(-90,90),vy:t.vy+vrnd(-90,90),life:.25,max:.25,size:1,type:'spark',c:[230,240,255]});
+    // Ring um das Ziel: zieht sich beim Erfassen zusammen, füllt sich beim Laden
+    if(lz.hit||lz.ph>=2){const q=lz.ph===1?lz.t/LZ.acqT:1,R=24+22*(1-q);
+      ctx.strokeStyle=rgba(col,.8*fl);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(t.x,t.y,R,0,7);ctx.stroke();
+      if(lz.ph>=2){const f=lz.ph===2?lz.t/LZ.chargeT:1;ctx.lineWidth=3;ctx.beginPath();ctx.arc(t.x,t.y,R+4,-Math.PI/2,-Math.PI/2+f*6.283);ctx.stroke()}}
+    // Hitze: Schiff glüht rot, sprüht Funken und raucht, zuletzt grelles Pulsieren
+    if(lz.ph===3){const g=ctx.createRadialGradient(s.x,s.y,4,s.x,s.y,26+h*14);g.addColorStop(0,`rgba(255,80,40,${(.25+h*.45)*fl})`);g.addColorStop(1,'rgba(255,40,20,0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,26+h*14,0,7);ctx.fill();
+      if(vrand()<.3+h*.6)parts.push({x:s.x+vrnd(-6,6),y:s.y+vrnd(-6,6),vx:s.vx+vrnd(-120,120),vy:s.vy+vrnd(-120,120),life:.3,max:.3,size:1,type:'spark',c:[255,200,150]});
+      if(vrand()<.4+h*.5)parts.push({x:s.x+vrnd(-5,5),y:s.y+vrnd(-5,5),vx:s.vx*.3+vrnd(-25,25),vy:s.vy*.3+vrnd(-25,25),life:.8,max:.8,size:4+h*4,type:'smoke',c:[200,110,100]});
+      if(last){ctx.fillStyle=`rgba(255,240,220,${.35*fl})`;ctx.beginPath();ctx.arc(s.x,s.y,16,0,7);ctx.fill()}
+      shake=Math.max(shake,h*3)}
+    ctx.restore()}
+  // Blitze: breites farbiges Leuchten, greller Kern, zuckende Entladungsbögen, Nachglühen
+  for(const f of lzFlashes){const k=Math.max(0,1-f.t/.35),k2=k*k;if(k<=0)continue;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+    const pw=f.pw,c=[255,90,170];path(f.pts);
+    ctx.strokeStyle=rgba(f.col,.18*k);ctx.lineWidth=10+pw*40;ctx.stroke();
+    ctx.strokeStyle=rgba(c,.5*k);ctx.lineWidth=4+pw*16;ctx.stroke();
+    ctx.strokeStyle=`rgba(255,255,255,${k})`;ctx.lineWidth=(2+pw*6)*(.4+.6*k2);ctx.stroke();
+    // Entladungsbögen: zufällig zur Seite versetzt, nur am Anfang
+    if(f.t<.18)for(let n=0;n<2+pw*3;n++){ctx.beginPath();const P=f.pts,j=6+pw*16;
+      for(let i=0;i<P.length;i+=2){const x=P[i]+vrnd(-j,j),y=P[i+1]+vrnd(-j,j);i?ctx.lineTo(x,y):ctx.moveTo(P[0],P[1])}
+      ctx.strokeStyle=`rgba(255,210,240,${.6*k})`;ctx.lineWidth=1;ctx.stroke()}
+    ctx.restore()}
+  // kurzer Bildschirmblitz bei starken Blitzen
+  const big=lzFlashes.reduce((m,f)=>f.t<.08?Math.max(m,f.pw*(1-f.t/.08)):m,0);
+  if(big>.15){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=`rgba(255,230,245,${big*.22})`;ctx.fillRect(0,0,cv.width,cv.height);ctx.restore()}
 }
 function drawEscorts(T){
   for(const e of escorts){const c=COL[e.o],cc=c.map(v=>Math.min(255,v*.6+110)|0);ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);
@@ -1507,7 +1698,7 @@ function draw(){
   for(const r of rings){const q=r.t/.4;ctx.globalCompositeOperation='lighter';
     if(q<.25){ctx.fillStyle=`rgba(255,220,170,${.35*(1-q*4)})`;ctx.beginPath();ctx.arc(r.x,r.y,r.R*.6,0,7);ctx.fill()}
     ctx.strokeStyle=`rgba(255,235,210,${.85*(1-q)})`;ctx.lineWidth=4*(1-q)+1;ctx.beginPath();ctx.arc(r.x,r.y,r.R*(.15+.95*q),0,7);ctx.stroke();ctx.globalCompositeOperation='source-over'}
-  drawFreighter(T);drawCaps(T);drawMissiles(T);drawRescue(T);drawEscorts(T);
+  drawFreighter(T);drawCaps(T);drawMissiles(T);drawRescue(T);drawEscorts(T);drawLasers(T);
   for(const s of ships)if(s.alive&&!s.pod)drawBuffs(s,T);
   for(const s of ships)if(s.alive){if(s.pod)drawPod(s,T);else{drawShip(s,T);drawStatus(s,T)}}
   ctx.font='600 15px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -1600,7 +1791,11 @@ function pickCapsule(s,D){
   return{ang,dmin:best.dmin};
 }
 // Munitionswahl je nach Lage (nur was vorhanden ist)
+const AMMO_LASER=AMMO.findIndex(a=>a.laser);
 function chooseAmmo(s,e,D){
+  if(s.lz&&s.lz.ph>0)return AMMO_LASER; // nicht mitten im Erfassen/Laden wechseln
+  {const B=bot(s.i),dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999;
+    if(hasAmmo(s,AMMO_LASER)&&e.alive&&!e.pod&&dist>180&&dist<750&&B.lzOK)return AMMO_LASER}
   const B=bot(s.i);
   if(!D.smart)return AMMO_DEFAULT;
   const dist=e.alive?Math.hypot(e.x-s.x,e.y-s.y):999,er=e.alive?Math.hypot(e.x-CX,e.y-CY):999;
@@ -1641,6 +1836,7 @@ function botInput(s,e){
     else{B.wantEject=false;if(simT-(B.lastDoom||-9)>2)B.ejRoll=null}
     B.fireOK=Math.random()<D.fireP;
     if(simT>(B.mineRollT||0)){B.mineRollT=simT+2;B.mineOK=Math.random()<(D.mine||0)}
+    if(simT>(B.lzRollT||0)){B.lzRollT=simT+4;B.lzOK=Math.random()<(D.lzP||0)}
     B.want=chooseAmmo(s,e,D);
     B.aim=null;B.miss=1e9;
     if(e.alive){const A=aimAt(s,path(e.x,e.y,e.vx,e.vy,150,1/60));B.aim=A.a+rnd(-1,1)*D.err;B.miss=A.m;B.atFr=false}
@@ -1650,10 +1846,30 @@ function botInput(s,e){
     B.goal=D.collect&&!B.danger?pickCapsule(s,D):null;
   }
   let target=B.aim;
+  if(AMMO[s.ammo].laser&&e.alive&&!B.danger)target=s.lz.ph>0&&s.lz.hit?s.lz.aim:Math.atan2(e.y-s.y,e.x-s.x);
   const t=incoming(s,D),canShield=!s.lock&&s.bat>0;
   // Schild: rechtzeitig vor dem Einschlag an, danach wieder aus, damit der Akku lädt
   if(canShield&&(t<.3||(B.shieldOn&&t<.5)))c.shield=true;
+  // Laser-Abwehr: wer erfasst wird, rät den Moment des Blitzes. Gute Piloten halten den Schild in der Hitzephase oben
+  // (dort lohnt sich das Pokern, der Akku reicht für die ganzen 1,5 s), schwächere raten einen Zeitpunkt.
+  // Während des Erfassens versuchen sie, quer auszuweichen, um die Sperre gar nicht erst zuzulassen.
+  let lzEvade=false;
+  for(const o of ships){if(o===s||!o.alive||o.pod||!o.lz||o.lz.ph<1||!o.lz.hit||foe(o)!==s)continue;const L=o.lz;
+    if(L.ph===1){if(B.lzEv==null)B.lzEv=Math.random()<D.lzDef*.6;lzEvade=B.lzEv&&s.fuel>.3;continue}
+    B.lzEv=null;const since=L.ph===2?L.t:LZ.chargeT+L.t;
+    if(B.lzLockOf!==o.i||since<(B.lzSince||0)){B.lzLockOf=o.i;B.lzRead=Math.random()<D.lzDef;
+      // wer den Moment nicht liest, rät; geschickte Piloten raten näher an der Hitzephase und halten länger
+      B.lzGuess=(1-D.lzDef)*rnd(.3,LZ.chargeT+1.2)+D.lzDef*rnd(LZ.chargeT-.3,LZ.chargeT+.5);B.lzWin=1+D.lzDef*.6}
+    B.lzSince=since;
+    const up=B.lzRead?since>LZ.chargeT-.1:(since>B.lzGuess&&since<B.lzGuess+B.lzWin);
+    if(up&&canShield)c.shield=true}
+  if(!ships.some(o=>o!==s&&o.alive&&o.lz&&o.lz.ph>=2&&foe(o)===s)){B.lzLockOf=null;B.lzSince=0}
   B.shieldOn=c.shield;
+  if(lzEvade&&!B.danger&&!c.shield&&e.alive){
+    // quer zur Linie zum Angreifer ausweichen
+    const ax=e.x-s.x,ay=e.y-s.y,sg=(ax*s.vy-ay*s.vx)>=0?1:-1;const want=Math.atan2(ax*sg,-ay*sg);
+    const d=angDiff(want,s.a);if(d>.03)c.right=true;else if(d<-.03)c.left=true;if(Math.abs(d)<.5)c.thrust=true;
+    B.ammoHeld=false;return c}
   if(B.danger){
     // Notmanöver: Schub quer zur Sonne (im bisherigen Drehsinn) und etwas nach außen hebt den sonnennächsten Punkt der Bahn
     const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1;
@@ -1682,6 +1898,17 @@ function botInput(s,e){
   }else if(!B.danger&&!c.shield&&B.aim!=null&&B.fireOK&&!tooClose&&B.miss<tol&&Math.abs(angDiff(B.aim,s.a))<D.tol)c.fire=true;
   // Fernzünder: eigene Streubombe nahe am Gegner? Dann Feuer neu drücken (loslassen, drücken)
   if(e.alive&&bullets.some(b=>b.o===s.i&&b.t.cluster&&!b.t.mine&&b.life>0&&b.age>.25&&Math.hypot(b.x-e.x,b.y-e.y)<90))c.fire=!B.fireHeld;
+  if(AMMO[s.ammo].laser){
+    // Laser: Feuer halten, sobald die Nase grob stimmt; nach der Sperre bis zum gewürfelten Ladeziel halten, dann loslassen.
+    // Hat der Gegner den Schild oben, warten (bis er unten ist), aber nie bis zum Überhitzen. In Gefahr sofort loslassen.
+    const L=s.lz,since=L.ph===2?L.t:L.ph===3?LZ.chargeT+L.t:0;
+    if(L.ph===0)B.lzGoal=rnd(D.lzGoal[0],D.lzGoal[1]);
+    const maxT=LZ.chargeT+LZ.heatT-.12;let hold=false;
+    if(L.ph===0||L.ph===1)hold=!B.danger&&!c.shield&&e.alive&&!L.rel&&L.cd<=0&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<LZ.tol*1.5;
+    else hold=!B.danger&&since<maxT&&(since<B.lzGoal||(e.sh&&!e.lock&&D.lzDef>.5));
+    if(L.ph>=2&&e.lz&&e.lz.ph>=2&&foe(e)===s&&D.lzDef>.5&&!e.sh)hold=false; // Duell: zuerst schießen
+    c.fire=hold;
+  }
   B.fireHeld=c.fire;
   if(B.wantEject&&!s.ejectUsed)c.eject=true;
   return c;
@@ -1744,14 +1971,14 @@ opMute.onclick=()=>{initAudio();opMute.blur();opts.mute=!opts.mute;muteLook();st
 /* ---------- Testmenü (nur in der Pause; freischalten mit #debug in der Adresse oder Geheimwort "debug") ---------- */
 let debugOn=location.hash==='#debug',dbgP=0,timeScale=1;const dbgGod=[false,false];
 const dbgEl=document.getElementById('dbg'),dbgMsg=document.getElementById('dbgMsg'),tbadge=document.getElementById('tbadge');
-const dbgGodEl=document.getElementById('dbgGod'),dbgSlowEl=document.getElementById('dbgSlow'),dbgPredEl=document.getElementById('dbgPred');
+const dbgShield=[],dbgShieldEl=document.getElementById('dbgShield'),dbgGodEl=document.getElementById('dbgGod'),dbgSlowEl=document.getElementById('dbgSlow'),dbgPredEl=document.getElementById('dbgPred');
 addEventListener('hashchange',()=>{if(location.hash==='#debug')setDebug(true)});
 function setDebug(on){debugOn=on;if(state==='pause')dbgEl.hidden=!on;dbgSync();if(on)dbgSay('Testmenü freigeschaltet')}
 function dbgSay(t){dbgMsg.textContent=t}
 function dbgSync(){
   [0,1].forEach(k=>document.getElementById('dbgP'+k).classList.toggle('sel',dbgP===k));
   document.getElementById('dbgP0').textContent=pname(0);document.getElementById('dbgP1').textContent=pname(1);
-  dbgGodEl.checked=dbgGod[dbgP];dbgSlowEl.checked=timeScale!==1;dbgPredEl.checked=opts.pred!==false;
+  dbgGodEl.checked=dbgGod[dbgP];dbgShieldEl.checked=!!dbgShield[dbgP];dbgSlowEl.checked=timeScale!==1;dbgPredEl.checked=opts.pred!==false;
   tbadge.hidden=!(dbgGod[0]||dbgGod[1]||timeScale!==1);
 }
 document.getElementById('dbgCaps').innerHTML=Object.keys(CAPS).map(k=>`<button class="dbtn cap" data-k="${k}" style="--c:${rgba(CAPS[k].col,1)}">${esc(CAPS[k].name)}</button>`).join('');
@@ -1769,6 +1996,7 @@ dbgEl.addEventListener('click',e=>{
   if(b.id==='dbgScore'){wins=zeroWins();dbgSay('Punkte zurückgesetzt');return}
 });
 dbgGodEl.onchange=()=>{dbgGod[dbgP]=dbgGodEl.checked;dbgSync()};
+dbgShieldEl.onchange=()=>{dbgShield[dbgP]=dbgShieldEl.checked;dbgSync()};
 dbgSlowEl.onchange=()=>{timeScale=dbgSlowEl.checked?.5:1;dbgSync()};
 dbgPredEl.onchange=()=>{opts.pred=dbgPredEl.checked;store.set('od-opts',opts);dbgSay(opts.pred?'Online-Vorhersage an':'Online-Vorhersage aus (wie früher)')};
 /* ---------- Demo hinter dem Hauptmenü ---------- */
@@ -1934,6 +2162,11 @@ function guestLerp(nx){
    Sekunden diese gilt. Die Drehung, die der Host noch nicht kennen kann, rechnet der Gast aus seinen eigenen Eingaben
    dazu. Der Schild erscheint sofort beim Drücken, sofern der Akku laut Host reicht. Treffer, Position, Schub und
    Schüsse bleiben beim Host. Abschalten: Testmenü „Online-Vorhersage“ (opts.pred). */
+// Beim Erfassen/Laden des Lasers dreht das Schiff langsamer (LZ.turn). Der Gast schätzt das aus dem neuesten Host-Zustand
+// (Laser läuft schon) und den eigenen Tasten (Laser gewählt, Feuer gehalten, nicht in der Abkühlung).
+function predTurnF(c,s,b){const L=b&&b.lz,A=AMMO[s?s.ammo:0];if(!L)return 1;
+  // nur die eigene Eingabe zählt: losgelassen = der Host dreht ab dieser Eingabe wieder voll
+  return c.fire&&A&&A.laser&&!L.rel&&(L.ph>0||(L.cd<=.05&&(opts.free||(b.inv&&b.inv.laser>0))))?LZ.turn:1}
 const PRED_MAX=1; // höchstens so viele Sekunden Drehung vorausrechnen (reicht für ~450 ms je Richtung)
 function guestPredict(dt,c,now){
   const s=ships[net.slot],L=net.last,b=L&&L.s.ships[net.slot];
@@ -1947,7 +2180,7 @@ function guestPredict(dt,c,now){
   const goal=b.a+sum*ROT,rot=(c.right?1:0)-(c.left?1:0);
   // sofort mit den eigenen Tasten drehen, dabei weich zum vorhergesagten Winkel ziehen (große Abweichung: springen)
   if(net.pA==null||Math.abs(angDiff(goal,net.pA))>1)net.pA=goal;
-  else{net.pA+=rot*ROT*dt;net.pA+=angDiff(goal,net.pA)*Math.min(1,dt*8)}
+  else{net.pA+=rot*predTurnF(c,s,b)*ROT*dt;net.pA+=angDiff(goal,net.pA)*Math.min(1,dt*8)}
   s.a=net.pA;
   // Schild: eigene Taste zählt sofort; Einschaltschild nach der Rückkehr und Schild-Assistent kommen weiter vom Host
   s.sh=(!!c.shield&&!b.lock&&b.bat>0)||b.spawnT>0||!!b.autoSh;
@@ -1970,7 +2203,7 @@ function guestPredictRest(dt,c,s,b){
   P.ammoPrev=!!c.ammo;s.ammo=am;
   if(P.lab&&P.lab.t>0)s.lab=P.lab;else P.lab=null;
   // Schuss: Geräusch (und bei Granaten das Mündungsfeuer) sofort; das Geschoss selbst kommt vom Host
-  P.cd-=dt;const A=AMMO[am];let det=false;
+  P.cd-=dt;const A=AMMO[am];let det=!!A.laser;
   if(c.fire&&!P.firePrev&&bullets.some(o=>o.o===s.i&&o.t.cluster&&!o.t.mine&&o.life>0&&o.age>.2)){det=true;P.cd=Math.max(P.cd,.3)}
   P.firePrev=!!c.fire;
   if(!det&&c.fire&&!s.sh&&P.cd<=0&&(A.missile||bullets.reduce((n,o)=>n+(o.o===s.i&&o.t===A),0)<A.max)){P.cd=A.cd;
@@ -1981,7 +2214,8 @@ function guestFrame(dt,pl){
   const c=inp[net.slot]||{},js=JSON.stringify(c),now=performance.now();
   net.clk=(net.clk||0)+dt; // Uhr der Bilder (wie die Simulationsuhr des Hosts), für die Vorhersage
   if(js!==net.lastIn||now-net.lastInT>250){net.lastIn=js;net.lastInT=now;const q=net.q=(net.q||0)+1;
-    (net.hist||(net.hist=[])).push({q,rot:(c.right?1:0)-(c.left?1:0),t:net.clk});if(net.hist.length>200)net.hist.shift();netSend({t:'in',c,q})}
+    const me=ships[net.slot],nb=net.last&&net.last.s.ships[net.slot];
+    (net.hist||(net.hist=[])).push({q,rot:((c.right?1:0)-(c.left?1:0))*predTurnF(c,me,nb),t:net.clk});if(net.hist.length>200)net.hist.shift();netSend({t:'in',c,q})}
   if(net.buf.length){
     // Anzeigezeit läuft mit der Uhr und wird sanft an "neuester Zustand minus Verzögerung" angeglichen
     const target=net.buf[net.buf.length-1].s.simT-bufDelay();
