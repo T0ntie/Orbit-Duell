@@ -39,6 +39,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `fx.test.js` | Effekte als Ereignisliste: Partie ohne Effekte verläuft exakt gleich, Ereignisse sind reine Daten (JSON) |
 | `buffer.test.js` | Anpassbarer Glättungspuffer: kleiner bei stabiler Verbindung, wächst bei Schwankungen (Server mit DELAY und JITTER), Bewegung bleibt flüssig |
 | `predict.test.js` | Online-Vorhersage mit künstlicher Verzögerung (Server mit DELAY): Gast dreht sofort, gleicher Winkel wie beim Host danach, keine Rücksprünge, Schild sofort an und aus, gesperrter Akku |
+| `score.test.js` | Punkte: Selbstzerstörung kostet nichts, Nachhelfen des Gegners in den 5 s davor (Treffer, Druckwelle, Rammen) bringt ihm den Punkt, direkter Abschuss wie bisher |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |
 | `sunwarn.test.js` | Bahnvorschau warnt vor Sonnenkurs: Bahn rot, nach 1 s Piepen wie Einparkhilfe (feste Tonhöhe, Pausen immer kürzer, zuletzt Dauerton), Ende bei Korrektur, Einschlag oder Pause, nicht für Computer und ohne Vorschau |

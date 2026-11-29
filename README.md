@@ -18,8 +18,12 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 - **2 Spieler** an einer Tastatur
 - Computer-Stufen: Rookie, Kadett, Pilot, Ass
 - Durchgehendes Match: Wer zuerst 5 Abschüsse schafft, gewinnt
-- Ein Abschuss (Geschoss oder Rammen) bringt dem Gegner einen Punkt. Wer sich selbst zerstört
-  (Sonne, eigenes Geschoss, Frachter), verliert einen eigenen Punkt (nicht unter 0), der Gegner bekommt keinen.
+- Ein Abschuss (Geschoss oder Rammen) bringt dem Gegner einen Punkt. Wer sich selbst zerstört (Sonne, eigenes Geschoss,
+  Frachter, Sauerstoff aus), verliert **keinen** Punkt mehr, nur 3 s und seine Ausrüstung (geändert am 29.11.2026, vorher
+  ein Punkt Abzug: Partien zogen sich zu lange).
+- **Nachhelfen zählt:** Hat ein Gegner das Schiff in den 5 s davor getroffen, weggestoßen (z. B. Granaten-Druckwelle,
+  Geschoss am Schild) oder gerammt, bekommt er den Punkt, auch wenn es danach in die Sonne stürzt
+  („… schickt … in die Sonne“). Dafür merkt sich jedes Schiff, wer es zuletzt berührt hat (`touch`, `lastBy`).
 - Nach einem Abschuss kehrt man nach 3 s zurück: frisch ausgerüstet (Hülle, Tank, Schild voll, Vorrat leer),
   in stabiler Bahn gegenüber dem Gegner, mit 2 s eingeschaltetem Schild. Das Wrack wirft eine Kapsel aus seinem Vorrat ab.
 - Trainingsschalter „Alle Munition frei“
@@ -79,7 +83,7 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
   Granate bis 3 s, Rakete 4 s, Streubombe bis 1,5 s, Mine bis 1,2 s) und stoßen die leichte Kapsel weg.
   Leeren Treffer den Sauerstoff: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst.
   Messung Ass gegen Ass (6 Partien): vorher 3 von 26 Ausstiegen gerettet (meist sofort abgeschossen), jetzt 11 von 22. Ersatzschiff abgeschossen:
-  kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: ein Punkt Abzug.
+  kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: kein Punkt (außer der Gegner hat in den 5 s davor getroffen).
 - Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine Rettungskapsel aus der Versorgung gibt einen neuen.
   Rettungskapseln kommen nur, wenn mindestens ein Spieler seinen Schleudersitz verbraucht hat.
   Das Symbol neben dem Namen (Kreis mit Pfeil) zeigt, ob der Schleudersitz bereit ist. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.

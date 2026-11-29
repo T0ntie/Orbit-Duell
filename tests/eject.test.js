@@ -38,12 +38,12 @@ const emergency = (g) => {
   t.check('Ersatzschiff zerstört sich danach selbst', g.peek('drones.length') === 0);
 }
 
-{ // Sauerstoff aus -> Punktabzug
+{ // Sauerstoff aus -> kein Punktabzug mehr (seit 29.11.), Gegner bekommt nichts
   const g = load({ mode: 'duo' });
   g.peek('wins[0]=1;eject(ships[0])');
   let tt = 0; for (; tt < 60 * 12 && g.peek('ships[0].alive'); tt++) { g.peek('fr=null;drones=[];ships[0].drone=null'); g.run(1); }
   t.check('Sauerstoff reicht 10 s', Math.abs(tt / 60 - 10) < 0.2, (tt / 60).toFixed(1) + ' s');
-  t.check('Sauerstoff aus: ein Punkt Abzug', g.peek('wins[0]') === 0, g.peek('msg.text'));
+  t.check('Sauerstoff aus: kein Punkt Abzug', g.peek('wins[0]') === 1 && g.peek('wins[1]') === 0, g.peek('msg.text'));
 }
 
 { // Sichere Umlaufbahn aus zufälligen Notlagen (ohne Rettung 9,5 s überleben)
