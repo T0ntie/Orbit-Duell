@@ -24,26 +24,20 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
    (Ausnahme von der Regel „lila wirkt auf Zeit“). Baut auf der Sonnenwarnung und der Bahnberechnung des Schleudersitzes auf.
    Vorschlag: sichtbarer kurzer Schub (~0,3 s) mit großer Flamme und eigenem Klang, ohne Treibstoff.
    Name offen („Crash-Assistent“ oder „Notschub“; nicht „Autopilot“).
-2. **Assistenz sichtbar machen** (entschieden): Jedes Assistenzsystem bekommt ein eigenes Erkennungszeichen am Schiff (Zielhilfe hat
-   schon die Zielmarkierung). Ideen: Auto-Schild als feiner gestrichelter „bereit“-Ring, Crash-Assistent als kleines
-   Düsensymbol am Heck. Dann braucht der Easy-Mode keine eigene Darstellung (kein eigenes Lila-Leuchten).
+2. **Erkennungszeichen für den Crash-Assistenten** (Auto-Schild und Zielhilfe haben ihres schon, siehe Erledigt).
+   Idee: kleines Düsensymbol am Heck. Dann braucht der Easy-Mode keine eigene Darstellung.
 3. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Auto-Schild,
    Zielhilfe und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen. Online stellt jeder für sich ein,
    der Gegner sieht es an den Erkennungszeichen. Offen: Ist das zu stark, braucht es Stufen? Was passiert mit lila
    Kapseln, die man schon dauerhaft hat (verbrauchter Crash-Assistent wird nachgefüllt?)
 4. **Super-Kapseln** (seltener als alle anderen, „besser als lila“), jeweils eine Kombination einer Kategorie:
    - **Super-Waffe:** von jeder Munitionssorte eine Kapsel auf einmal.
-   - **Super-Ladung:** Hülle, Schild, Tank voll und ein neuer Schleudersitz (fasst Gelb und Grün zusammen).
+   - **Super-Versorgung:** Hülle, Schild, Tank voll und ein neuer Schleudersitz.
    - **Super-Assistenz:** Auto-Schild, Zielhilfe und Crash-Assistent zusammen.
    Erkennbar an goldenem Doppelrahmen um die bekannte Kategorieform, Funkeln, etwas größer, eigener Fanfaren-Ton beim
    Abwurf (keine Texteinblendung). Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min), keine Begrenzung auf eine im
    Feld. Wer den Frachter abschießt, hat eine deutlich höhere Chance auf eine Super-Kapsel.
-5. **Kategorien Gelb (Energie) und Grün (Überleben) zusammenlegen?** Heute: Gelb/Kreis = Treibstoff, Schildbatterie;
-   Grün/Quadrat = Reparatur, Rettungskapsel. Alle vier füllen etwas am eigenen Schiff auf. Vorschlag: eine Kategorie
-   „Versorgung“, grün mit Quadrat (Gelb liegt zu nahe an Sonne und Tankanzeige); Symbole in der Mitte unterscheiden
-   die Kapseln. Dann gibt es drei Kategorien (Waffen, Versorgung, Spezial) und die Super-Ladung wird „Super-Versorgung“.
-   Noch nicht entschieden.
-6. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
+5. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
    ein eigener Frachter eine Super-Kapsel gezielt in seine Nähe. Bewusst getrennt von der normalen Super-Kapsel-Regel.
 
 ## NPCs (Ideen, noch nichts entschieden)
@@ -99,8 +93,14 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 
 ## Erledigt
 
-- [x] **Granaten stärker** – 29.11. Alle 0,7 s statt 1,1 s, 8 pro Kapsel statt 6, Vorrat 16 statt 12. Nach ein paar
-  Partien prüfen: zu viel Rückstoß oder Kettenreaktionen?
+- [x] **Granaten stärker** – 29.11. Alle 0,5 s statt 1,1 s (erst 0,7 s, nach Test nochmal schneller), 8 pro Kapsel
+  statt 6, Vorrat 16 statt 12, höchstens 8 gleichzeitig im Feld. Nach ein paar Partien prüfen: zu viel Rückstoß oder
+  Kettenreaktionen?
+- [x] **Kategorien zusammengelegt** – 29.11. Energie (gelb) und Überleben (grün) sind jetzt eine Kategorie
+  „Versorgung“: grün mit Quadrat, je Kapsel ein eigener Grünton (Treibstoff, Schildbatterie, Reparatur, Rettungskapsel).
+  Drei Kategorien: Waffen (rot, Sechseck), Versorgung (grün, Quadrat), Spezial (violett, Raute).
+- [x] **Assistenzsysteme sichtbar** – 29.11. Auto-Schild: feiner, kreisender gestrichelter Ring um das Schiff (blass bei
+  leerem oder gesperrtem Akku); Zielhilfe: Zielmarkierung wie bisher. Das allgemeine Lila-Leuchten ist weg.
 - [x] **Vorhersage fürs eigene Schiff (Gast)** – 28.11. Drehen und Schild sofort, ebenso Schubflamme und Triebwerk,
   Klicken bei leerem Tank, Munitionswechsel und Schussgeräusch. Position, Geschosse, Treffer und Punkte bleiben beim
   Host. Abschaltbar im Testmenü („Online-Vorhersage“). Funktioniert ohne Physik auf dem Server.

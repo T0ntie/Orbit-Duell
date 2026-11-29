@@ -2,7 +2,7 @@
 'use strict';
 const { load, suite } = require('./harness');
 const t = suite('Schiffe als Liste (N Schiffe)');
-const secs = process.argv.includes('quick') ? 60 : 150;
+const secs = process.argv.includes('quick') ? 90 : 150; // 60 s waren zu knapp: mit festem Zufallswert gab es je nach Spielwerten mal nur 1 Abschuss
 
 {
   const g = load({ mode: 'bot' });

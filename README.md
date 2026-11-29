@@ -64,7 +64,7 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 | Granate | explodiert bei Kontakt oder nach 4 s, Druckwelle stößt alles im Umkreis weg (auch den Schützen), wirkt auch durch den Schild | wenig Schaden, langsame Feuerrate, heftiger Rückstoß |
 
 Nadeln und Granaten gibt es nur aus Kapseln (200 Nadeln bzw. 8 Granaten pro Kapsel, höchstens zwei Kapseln Vorrat).
-Granaten lassen sich alle 0,7 s abfeuern (seit 29.11., vorher 1,1 s und 6 pro Kapsel).
+Granaten lassen sich alle 0,5 s abfeuern, höchstens 8 gleichzeitig im Feld (seit 29.11., vorher 1,1 s, 6 pro Kapsel, 6 im Feld).
 Der Schild hält bei Granaten den Schaden ab, aber nicht den Stoß. Granaten in der Nähe einer Explosion zünden mit.
 Nadeln starten schnell (400 px/s) und werden sanft gebremst, solange sie mehr als ca. 12 % schneller als die Kreisbahngeschwindigkeit sind.
 So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nadelgürtel um die Sonne.
@@ -73,7 +73,9 @@ Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet
 
 ### Spezial-Ausrüstung (violett, Raute)
 Grundregel: Spezial-Ausrüstung wirkt immer nur eine Zeit lang (dauerhaft sind nur Munition und Vorräte). Wer abgeschossen
-wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am Schiff (blinkt in den letzten 3 s).
+wird, verliert sie. Anzeige mit Restzeit neben dem Namen. Jedes System hat sein eigenes Erkennungszeichen am Schiff, das auch der Gegner sieht
+(blinkt in den letzten 3 s): Auto-Schild = feiner, kreisender gestrichelter Ring knapp außerhalb des Schilds (blass, solange
+der Akku leer oder gesperrt ist), Zielhilfe = Zielmarkierung. Das frühere allgemeine Lila-Leuchten gibt es seit 29.11. nicht mehr.
 - **Auto-Schild (20 s):** Der Schild schaltet sich kurz vor jedem Einschlag selbst ein (Reflex wie das Ass) und gleich
   wieder aus. Die Akku-Regeln bleiben, ohne Akku hilft auch der Automat nicht.
 - **Zielhilfe (30 s):** Die Steuerung bleibt komplett beim Spieler. Zeigt das Schiff höchstens 20° neben die berechnete
@@ -135,10 +137,10 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
   | Kategorie | Farbe / Rahmen | Kapseln |
   |---|---|---|
   | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen |
-  | Energie | Gelb/Bernstein, Kreis | Treibstoff (voll), Schildbatterie (voll) |
-  | Überleben | Grün, abgerundetes Quadrat | Reparatur (+30), Rettungskapsel (neuer Schleudersitz) |
+  | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (neuer Schleudersitz) |
   | Spezial | Violett, Raute | Auto-Schild (20 s), Zielhilfe (30 s) |
-- Die Container am Frachter tragen dieselben Farben.
+- Die Container am Frachter tragen dieselben Farben. Versorgung fasst seit 29.11. die früheren Kategorien Energie
+  (gelb, Kreis) und Überleben (grün) zusammen.
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
 - Wird der Frachter abgeschossen, wirft er seine ganze Ladung ab.
 - Kapseln werden nur im Abschnitt der Strecke abgeworfen, der höchstens 360 px von der Sonne entfernt ist, und
