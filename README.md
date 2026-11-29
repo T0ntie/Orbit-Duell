@@ -133,13 +133,14 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Computer-Gegner (alle Stufen) setzt sie auf mittlere Distanz ein und zündet sie nahe am Gegner
 
 ### Minen
-- Werden schnell hintereinander (4 pro Sekunde) nach hinten ausgesetzt, ohne eigenen Antrieb. Sie kreisen in der
+- Werden schnell hintereinander (gut 8 pro Sekunde) nach hinten ausgesetzt, ohne eigenen Antrieb. Sie kreisen in der
   Umlaufbahn des Schiffs weiter und verteilen sich durch eine kleine Varianz mit der Zeit zu einem Ring.
 - Scharf nach 1,5 s (rotes Licht), Stacheln in der Farbe des Besitzers (vor dem Scharfwerden blass)
-- Auslösen nur durch den Gegner (Freund-Feind-Kennung, 50 px), außerdem nach 15 s oder wenn sie getroffen werden;
-  Explosionen in der Nähe lösen Kettenreaktionen aus. 10 Nadeln, die alle treffen können.
+- Auslösen nur durch den Gegner (Freund-Feind-Kennung, 50 px), außerdem nach 30 s oder wenn sie getroffen werden;
+  Explosionen in der Nähe lösen Kettenreaktionen aus. 10 Nadeln, die alle treffen können und nach etwa 3 s
+  vergehen (Nadeln der Streubombe und normale Nadeln leben 10 s)
 - Leises Ticken, wenn der Gegner in die Nähe kommt
-- 6 pro Kapsel, Vorrat höchstens 12, höchstens 8 gleichzeitig im Feld
+- 20 pro Kapsel, Vorrat höchstens 40, höchstens 30 gleichzeitig im Feld (seit 29.11. deutlich mehr: ein echtes Minenfeld)
 - Computer-Gegner legt Minen, wenn ihn jemand auf ähnlicher Bahn verfolgt (Wahrscheinlichkeit je Stufe,
   alle 2 s gewürfelt: Rookie 20 %, Kadett 50 %, Pilot 85 %, Ass 95 %)
 

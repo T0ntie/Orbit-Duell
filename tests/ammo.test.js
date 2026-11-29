@@ -59,13 +59,13 @@ const still = (g, i, x, y, a = 0) => g.peek(`Object.assign(ships[${i}],{x:${x},y
   t.check('Streubombe zündet nach 3 s selbst', fresh === 20, `${fresh} neue Nadeln`);
 }
 
-{ // Minen: schnell aussetzen, eigene Bahn, nur der Gegner löst aus, 10 Nadeln, nach 15 s von selbst
+{ // Minen: schnell aussetzen, eigene Bahn, nur der Gegner löst aus, 10 Nadeln, nach 30 s von selbst
   const g = load({ mode: 'duo', free: true });
   g.park(1); g.selectAmmo(0, 'Minen');
   const mines = () => g.peek("bullets.filter(b=>b.t.mine&&b.life>0)");
   g.down('ShiftLeft'); g.seconds(1.05); g.up('ShiftLeft');
   const n = mines().length;
-  t.check('Minen schnell hintereinander (≥ 4 in 1 s)', n >= 4, `${n} Minen`);
+  t.check('Minen schnell hintereinander (≥ 8 in 1 s)', n >= 8, `${n} Minen`);
   const s = g.peek('ships[0]'), m0 = mines()[0];
   const behind = ((m0.x - s.x) * s.vx + (m0.y - s.y) * s.vy) < 0;
   t.check('Minen werden nach hinten ausgesetzt', behind);
@@ -77,8 +77,10 @@ const still = (g, i, x, y, a = 0) => g.peek(`Object.assign(ships[${i}],{x:${x},y
   g.run(2);
   const fresh = g.peek("bullets.filter(b=>b.t.id==='nadel')").filter((b) => !old.has(b)).length;
   t.check('Gegner in der Nähe löst aus (10 Nadeln)', m.boom && fresh >= 10, `${fresh} neue Nadeln`);
-  g.park(1); g.seconds(11);
-  t.check('Übrige Minen explodieren nach 15 s', mines().length === 0, `${mines().length} übrig`);
+  { const ids = new Set(g.peek("bullets.filter(b=>b.t.id==='nadel').map(b=>b.id)")); g.seconds(3.5);
+    t.check('Minen-Nadeln vergehen nach etwa 3 s', g.peek("bullets.filter(b=>b.t.id==='nadel'&&b.life>0)").filter((b) => ids.has(b.id)).length === 0); }
+  g.park(1); g.seconds(22.5);
+  t.check('Übrige Minen explodieren nach 30 s', mines().length === 0, `${mines().length} übrig`);
   t.check('Minen ohne Skriptfehler', g.errors.length === 0, g.errors[0] || '');
 }
 
