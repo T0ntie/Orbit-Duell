@@ -58,7 +58,8 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
   Balken mit Symbol: Kreuz = Hülle (Spielerfarbe), Blitz = Schild-Akku (hellblau), Tropfen = Tank (gelb), Waffensymbol =
   Vorrat der gewählten Munition (Kapselfarbe; bis 16 Schuss in Segmenten je Schuss, Nadeln durchgehend, Standard blass voll).
   Leerer Teil als dunkle Spur; Abnahme bleibt kurz weiß stehen und rutscht nach, Zunahme leuchtet auf, gesperrt gestrichelt,
-  wenig Hülle/Tank pulsiert. Ist alles voll, wird der Block 1,2 s nach der letzten Änderung blass. Hinweise wie
+  wenig Hülle/Tank pulsiert. Nur der Balken, der sich gerade ändert, leuchtet 1,2 s hell auf; die übrigen bleiben
+  gedämpft, Warnungen (wenig Hülle/Tank, gesperrt) immer deutlich. Hinweise wie
   „+8 Granaten“ stehen darüber.
 - **Rettungskapsel am Rumpf:** heller Punkt hinter dem Cockpit; verbraucht bleibt eine dunkle Halterung.
 - **Anzeigeleiste oben:** nur Namen und Punkte. Munition, Rettungskapsel und Assistenz stehen dort nur noch unsichtbar für

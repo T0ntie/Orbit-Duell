@@ -1237,26 +1237,25 @@ function drawGauge(s,T){
 }
 /* Statusblock am Schiff: vier gleich lange Balken mit Symbol (Hülle, Schild-Akku, Tank, gewählte Munition).
    Leerer Teil als dunkle Spur, Abnahme bleibt kurz weiß stehen und rutscht nach, Zunahme leuchtet auf, gesperrt
-   (Akku bzw. Tank leer und lädt) gestrichelt, wenig Hülle bzw. Tank pulsiert. Alles voll und ruhig: blass.
+   (Akku bzw. Tank leer und lädt) gestrichelt, wenig Hülle bzw. Tank pulsiert. Jeder Balken leuchtet nur bei Änderung auf, Warnungen immer.
    Munition mit wenigen Schuss in Segmenten (ein Strich je Schuss), Nadeln durchgehend, Standard unbegrenzt blass voll.
    Der Block steht über dem Schiff (am oberen Rand darunter) und dreht sich nicht mit. */
-const ST_W=36,ST_H=3.4,ST_GAP=8.5,ST_Y=29,ST_SHOW=1.2,stFx=[];
+const ST_W=36,ST_H=3.4,ST_GAP=10.5,ST_Y=29,ST_SHOW=1.2,ST_IDLE=.32,stFx=[];
 // Lage des Statusblocks: über dem Schiff, am oberen Rand darunter (auch für die Hinweise darüber gebraucht)
 const stBox=s=>{const bh=3*ST_GAP+ST_H;let y0=s.y-ST_Y-bh,up=true;if(y0<4){y0=s.y+ST_Y;up=false}return{y0,bh,up}};
 function drawStatus(s,T){
   const A=AMMO[s.ammo],unl=!A.mag||opts.free,cap=A.missile?MISSILE.cap:A.cap,nA=unl?1:Math.max(0,s.inv[A.id]||0);
   const V=[Math.max(0,s.hp)/100,s.bat,s.fuel,unl?1:nA/cap];
-  const F=stFx[s.i]||(stFx[s.i]={g:[...V],up:[0,0,0,0],prev:[...V],ammo:s.ammo,act:0,a:.9,T});
+  // je Balken eigener Zeitgeber: nur der Balken, der sich gerade ändert, leuchtet auf; Warnungen bleiben immer deutlich
+  const F=stFx[s.i]||(stFx[s.i]={g:[...V],up:[0,0,0,0],prev:[...V],ammo:s.ammo,act:[0,0,0,0],al:[ST_IDLE,ST_IDLE,ST_IDLE,ST_IDLE],T});
   const dt=Math.max(0,Math.min(.1,T-F.T));F.T=T;
-  if(F.ammo!==s.ammo){F.ammo=s.ammo;F.g[3]=V[3];F.prev[3]=V[3];F.up[3]=1;F.act=ST_SHOW}
+  if(F.ammo!==s.ammo){F.ammo=s.ammo;F.g[3]=V[3];F.prev[3]=V[3];F.up[3]=1;F.act[3]=ST_SHOW}
   for(let i=0;i<4;i++){const d=V[i]-F.prev[i];
-    if(d>.004){F.up[i]=1;F.act=ST_SHOW}else if(d<-.004){F.act=ST_SHOW;if(i===0)F.up[0]=Math.max(F.up[0],0)}
+    if(d>.004){F.up[i]=1;F.act[i]=ST_SHOW}else if(d<-.004)F.act[i]=ST_SHOW;
     F.prev[i]=V[i];
     // Nachlauf: der verlorene Teil bleibt stehen und rutscht nach (Treffer schneller sichtbar als langsamer Verbrauch)
     if(F.g[i]<V[i])F.g[i]=V[i];else F.g[i]=Math.max(V[i],F.g[i]-dt*(F.g[i]-V[i]>.05?.9:3));
-    F.up[i]=Math.max(0,F.up[i]-dt*2.5)}
-  F.act-=dt;const full=V[0]>.999&&V[1]>.999&&V[2]>.999&&!s.lock&&!s.fuelLock&&s.hitT<=0;
-  F.a+=((full&&F.act<=0?.3:.92)-F.a)*Math.min(1,dt*(F.a>.6?3:10)); // schnell da, zügig wieder blass
+    F.up[i]=Math.max(0,F.up[i]-dt*2.5);F.act[i]-=dt}
   const c=COL[s.i],rows=[
     {v:V[0],g:F.g[0],up:F.up[0],col:c,ic:'repair',low:V[0]<.3},
     {v:V[1],g:F.g[1],up:F.up[1],col:[205,235,255],ic:'battery',lock:s.lock},
@@ -1264,8 +1263,10 @@ function drawStatus(s,T){
     {v:V[3],g:F.g[3],up:F.up[3],col:unl?[200,205,225]:(CAPS[A.id]||{col:[255,120,120]}).col,ic:A.id,seg:!unl&&cap<=16?cap:0,n:nA,unl}];
   const {y0}=stBox(s);
   const x0=s.x-ST_W/2+7,pulse=.55+.45*Math.sin(T*10);
-  ctx.save();ctx.globalAlpha=F.a;
-  rows.forEach((r,i)=>{const y=y0+i*ST_GAP,a=r.low?pulse:1;
+  ctx.save();
+  rows.forEach((r,i)=>{const y=y0+i*ST_GAP,a=r.low?pulse:1,hot=F.act[i]>0||r.low||r.lock;
+    F.al[i]+=((hot?.95:ST_IDLE)-F.al[i])*Math.min(1,dt*(hot?12:3)); // schnell hell, zügig wieder gedämpft
+    ctx.globalAlpha=F.al[i];
     // Symbol
     ctx.save();ctx.translate(x0-9,y+ST_H/2);ctx.scale(.95,.95);if(r.ic==='std'){ctx.fillStyle=rgba(r.col,1);ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill()}else glyph(r.ic,r.col);ctx.restore();
     // Spur (leerer Teil)
