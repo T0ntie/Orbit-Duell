@@ -15,7 +15,7 @@ const t = suite('Testmenü und Rettungskapsel-Bedarf');
   g.$('#dbgCaps [data-k="mine"]').click();
   t.check('Kapsel abwerfen (Minen)', g.peek('caps.length') === n0 + 1 && g.peek('caps[caps.length-1].kind') === 'mine');
   g.$('#dbgFull').click();
-  t.check('Voll ausrüsten', g.peek('ships[0].inv.mine') === 12 && g.peek('ships[0].inv.rakete') === 6);
+  t.check('Voll ausrüsten', g.peek('ships[0].inv.mine') === 40 && g.peek('ships[0].inv.rakete') === 6);
   g.$('#dbgGod').click(); g.$('#dbgSlow').click();
   t.check('TEST-Abzeichen bei aktiven Testschaltern', !g.$('#tbadge').hidden);
   g.tap('Escape');
