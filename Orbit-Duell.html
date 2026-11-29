@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.8 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.9 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -558,7 +558,7 @@ function edge(o,r,e){let b=0;
 // „Nachhelfen“: wer ein Schiff zuletzt getroffen, weggestoßen oder gerammt hat (für Punkte bei Selbstzerstörung)
 const ASSIST_T=5;
 function touch(s,by){if(by!=null&&by>=0&&by!==s.i){s.lastBy=by;s.lastByT=simT}}
-function damage(s,d,by){touch(s,by);if(d<=0||!s.alive||dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
+function damage(s,d,by){touch(s,by);if(d<=0||!s.alive)return;lzBreak(s);if(dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
 function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=vrnd(0,6.283),v=vrnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:vrnd(.5,1)*life,max:life,size,type,c,rot:vrnd(0,6),vr:vrnd(-8,8)})}}
 function destroy(s,sun,by,why){
   if(!s.alive||(dbgGod[s.i]&&why!=='__dbg'))return;s.alive=false;s.hp=0;const wasPod=s.pod;s.pod=false;fx('shake',wasPod?4:sun?8:14,1);
@@ -940,10 +940,11 @@ function lzMirror(o,r){
     r:lzTrace(o.x+nx*(SHIELD_R+3),o.y+ny*(SHIELD_R+3),Math.atan2(uy-2*d*ny,ux-2*d*nx),(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null})};
 }
 // Treffer: Schaden und Stoß; am Schild wird der Strahl mit halber Wucht gespiegelt und kann den Schützen treffen
-// Wer von einem Blitz getroffen wird, verliert seine eigene Erfassung/Ladung (Laser-Duell: wer zuerst schießt, nimmt dem anderen alles)
+// Jeder Treffer (Geschoss, Druckwelle, Rakete, Rammen, Laserblitz) wirft den Laser auf Anfang zurück: Sperre und Ladung
+// sind weg, der Schuss aus der Kapsel bleibt. Wer weiter Feuer hält, erfasst sofort neu. (Laser-Duell: wer zuerst schießt, gewinnt)
 function lzBreak(o){const lz=o.lz;if(!lz||lz.ph<1)return;
-  if(lz.ph>=2){lzSpend(o);fx('sfx','lzFizzle',o.x);fx('burst',o.x,o.y,20,'spark',[255,160,190],200,.4,1,o.vx,o.vy);if(!o.lab||o.lab.t<=0)o.lab={text:'Ladung verpufft',t:1.2}}
-  lzReset(o,.5);lz.rel=true}
+  if(lz.ph>=2){fx('sfx','fizzle',o.x);fx('burst',o.x,o.y,12,'spark',[255,160,190],160,.3,1,o.vx,o.vy);if(!o.lab||o.lab.t<=0)o.lab={text:'Erfassung verloren',t:1.2}}
+  lzReset(o)}
 function lzHit(o,pw,by,r,refl){
   const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,f=pw/LZ.dmgFull;
   if(o.sh&&!o.pod){
@@ -959,7 +960,7 @@ function lzHit(o,pw,by,r,refl){
   fx('burst',r.x,r.y,20+pw/2|0,'spark',[255,220,235],220+pw*3,.5,1,o.vx,o.vy);fx('burst',r.x,r.y,10+pw/4|0,'fire',[255,110,170],100+pw,.55,4+f*3,o.vx,o.vy);
   fx('ring',r.x,r.y,20+pw*.6);fx('ring',o.x,o.y,30+pw*.5);fx('sfx','lzImpact',r.x,pw/LZ.dmgHeat);
   if(refl===o.i)o.lab={text:'Eigener Blitz zurück!',t:1.6};
-  lzBreak(o);damage(o,pw,by);
+  damage(o,pw,by);
 }
 // Ziel-Assistent: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
 function updateAim(s){

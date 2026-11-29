@@ -77,8 +77,9 @@ aber desto größer das Risiko, das Ziel zu verlieren.
    Rookie rät). Trifft der Zielstrahl auf einen Schild, sprühen Funken. Tests: `laserbot.test.js`.
    Nachtrag (Version .7/.8): Zielstrahl wird am Schild schon sichtbar gespiegelt. Strahlen und Ringe in der Farbe des
    Schützen (Erfassen blasser, Hitze zunehmend rot). Laser-Duell: erfassen sich beide, treffen sich die Strahlen an einem
-   knisternden Kontaktpunkt, der zum schwächer Geladenen wandert; wer von einem Blitz getroffen wird, dessen Ladung verpufft
-   (wer zuerst schießt, gewinnt; Pilot und Ass schießen im Duell sofort). Spiegeltreffer: Blitz kräftig gezeichnet, Ring ums
+   knisternden Kontaktpunkt, der zum schwächer Geladenen wandert; jeder Treffer (Geschoss, Druckwelle, Rammen,
+   Laserblitz) wirft den Laser auf Anfang zurück, Sperre und Ladung weg, der Schuss bleibt (wer zuerst schießt, gewinnt;
+   Pilot und Ass schießen im Duell sofort). Verpuffen (Schuss weg) nur noch bei verlorenem Ziel und eigenem Schild. Spiegeltreffer: Blitz kräftig gezeichnet, Ring ums
    Schiff, Hinweis „Eigener Blitz zurück!“. Ziel-Assistent mit Laser: gestrichelte Vorschau des (gebogenen) Strahls.
    Laser-Pause für Computer-Gegner bewusst weggelassen (mit 3 Schuss pro Kapsel vermutlich unnötig), bei Bedarf nachrüsten.
 2. Online: Gast sieht und hört Zielstrahl, Ring, Blitz und Warnung; eigener Zielstrahl folgt der vorhergesagten Drehung;

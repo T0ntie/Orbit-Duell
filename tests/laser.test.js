@@ -75,9 +75,21 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
   t.check('Duell: beide gesperrt', g.peek('ships[0].lz.ph') === 2 && g.peek('ships[1].lz.ph') === 2);
   g.peek('drawLasers(1)'); t.check('Duell zeichnen ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
   g.up('ShiftLeft'); step(g, .05, k);
-  t.check('Duell: Getroffener verliert seine Ladung', g.peek('ships[1].lz.ph') === 0 && g.peek('ships[1].hp') < 100, `Phase ${g.peek('ships[1].lz.ph')}, Hülle ${g.peek('ships[1].hp').toFixed(0)}`);
-  step(g, .5, k); t.check('… und kann erst nach Loslassen wieder erfassen', g.peek('ships[1].lz.ph') === 0); g.up('ShiftRight');
+  t.check('Duell: Getroffener verliert Sperre und Ladung', g.peek('ships[1].lz.ph') <= 1 && g.peek('ships[1].hp') < 100, `Phase ${g.peek('ships[1].lz.ph')}, Hülle ${g.peek('ships[1].hp').toFixed(0)}`);
+  step(g, .7, k); t.check('… und erfasst bei gehaltenem Feuer von vorne neu', g.peek('ships[1].lz.ph') === 2 && g.peek('ships[1].lz.t') < .3, `Phase ${g.peek('ships[1].lz.ph')}`); g.up('ShiftRight');
   t.check('Schütze unverletzt', g.peek('ships[0].hp') === 100);
+}
+{ // Treffer durch ein Geschoss: zurück auf Anfang, der Schuss aus der Kapsel bleibt
+  const g = load({ mode: 'duo', seed: 3 }); g.peek('fr=null;frT=1e9;caps=[]');
+  g.peek(`collect(ships[0],{kind:'laser',x:0,y:0})`); g.selectAmmo(0, 'Laser');
+  const k = () => g.peek('Object.assign(ships[0],{x:350,y:150,vx:0,vy:0,a:0,w:0,spawnT:0});Object.assign(ships[1],{x:850,y:150,vx:0,vy:0,a:Math.PI,w:0,spawnT:0})');
+  k(); const n0 = g.peek('ships[0].inv.laser');
+  g.down('ShiftLeft'); step(g, .6 + 1.5, k);
+  t.check('vor dem Treffer gesperrt und geladen', g.peek('ships[0].lz.ph') === 2 && g.peek('ships[0].lz.t') > 1);
+  g.peek('damage(ships[0],4,1)'); step(g, 1 / 60, k);
+  t.check('Treffer: Sperre und Ladung weg', g.peek('ships[0].lz.ph') <= 1, `Phase ${g.peek('ships[0].lz.ph')}`);
+  t.check('Treffer: Schuss bleibt in der Kapsel', g.peek('ships[0].inv.laser') === n0, `${g.peek('ships[0].inv.laser')} von ${n0}`);
+  g.up('ShiftLeft');
 }
 { // Ziel-Assistent mit Laser: Strahlvorschau zeichnen
   const g = scene(); g.peek('ships[0].aAim=10;drawBuffs(ships[0],1)');
