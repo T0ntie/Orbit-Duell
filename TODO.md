@@ -75,6 +75,12 @@ aber desto größer das Risiko, das Ziel zu verlieren.
    immer vor dem Überhitzen los. Hat das Ziel den Schild oben, warten Pilot und Ass, bis er unten ist. Abwehr: beim Erfassen
    quer ausweichen, nach der Sperre den Schild zum vermuteten Blitz heben (Ass hält ihn in der ganzen Hitzephase oben,
    Rookie rät). Trifft der Zielstrahl auf einen Schild, sprühen Funken. Tests: `laserbot.test.js`.
+   Nachtrag (Version .7/.8): Zielstrahl wird am Schild schon sichtbar gespiegelt. Strahlen und Ringe in der Farbe des
+   Schützen (Erfassen blasser, Hitze zunehmend rot). Laser-Duell: erfassen sich beide, treffen sich die Strahlen an einem
+   knisternden Kontaktpunkt, der zum schwächer Geladenen wandert; wer von einem Blitz getroffen wird, dessen Ladung verpufft
+   (wer zuerst schießt, gewinnt; Pilot und Ass schießen im Duell sofort). Spiegeltreffer: Blitz kräftig gezeichnet, Ring ums
+   Schiff, Hinweis „Eigener Blitz zurück!“. Ziel-Assistent mit Laser: gestrichelte Vorschau des (gebogenen) Strahls.
+   Laser-Pause für Computer-Gegner bewusst weggelassen (mit 3 Schuss pro Kapsel vermutlich unnötig), bei Bedarf nachrüsten.
 2. Online: Gast sieht und hört Zielstrahl, Ring, Blitz und Warnung; eigener Zielstrahl folgt der vorhergesagten Drehung;
    Ladeton sofort; Schild-Timing mit `DELAY=40` prüfen, bei Bedarf Entladefenster.
 3. Einbau: Laser-Kapseln vom Frachter (Gewicht), Laser in der Super-Waffe, Regeltext, README, wackeligen `predict`-Test

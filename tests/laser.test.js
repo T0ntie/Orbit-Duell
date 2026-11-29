@@ -69,4 +69,24 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
   }
   t.check('bewegtes Ziel: gesperrt und losgelassen = Treffer', n >= 6 && hits === n, `${hits} von ${n} Treffern (${n} gesperrt)`);
 }
+{ // Laser-Duell: beide erfassen sich, wer zuerst loslässt, trifft und lässt die Ladung des anderen verpuffen
+  const g = scene(); const k = keep(g); g.selectAmmo(1, 'Laser');
+  g.down('ShiftLeft'); g.down('ShiftRight'); step(g, .6 + 1.0, k);
+  t.check('Duell: beide gesperrt', g.peek('ships[0].lz.ph') === 2 && g.peek('ships[1].lz.ph') === 2);
+  g.peek('drawLasers(1)'); t.check('Duell zeichnen ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+  g.up('ShiftLeft'); step(g, .05, k);
+  t.check('Duell: Getroffener verliert seine Ladung', g.peek('ships[1].lz.ph') === 0 && g.peek('ships[1].hp') < 100, `Phase ${g.peek('ships[1].lz.ph')}, Hülle ${g.peek('ships[1].hp').toFixed(0)}`);
+  step(g, .5, k); t.check('… und kann erst nach Loslassen wieder erfassen', g.peek('ships[1].lz.ph') === 0); g.up('ShiftRight');
+  t.check('Schütze unverletzt', g.peek('ships[0].hp') === 100);
+}
+{ // Ziel-Assistent mit Laser: Strahlvorschau zeichnen
+  const g = scene(); g.peek('ships[0].aAim=10;drawBuffs(ships[0],1)');
+  t.check('Ziel-Assistent: Laser-Vorschau ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+}
+{ // Spiegeltreffer: direkt gespiegelter Blitz trifft den Schützen, er bekommt den Hinweis
+  const g = scene({ shield: true }); const k = () => { keep(g)(); g.peek('ships[1].sh=true;ships[1].spawnT=1'); };
+  g.peek('lzMirror=(o,r)=>{const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,dl=Math.hypot(r.x-o.x,r.y-o.y)||1,nx=(r.x-o.x)/dl,ny=(r.y-o.y)/dl,a=Math.atan2(-uy,-ux);return{a,nx,ny,r:lzTrace(r.x-ux*(SHIELD_R+3),r.y-uy*(SHIELD_R+3),a,(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null})}}'); // Testspiegel: genau zurück
+  g.down('ShiftLeft'); step(g, .6 + 1.0, k); g.up('ShiftLeft'); step(g, .05, k);
+  t.check('Spiegeltreffer: Schütze getroffen und benachrichtigt', g.peek('ships[0].hp') < 100 && g.peek('ships[0].lab&&ships[0].lab.text') === 'Eigener Blitz zurück!', `${g.peek('ships[0].hp').toFixed(0)} / ${g.peek('ships[0].lab&&ships[0].lab.text')}`);
+}
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

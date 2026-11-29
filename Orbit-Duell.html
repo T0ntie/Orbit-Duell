@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.7 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.8 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -940,20 +940,26 @@ function lzMirror(o,r){
     r:lzTrace(o.x+nx*(SHIELD_R+3),o.y+ny*(SHIELD_R+3),Math.atan2(uy-2*d*ny,ux-2*d*nx),(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null})};
 }
 // Treffer: Schaden und Stoß; am Schild wird der Strahl mit halber Wucht gespiegelt und kann den Schützen treffen
-function lzHit(o,pw,by,r){
+// Wer von einem Blitz getroffen wird, verliert seine eigene Erfassung/Ladung (Laser-Duell: wer zuerst schießt, nimmt dem anderen alles)
+function lzBreak(o){const lz=o.lz;if(!lz||lz.ph<1)return;
+  if(lz.ph>=2){lzSpend(o);fx('sfx','lzFizzle',o.x);fx('burst',o.x,o.y,20,'spark',[255,160,190],200,.4,1,o.vx,o.vy);if(!o.lab||o.lab.t<=0)o.lab={text:'Ladung verpufft',t:1.2}}
+  lzReset(o,.5);lz.rel=true}
+function lzHit(o,pw,by,r,refl){
   const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,f=pw/LZ.dmgFull;
   if(o.sh&&!o.pod){
     const M=lzMirror(o,r),nx=M.nx,ny=M.ny;
     fx('ripple',o.i,Math.atan2(ny,nx));fx('burst',r.x,r.y,20,'spark',[255,220,240],260,.35,1);fx('sfx','clink',r.x,400);touch(o,by);
     const back=pw*LZ.reflect,r2=M.r;
-    fx('laser',r2.pts.map(v=>Math.round(v)),back/LZ.dmgHeat,COL[o.i]);
-    if(r2.hit&&!(r2.hit.sh&&!r2.hit.pod))lzHit(r2.hit,back,o.i,r2); // ein zweiter Schild schluckt den Rest
+    // gespiegelter Blitz kräftig gezeichnet (fast wie der ankommende), damit man sieht, wohin er geht
+    fx('laser',r2.pts.map(v=>Math.round(v)),Math.max(back,pw*.8)/LZ.dmgHeat,COL[o.i]);
+    if(r2.hit&&!(r2.hit.sh&&!r2.hit.pod))lzHit(r2.hit,back,o.i,r2,by); // ein zweiter Schild schluckt den Rest
     return}
   if(o.pod){podHit(o,pw/12,by,ux*f*60,uy*f*60);return}
   touch(o,by);o.vx+=ux*LZ.push*f;o.vy+=uy*LZ.push*f;o.w+=rnd(-1,1)*SPIN_KICK*LZ.spin*f;
   fx('burst',r.x,r.y,20+pw/2|0,'spark',[255,220,235],220+pw*3,.5,1,o.vx,o.vy);fx('burst',r.x,r.y,10+pw/4|0,'fire',[255,110,170],100+pw,.55,4+f*3,o.vx,o.vy);
-  fx('ring',r.x,r.y,20+pw*.6);fx('sfx','lzImpact',r.x,pw/LZ.dmgHeat);
-  damage(o,pw,by);
+  fx('ring',r.x,r.y,20+pw*.6);fx('ring',o.x,o.y,30+pw*.5);fx('sfx','lzImpact',r.x,pw/LZ.dmgHeat);
+  if(refl===o.i)o.lab={text:'Eigener Blitz zurück!',t:1.6};
+  lzBreak(o);damage(o,pw,by);
 }
 // Ziel-Assistent: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
 function updateAim(s){
@@ -1297,7 +1303,12 @@ function drawBuffs(s,T){
     ctx.beginPath();ctx.arc(s.x,s.y,SHIELD_R+4,0,7);ctx.stroke();ctx.setLineDash([])}
   const bl=blink(s.aAim);
   // Ziel-Assistent: Markierung in Richtung der berechneten Schussbahn; hell, wenn die Kanone sie erreicht (innerhalb ±20°)
-  if(s.aAim>0&&s.aimSol){const ok=Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE,a=s.aimSol.a;
+  if(s.aAim>0&&AMMO[s.ammo].laser&&s.alive&&!s.pod&&s.lz&&s.lz.ph===0){const t=foe(s);
+    // Laser: zeigt den (gebogenen) Strahl, den eine Erfassung jetzt nehmen würde; hell, wenn er das Ziel trifft
+    if(t&&t.alive){const A=lzAim(s,t),r=lzTrace(s.x+Math.cos(A.a)*14,s.y+Math.sin(A.a)*14,A.a,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
+      ctx.setLineDash([3,6]);ctx.lineDashOffset=-T*20;ctx.lineWidth=A.hit?1.4:1;ctx.strokeStyle=`rgba(225,150,255,${(A.hit?.75:.25)*bl})`;
+      ctx.beginPath();for(let i=0;i<r.pts.length;i+=2)i?ctx.lineTo(r.pts[i],r.pts[i+1]):ctx.moveTo(r.pts[i],r.pts[i+1]);ctx.stroke();ctx.setLineDash([])}}
+  else if(s.aAim>0&&s.aimSol&&!AMMO[s.ammo].laser){const ok=Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE,a=s.aimSol.a;
     ctx.strokeStyle=`rgba(225,150,255,${(ok?.95:.35)*bl})`;ctx.lineWidth=ok?2:1.3;ctx.beginPath();
     ctx.moveTo(s.x+Math.cos(a)*38,s.y+Math.sin(a)*38);ctx.lineTo(s.x+Math.cos(a)*52,s.y+Math.sin(a)*52);ctx.stroke();
     const tx=s.x+Math.cos(a)*56,ty=s.y+Math.sin(a)*56,n=-Math.sin(a),m=Math.cos(a);
@@ -1517,18 +1528,34 @@ function drawPod(s,T){
   ctx.strokeStyle=rgba(c,1);ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(s.x,s.y,POD_R-1.6,Math.PI*.15,Math.PI*.85);ctx.stroke();
   if(Math.sin(T*8)>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(c,.95);ctx.beginPath();ctx.arc(s.x,s.y-POD_R-2,1.8,0,7);ctx.fill();ctx.globalCompositeOperation='source-over'}
 }
+// Strahl auf einen Anteil seiner Länge kürzen (für den Kontaktpunkt im Laser-Duell)
+function lzCut(pts,f){let L=0;for(let i=2;i<pts.length;i+=2)L+=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1]);
+  let want=L*f;const out=[pts[0],pts[1]];
+  for(let i=2;i<pts.length;i+=2){const d=Math.hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1]);
+    if(d>=want){const k=d?want/d:0,x=pts[i-2]+(pts[i]-pts[i-2])*k,y=pts[i-1]+(pts[i+1]-pts[i-1])*k;out.push(x,y);return{pts:out,x,y}}
+    want-=d;out.push(pts[i],pts[i+1])}
+  return{pts:out,x:pts[pts.length-2],y:pts[pts.length-1]}}
 function drawLasers(T){
   const path=pts=>{ctx.beginPath();for(let i=0;i<pts.length;i+=2)i?ctx.lineTo(pts[i],pts[i+1]):ctx.moveTo(pts[i],pts[i+1])};
   // Zielstrahl, Sperre und Ladung (aus dem Zustand am Schiff, läuft so auch beim Gast)
   for(const s of ships){const lz=s.lz;if(!s.alive||s.pod||!lz||lz.ph<1)continue;const t=foe(s);if(!t)continue;
     const r=lzTrace(s.x+Math.cos(lz.aim)*14,s.y+Math.sin(lz.aim)*14,lz.aim,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
     const pw=lzPower(lz)/LZ.dmgHeat,h=lz.ph===3?lz.t/LZ.heatT:0,last=lz.ph===3&&lz.t>LZ.heatT-.3,fl=lz.ph===3?(.55+.45*Math.sin(T*(25+h*50))):(.85+.15*Math.sin(T*9));
-    const col=lz.ph===1?[200,215,255]:lz.ph===2?[255,150,200]:[255,60+80*(1-h)|0,50];
-    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';path(r.pts);
+    // Farbe des Schützen; beim Erfassen blasser, in der Hitzephase zunehmend rot (Warnsignal)
+    const oc=COL[s.i%COL.length],mixc=(a,b,k)=>a.map((v,j)=>v+(b[j]-v)*k|0);
+    const col=lz.ph===1?mixc(oc,[230,235,255],.45):lz.ph===2?oc:mixc(oc,[255,50,40],.35+.65*h);
+    // Laser-Duell: beide erfassen sich gegenseitig, die Strahlen treffen sich an einem Kontaktpunkt,
+    // der zu dem wandert, der weniger geladen hat
+    const tl=t.lz,duel=r.hit&&tl&&tl.ph>=1&&tl.hit&&t.alive&&!t.pod&&foe(t)===s;let pts=r.pts,cp=null;
+    if(duel){const f=Math.min(.85,Math.max(.15,.5+.4*(lzPower(lz)-lzPower(tl))/LZ.dmgHeat));const cut=lzCut(r.pts,f);pts=cut.pts;cp=cut}
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';path(pts);
     // Leuchten außen, heller Kern innen
     ctx.strokeStyle=rgba(col,(lz.ph===1?.08:.2+pw*.35)*fl);ctx.lineWidth=lz.ph===1?4:5+pw*10;ctx.stroke();
     ctx.strokeStyle=rgba(col,(lz.ph===1?.4:.7+pw*.3)*fl);ctx.lineWidth=lz.ph===1?1.2:1.4+pw*2.5;ctx.stroke();
     if(lz.ph>=2){ctx.strokeStyle=`rgba(255,250,255,${(.3+pw*.5)*fl})`;ctx.lineWidth=.8+pw;ctx.stroke()}
+    if(cp&&s.i<t.i){const q=.6+.4*Math.sin(T*40),g=ctx.createRadialGradient(cp.x,cp.y,1,cp.x,cp.y,16);
+      g.addColorStop(0,`rgba(255,255,255,${.8*q})`);g.addColorStop(1,'rgba(255,200,240,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cp.x,cp.y,16,0,7);ctx.fill();
+      for(let k=0;k<2;k++)if(vrand()<.8)parts.push({x:cp.x,y:cp.y,vx:vrnd(-140,140),vy:vrnd(-140,140),life:.25,max:.25,size:1,type:'spark',c:[255,235,250]})}
     // Schild im Weg: der Zielstrahl wird schon jetzt sichtbar gespiegelt (schwächer), zeigt also, wohin der Blitz ginge
     if(r.hit&&t.sh&&!t.pod){const M=lzMirror(t,r);path(M.r.pts);
       ctx.strokeStyle=rgba(col,(lz.ph===1?.05:.1+pw*.2)*fl);ctx.lineWidth=lz.ph===1?3:3+pw*6;ctx.stroke();
@@ -1869,6 +1896,7 @@ function botInput(s,e){
     const maxT=LZ.chargeT+LZ.heatT-.12;let hold=false;
     if(L.ph===0||L.ph===1)hold=!B.danger&&!c.shield&&e.alive&&!L.rel&&L.cd<=0&&Math.abs(angDiff(Math.atan2(e.y-s.y,e.x-s.x),s.a))<LZ.tol*1.5;
     else hold=!B.danger&&since<maxT&&(since<B.lzGoal||(e.sh&&!e.lock&&D.lzDef>.5));
+    if(L.ph>=2&&e.lz&&e.lz.ph>=2&&foe(e)===s&&D.lzDef>.5&&!e.sh)hold=false; // Duell: zuerst schießen
     c.fire=hold;
   }
   B.fireHeld=c.fire;
