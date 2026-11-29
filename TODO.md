@@ -18,8 +18,7 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
-1. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
-   ein eigener Frachter eine Super-Kapsel gezielt in seine Nähe. Bewusst getrennt von der normalen Super-Kapsel-Regel.
+Alles aus diesem Abschnitt ist erledigt, siehe unten.
 
 ## NPCs (Ideen, noch nichts entschieden)
 
@@ -73,6 +72,10 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
+
+- [x] **Mayday-Verstärkung** (statt „Hilfs-Frachter“) – 29.11. Bei Matchball des Gegners und höchstens 2 eigenen
+  Punkten funkt das Schiff einmal pro Match Mayday. Ein kleines Verstärkungsschiff begleitet es 30 s, legt zwei
+  Super-Kapseln auf seine Bahn und schießt gemächlich Nadeln auf den Gegner; abschießbar, dann platzt die Ladung frei.
 
 - [x] **Assistenz-Modus** (früher „Easy-Mode“) – 29.11. Im Menü pro Spieler einschaltbar, online für sich selbst.
   Dauerhaft Schild-, Ziel- und Crash-Assistent, Crash-Assistent 10 s nach dem Notschub wieder bereit. Violette Kapseln

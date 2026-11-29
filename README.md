@@ -143,6 +143,18 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   Eigener Klang (dumpfer Knall mit Schildklang statt Treffergeräusch). Schüsse und Granaten zerstören sie,
   in der Sonne verglüht sie, am Frachter explodiert sie
 
+### Mayday-Verstärkung (seit 29.11.)
+- Auslöser: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2. Einmal pro Match und Spieler, auch für
+  Computer-Gegner, immer aktiv (kein Schalter).
+- Das Schiff funkt „Mayday“ (Morse · · · – – – · · ·, „Mayday!“ am Schiff). Nach 2,5 s kommt vom Rand ein kleines
+  Verstärkungsschiff in der eigenen Farbe (kleiner, heller, weiße Kennstreifen, Blinklicht).
+- Es setzt sich knapp vor das Schiff auf dessen Bahn und legt nach 1,5 s und nach 14 s je eine Super-Kapsel direkt auf die
+  Bahn (etwas langsamer als das Schiff, es fliegt von selbst hinein). Nebenbei feuert es alle 0,5 s eine Nadel auf den
+  Gegner, nur bei guter Schusslinie. Treffer zählen für den Besitzer, die Nadeln treffen ihn nie.
+- Nach 30 s fliegt es ab. Es hat 40 Hülle und lässt sich abschießen (Geschosse, Raketen, Druckwellen); dann platzt die
+  restliche Ladung als Super-Kapseln frei, Punkte gibt es keine. Ist der Besitzer gerade abgeschossen, wartet es auf einer
+  Kreisbahn. Test: `mayday.test.js`.
+
 ### Versorgung
 - Ein Frachtschiff fliegt alle 15–25 s quer übers Feld und wirft 1–2 Kapseln ab, die in eine Umlaufbahn gehen.
 - Kapseln nach Kategorien (Farbe und Rahmenform, kein Orange/Cyan wegen der Spielerfarben):

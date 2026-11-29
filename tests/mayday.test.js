@@ -1,0 +1,41 @@
+// Mayday-Verstärkung: Auslöser, Anflug, Super-Kapseln vor dem Schiff, Störfeuer, Abschuss, Abflug, nur einmal pro Match.
+'use strict';
+const { load, suite } = require('./harness');
+const t = suite('Mayday-Verstärkung');
+
+{ const g = load({ mode: 'duo' }); g.peek('fr=null;frT=999');
+  g.peek('window.__m=0;const o=sfx.mayday;sfx.mayday=(...a)=>{window.__m++;return o(...a)}');
+  g.peek('wins=[3,3]'); g.seconds(1);
+  t.check('kein Mayday bei 3 : 3', g.peek('window.__m') === 0 && g.peek('escorts.length') === 0);
+  g.peek('wins=[2,4]'); g.run(3);
+  t.check('Matchball des Gegners, selbst 2 Punkte: Mayday', g.peek('window.__m') === 1 && g.peek('ships[0].lab&&ships[0].lab.text') === 'Mayday!');
+  g.seconds(3);
+  t.check('Verstärkungsschiff kommt', g.peek('escorts.length') === 1 && g.peek('escorts[0].o') === 0);
+  let near = false, drops = 0, shots = 0;
+  g.peek('window.__got=0;const oc=collect;collect=(s,k)=>{if(s.i===0&&CAPS[k.kind].sup)window.__got++;return oc(s,k)}');
+  g.peek('window.__sup=0;const od=dropCap;dropCap=(...a)=>{if(a[4]&&CAPS[a[4]].sup)window.__sup++;return od(...a)}');
+  for (let i = 0; i < 60 * 20; i++) { g.run(1); if (g.peek("escorts[0]&&escorts[0].ph==='esc'")) near = true; }
+  drops = g.peek('window.__sup'); shots = g.peek('bullets.filter(b=>b.esc&&b.o===0).length');
+  t.check('schließt zum Schiff auf', near);
+  t.check('legt 2 Super-Kapseln ab', drops === 2, `${drops}`);
+  t.check('das Schiff fliegt in die Super-Kapseln hinein (ohne zu steuern)', g.peek('window.__got') === 2, `${g.peek('window.__got')} eingesammelt`);
+  t.check('Störfeuer auf den Gegner', g.peek('ships[1].hp<100') || shots > 0 || g.peek('ships[1].lastBy===0'), `${shots} Nadeln unterwegs, Gegner Hülle ${g.peek('Math.round(ships[1].hp)')}`);
+  g.seconds(16);
+  t.check('fliegt nach 30 s wieder ab', g.peek('escorts.length') === 0);
+  g.peek('wins=[2,4]'); g.seconds(4);
+  t.check('nur einmal pro Match', g.peek('window.__m') === 1 && g.peek('escorts.length') === 0);
+  g.peek('newMatch();wins=[1,4]'); g.seconds(4);
+  t.check('neues Match: wieder möglich', g.peek('window.__m') === 2 && g.peek('escorts.length') === 1);
+  t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+}
+{ // abschießbar: Restladung platzt frei, kein Punkt; Nadeln treffen den Besitzer nie
+  const g = load({ mode: 'duo' }); g.peek('fr=null;frT=999;wins=[0,4]'); g.seconds(4);
+  g.park(0); g.peek('escorts[0].drops=2;window.__free=0;const od=dropCap;dropCap=(...a)=>{if(a[4]&&CAPS[a[4]].sup)window.__free++;return od(...a)}'); const w = g.peek('wins.join()');
+  g.peek('(()=>{const e=escorts[0];for(let i=0;i<6;i++)bullets.push({id:++eid,x:e.x-20,y:e.y,vx:400,vy:0,o:1,t:AMMO[1],m:AMMO[1].m,age:1,life:2,tr:[]})})()');
+  for (let i = 0; i < 30 && g.peek('escorts.length'); i++) { g.peek('(()=>{const e=escorts[0];if(e)bullets.push({id:++eid,x:e.x-12,y:e.y,vx:e.vx+400,vy:e.vy,o:1,t:AMMO[1],m:AMMO[1].m,age:1,life:2,tr:[]})})()'); g.run(2); }
+  t.check('abgeschossen: Ladung platzt frei, kein Punkt', g.peek('escorts.length') === 0 && g.peek('window.__free') === 2 && g.peek('wins.join()') === w, `${g.peek('escorts.length')} Schiffe, ${g.peek('window.__free')} freigesetzt, Stand ${g.peek('wins.join()')} (vorher ${w})`);
+  g.peek('Object.assign(ships[0],{hp:100});bullets.push({id:++eid,x:ships[0].x-15,y:ships[0].y,vx:ships[0].vx+400,vy:ships[0].vy,o:0,esc:true,t:AMMO[0],m:AMMO[0].m,age:1,life:2,tr:[]})'); g.run(10);
+  t.check('Begleit-Nadeln treffen den Besitzer nicht', g.peek('ships[0].hp') === 100);
+  t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
+}
+process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

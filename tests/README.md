@@ -43,6 +43,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `crash.test.js` | Crash-Assistent: rettet zufällige Sonnen-Notlagen per Notschub (mit Assistent fast alle, ohne keine), danach verbraucht, kein Treibstoff, stabile Bahn löst nichts aus, Kapsel einsammeln |
 | `super.test.js` | Super-Kapseln: Seltenheit (≈ 1 von 35), höhere Chance beim Abschuss des Frachters, Fanfare, Inhalt aller drei |
 | `score.test.js` | Punkte: Selbstzerstörung kostet nichts, Nachhelfen des Gegners in den 5 s davor (Treffer, Druckwelle, Rammen) bringt ihm den Punkt, direkter Abschuss wie bisher |
+| `mayday.test.js` | Mayday: Auslöser bei Matchball, Anflug, 2 Super-Kapseln auf der Bahn (Schiff fliegt hinein), Störfeuer, Abflug, einmal pro Match, abschießbar ohne Punkt, Begleit-Nadeln treffen den Besitzer nicht |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |
 | `sunwarn.test.js` | Bahnvorschau warnt vor Sonnenkurs: Bahn rot, nach 1 s Piepen wie Einparkhilfe (feste Tonhöhe, Pausen immer kürzer, zuletzt Dauerton), Ende bei Korrektur, Einschlag oder Pause, nicht für Computer und ohne Vorschau |
