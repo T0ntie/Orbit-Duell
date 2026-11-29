@@ -19,11 +19,19 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 - Computer-Stufen: Rookie, Kadett, Pilot, Ass
 - Durchgehendes Match: Wer zuerst 5 Abschüsse schafft, gewinnt
 - Ein Abschuss (Geschoss oder Rammen) bringt dem Gegner einen Punkt. Wer sich selbst zerstört (Sonne, eigenes Geschoss,
-  Frachter, Sauerstoff aus), verliert **keinen** Punkt mehr, nur 3 s und seine Ausrüstung (geändert am 29.11.2026, vorher
+  Frachter, Kapsel erfriert), verliert **keinen** Punkt mehr, nur 3 s und seine Ausrüstung (geändert am 29.11.2026, vorher
   ein Punkt Abzug: Partien zogen sich zu lange).
 - **Nachhelfen zählt:** Hat ein Gegner das Schiff in den 5 s davor getroffen, weggestoßen (z. B. Granaten-Druckwelle,
   Geschoss am Schild) oder gerammt, bekommt er den Punkt, auch wenn es danach in die Sonne stürzt
   („… schickt … in die Sonne“). Dafür merkt sich jedes Schiff, wer es zuletzt berührt hat (`touch`, `lastBy`).
+- **Meldungen** nennen immer den Hergang. Steht der Gegner vorne, hat er den Punkt:
+  | Fall | ohne Gegner | Gegner hat nachgeholfen |
+  |---|---|---|
+  | Sonne | Spieler 1 verglüht | Spieler 2 schickt Spieler 1 in die Sonne |
+  | Eigenes Geschoss | Spieler 1 trifft sich selbst | Spieler 2 treibt Spieler 1 ins eigene Feuer |
+  | Frachter | Spieler 1 kracht in den Frachter | Spieler 2 drängt Spieler 1 gegen den Frachter |
+  | Kapsel erfriert | Spieler 1 erfriert im All | Spieler 2 lässt Spieler 1 im All erfrieren |
+  | Direkter Abschuss | – | Spieler 2 trifft |
 - Nach einem Abschuss kehrt man nach 3 s zurück: frisch ausgerüstet (Hülle, Tank, Schild voll, Vorrat leer),
   in stabiler Bahn gegenüber dem Gegner, mit 2 s eingeschaltetem Schild. Das Wrack wirft eine Kapsel aus seinem Vorrat ab.
 - Trainingsschalter „Alle Munition frei“
@@ -76,14 +84,15 @@ wird, verliert sie. Anzeige mit Restzeit neben dem Namen, violettes Leuchten am 
 ### Schleudersitz
 - Doppeltipp auf die Schild-Taste oder am Gamepad beide Sticks eindrücken (L3 + R3): Die Rettungskapsel wird in eine sichere Umlaufbahn (mind. 130 px von der Sonne)
   geschleudert, das Schiff fliegt als brennendes Wrack weiter. Der Vorrat ist verloren.
-- Die Kapsel ist nicht steuerbar und hat 10 s Sauerstoff (schrumpfender Ring, Signalton, unter 3 s rot)
+- Die Kapsel ist nicht steuerbar und hält 10 s die Wärme (schrumpfender Ring, Signalton, unter 3 s rot)
 - Ist kein Frachter im Feld, kommt sofort einer. Er setzt ein leeres Ersatzschiff aus, das sich selbst zur Kapsel
   lenkt (Abfangpunkt, weicht der Sonne aus). Andocken = weiterspielen ohne Punktverlust, frisch ausgerüstet.
-- Der Sauerstoff ist zugleich die Lebensanzeige der Kapsel: Treffer kosten Sauerstoff (Standard 1,8 s, Nadel 0,35 s,
+- Die Wärme ist zugleich die Lebensanzeige der Kapsel: Treffer schlagen Lecks und kosten Wärme (Standard 1,8 s, Nadel 0,35 s,
   Granate bis 3 s, Rakete 4 s, Streubombe bis 1,5 s, Mine bis 1,2 s) und stoßen die leichte Kapsel weg.
-  Leeren Treffer den Sauerstoff: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst.
+  Leeren Treffer die Kapsel: Punkt für den Gegner, das Ersatzschiff zerstört sich selbst.
   Messung Ass gegen Ass (6 Partien): vorher 3 von 26 Ausstiegen gerettet (meist sofort abgeschossen), jetzt 11 von 22. Ersatzschiff abgeschossen:
-  kein Punkt, der Frachter schickt ein neues. Sauerstoff aus: kein Punkt (außer der Gegner hat in den 5 s davor getroffen).
+  kein Punkt, der Frachter schickt ein neues. Kapsel erfriert: kein Punkt, außer der Gegner hat während der Kapselzeit eingegriffen (Kapsel getroffen oder
+  Ersatzschiff abgeschossen, `podBy`): dann bekommt er ihn („… lässt … im All erfrieren“).
 - Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine Rettungskapsel aus der Versorgung gibt einen neuen.
   Rettungskapseln kommen nur, wenn mindestens ein Spieler seinen Schleudersitz verbraucht hat.
   Das Symbol neben dem Namen (Kreis mit Pfeil) zeigt, ob der Schleudersitz bereit ist. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
