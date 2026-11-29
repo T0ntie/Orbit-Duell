@@ -16,7 +16,7 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 Alles aus diesem Abschnitt ist erledigt, siehe unten.
 
-## Laser (Entwurf, Stand 29.11.)
+## Laser (fertig, in master seit 29.11.)
 
 Neue Waffe aus einer roten Laser-Kapsel. Grundidee: Ziel erfassen, aufladen, Blitz. Je länger man lädt, desto stärker,
 aber desto größer das Risiko, das Ziel zu verlieren.
@@ -90,8 +90,8 @@ aber desto größer das Risiko, das Ziel zu verlieren.
    Gast mit der Netzverzögerung (bewusst nicht vorhergesagt: bei verlorenem Ziel wären die Töne sonst falsch).
    Test: `laseronline.test.js` (DELAY=60). Offen: von Hand mit `DELAY=40` das Schild-Timing für den Gast prüfen,
    bei Bedarf Entladefenster (~0,15 s).
-3. Einbau: Laser-Kapseln vom Frachter (Gewicht), ✅ Laser in der Super-Waffe (.12), Regeltext, README, wackeligen `predict`-Test
-   reparieren (auch `sunwarn` „Pausen werden kürzer“ ist einmal ausgefallen), Merge in master.
+3. ✅ Einbau (Version .15): Laser-Kapseln vom Frachter (Gewicht 10), Laser in der Super-Waffe (.12), Regeltext, README.
+   Noch offen: wackelige Tests `predict` („Host hat den Schuss abgegeben“) und `sunwarn` („Pausen werden kürzer“).
 
 ## NPCs (Ideen, noch nichts entschieden)
 
