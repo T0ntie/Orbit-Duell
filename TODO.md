@@ -48,8 +48,8 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Nachführ-Toleranz | ±10° (mit Ziel-Assistent ±20°) |
 | Erfassungszeit bis „gesperrt“ | 0,6 s ununterbrochen |
 | verziehener Aussetzer | bis 0,15 s außerhalb der Toleranz |
-| Schaden bei Sperre (sofort loslassen) | 15 |
-| Schaden bei voller Ladung | 60 |
+| Schaden bei Sperre (sofort loslassen) | 5 (vor allem Unterbrecher: jeder Treffer wirft den Gegner zurück) |
+| Schaden in der Ladephase | 5 + 20 · k² (k = 0 … 1 über 2,5 s): 8 nach 1 s, 18 nach 2 s, 25 am Ende |
 | Ladezeit bis voll | 2,5 s nach der Sperre |
 | Abkühlen nach dem Blitz | 1,5 s |
 | Drehen beim Erfassen/Laden | halbe Geschwindigkeit |
@@ -57,7 +57,7 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Biegung durch die Sonne | Schwerkraft abgeschwächt, Strahl als sehr schnelles Teilchen gerechnet |
 | Stoß beim Einschlag | bis etwa Granaten-Druckwelle (120 px/s) bei voller Ladung, anteilig weniger |
 | Hitzephase bei voller Ladung | 1,5 s, danach Explosion am eigenen Schiff: 25 Schaden plus Stoß |
-| Schaden in der Hitzephase | 60 + 60 · h³ (h = 0 … 1 über 1,5 s): ~62 nach 0,5 s, ~90 nach 1,2 s, ~110 nach 1,4 s. Pokern bis zum Anschlag ist tödlich (Hülle 100), Stoß wächst mit |
+| Schaden in der Hitzephase | springt auf 40, dann 40 + 80 · h² (h = 0 … 1 über 1,5 s): 49 nach 0,5 s, 76 nach 1 s, 110 nach 1,4 s. Stoß wächst mit (voll bei 60) |
 | Signal letzte 0,3 s | unmissverständlich (Dauerton oder Flackern), Strahl immer greller und röter |
 
 **Online-Fairness (beobachten)**

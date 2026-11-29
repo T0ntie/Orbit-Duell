@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.10 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.11 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -870,14 +870,15 @@ function crashAssist(s){
 /* ---------- Laser (Proof-of-Concept) ----------
    Feuer halten: Zielstrahl (von der Schwerkraft gebogen) mit eigener Nachführung innerhalb ±tol um die Nase. Trifft er
    acqT s ununterbrochen (Aussetzer bis grace s verziehen), ist das Ziel gesperrt; danach lädt er chargeT s (Schaden dmgLock
-   bis dmgFull), dann Hitzephase heatT s (Schaden dmgFull + (dmgHeat-dmgFull)·h³). Loslassen ab der Sperre = Blitz.
+   bis dmgFull, langsam: k²), dann Hitzephase heatT s (Schaden springt auf dmgHot, dann dmgHot + (dmgHeat-dmgHot)·h²).
+   Ernsthaften Schaden macht nur die Hitzephase; der schnelle Blitz dient vor allem als Unterbrecher (jeder Treffer wirft zurück). Loslassen ab der Sperre = Blitz.
    Ziel verloren nach der Sperre = verpufft (Schuss weg). Hitzephase vorbei = Laser explodiert am eigenen Schiff.
    Der Blitz wird sofort berechnet; Schild spiegelt ihn mit reflect-facher Wucht. Erfasst werden nur gegnerische Schiffe,
    nur die Sonne blockt. Alles läuft beim Host, der Zustand steht in s.lz (für Gast und Computer-Gegner später). */
-const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,graceLock:.3,chargeT:2.5,heatT:1.5,dmgLock:15,dmgFull:60,dmgHeat:120,cool:1.5,turn:.5,
+const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,graceLock:.3,chargeT:2.5,heatT:1.5,dmgLock:5,dmgFull:25,dmgHot:40,dmgHeat:120,pushRef:60,cool:1.5,turn:.5,
   c:600,step:6,maxLen:2000,push:120,spin:1.2,overDmg:40,overPush:150,overCool:3,reflect:.5};
 let lzFlashes=[];
-const lzPower=lz=>lz.ph===2?LZ.dmgLock+(LZ.dmgFull-LZ.dmgLock)*Math.min(1,lz.t/LZ.chargeT):lz.ph===3?LZ.dmgFull+(LZ.dmgHeat-LZ.dmgFull)*Math.min(1,lz.t/LZ.heatT)**3:0;
+const lzPower=lz=>lz.ph===2?LZ.dmgLock+(LZ.dmgFull-LZ.dmgLock)*Math.min(1,lz.t/LZ.chargeT)**2:lz.ph===3?LZ.dmgHot+(LZ.dmgHeat-LZ.dmgHot)*Math.min(1,lz.t/LZ.heatT)**2:0;
 // Lichtstrahl als sehr schnelles Teilchen (Geschwindigkeit LZ.c) unter der Schwerkraft; endet an Sonne oder Rand.
 // hitFn(x,y) liefert ein getroffenes Objekt oder null. Ergebnis: Punkte, Treffer, Richtung am Ende, nächste Annäherung an near
 function lzTrace(x,y,a,hitFn,near){
@@ -950,7 +951,7 @@ function lzBreak(o){const lz=o.lz;if(!lz||lz.ph<1)return;
   if(lz.ph>=2){fx('sfx','fizzle',o.x);fx('burst',o.x,o.y,12,'spark',[255,160,190],160,.3,1,o.vx,o.vy);if(!o.lab||o.lab.t<=0)o.lab={text:'Erfassung verloren',t:1.2}}
   lzReset(o)}
 function lzHit(o,pw,by,r,refl){
-  const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,f=pw/LZ.dmgFull;
+  const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,f=pw/LZ.pushRef;
   if(o.sh&&!o.pod){
     const M=lzMirror(o,r),nx=M.nx,ny=M.ny;
     fx('ripple',o.i,Math.atan2(ny,nx));fx('burst',r.x,r.y,20,'spark',[255,220,240],260,.35,1);fx('sfx','clink',r.x,400);touch(o,by);

@@ -21,7 +21,7 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
   t.check('nach 0,6 s gesperrt', g.peek('ships[0].lz.ph') === 2);
   step(g, .1, k); g.up('ShiftLeft'); step(g, .1, k);
   const hp1 = g.peek('ships[1].hp');
-  t.check('sofort loslassen: schwacher Blitz (~15–20)', hp1 < 100 && hp1 > 75, `Hülle ${hp1.toFixed(0)}`);
+  t.check('sofort loslassen: schwacher Blitz (~5)', hp1 < 100 && hp1 > 90, `Hülle ${hp1.toFixed(0)}`);
 }
 { const g = scene(); const k = keep(g);
   g.down('ShiftLeft'); step(g, .6 + 2.5 + 1.3, k); g.up('ShiftLeft'); step(g, .1, k);
@@ -119,5 +119,10 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
   g.peek('lzMirror=(o,r)=>{const sp=Math.hypot(r.vx,r.vy)||1,ux=r.vx/sp,uy=r.vy/sp,dl=Math.hypot(r.x-o.x,r.y-o.y)||1,nx=(r.x-o.x)/dl,ny=(r.y-o.y)/dl,a=Math.atan2(-uy,-ux);return{a,nx,ny,r:lzTrace(r.x-ux*(SHIELD_R+3),r.y-uy*(SHIELD_R+3),a,(x,y)=>{for(const q of ships)if(q!==o&&q.alive&&Math.hypot(q.x-x,q.y-y)<lzRad(q))return q;return null})}}'); // Testspiegel: genau zurück
   g.down('ShiftLeft'); step(g, .6 + 1.0, k); g.up('ShiftLeft'); step(g, .05, k);
   t.check('Spiegeltreffer: Schütze getroffen und benachrichtigt', g.peek('ships[0].hp') < 100 && g.peek('ships[0].lab&&ships[0].lab.text') === 'Eigener Blitz zurück!', `${g.peek('ships[0].hp').toFixed(0)} / ${g.peek('ships[0].lab&&ships[0].lab.text')}`);
+}
+{ // Schadenskurve: Ladephase schwach, Hitzephase stark
+  const g = scene(); const P = (ph, tt) => g.peek(`lzPower({ph:${ph},t:${tt}})`);
+  t.check('Kurve: Sperre 5, Ende Ladephase 25', Math.abs(P(2, 0) - 5) < .1 && Math.abs(P(2, 2.5) - 25) < .1, `${P(2, 0)} / ${P(2, 2.5)}`);
+  t.check('Kurve: Hitzephase 40 bis 120', Math.abs(P(3, 0) - 40) < .1 && Math.abs(P(3, 1.5) - 120) < .1 && Math.abs(P(3, 1) - 75.6) < .5, `${P(3, 0)} / ${P(3, 1).toFixed(1)} / ${P(3, 1.5)}`);
 }
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
