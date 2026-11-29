@@ -36,8 +36,8 @@ const t = suite('Versorgung: Frachter und Kapseln');
   g.peek('ships[0].hp=40'); col('repair'); t.check('Reparatur +30', g.peek('ships[0].hp') === 70);
   g.peek('ships[0].fuel=.1;ships[0].fuelLock=true'); col('fuel'); t.check('Treibstoff füllt den Tank', g.peek('ships[0].fuel') === 1 && !g.peek('ships[0].fuelLock'));
   g.peek('ships[0].bat=0;ships[0].lock=true'); col('battery'); t.check('Schildbatterie lädt und entsperrt', g.peek('ships[0].bat') === 1 && !g.peek('ships[0].lock'));
-  t.check('Rettungskapsel mit bereitem Sitz', col('rettung') === 'Schleudersitz vorhanden');
-  g.peek('ships[0].ejectUsed=true'); t.check('Rettungskapsel gibt neuen Sitz', col('rettung') === '+1 Schleudersitz' && !g.peek('ships[0].ejectUsed'));
+  t.check('Rettungskapsel einsammeln, eigene noch bereit', col('rettung') === 'Rettungskapsel vorhanden');
+  g.peek('ships[0].ejectUsed=true'); t.check('Rettungskapsel einsammeln bringt eine neue', col('rettung') === '+1 Rettungskapsel' && !g.peek('ships[0].ejectUsed'));
 }
 
 { // Frachter: weicher Stoß, wird weggedrückt, Autopilot fängt ihn wieder

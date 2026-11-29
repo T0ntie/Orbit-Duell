@@ -34,8 +34,8 @@ const t = suite('Testmenü und Rettungskapsel-Bedarf');
   const none = count();
   g.peek('ships[1].ejectUsed=true');
   const need = count();
-  t.check('Keine Rettungskapsel, wenn alle einen Schleudersitz haben', none === 0, `${none}/400`);
-  t.check('Rettungskapsel, wenn einer keinen hat', need > 15, `${need}/400`);
+  t.check('Keine Rettungskapsel, wenn alle eine Rettungskapsel haben', none === 0, `${none}/400`);
+  t.check('Rettungskapsel, wenn einer keine mehr hat', need > 15, `${need}/400`);
 }
 
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

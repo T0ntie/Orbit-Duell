@@ -1,7 +1,7 @@
-// Schleudersitz: Auslösen, sichere Bahn, Rettung, Punkte-Regeln, Wärme der Kapsel, Rettungskapsel.
+// Rettungskapsel: Auslösen, sichere Bahn, Rettung, Punkte-Regeln, Wärme der Kapsel, Rettungskapsel.
 'use strict';
 const { load, suite } = require('./harness');
-const t = suite('Schleudersitz und Rettung');
+const t = suite('Rettungskapsel und Rettung');
 
 // Schiff 0 in eine zufällige Notlage setzen (irgendwo zwischen 60 und 400 px, grob auf die Sonne zu)
 const emergency = (g) => {
@@ -9,16 +9,16 @@ const emergency = (g) => {
   g.peek(`Object.assign(ships[0],{x:${600 + Math.cos(an) * r},y:${400 + Math.sin(an) * r},vx:${Math.cos(va) * sp},vy:${Math.sin(va) * sp}})`);
 };
 
-{ // Doppeltipp auf Schild löst aus; Rettung ohne Punktverlust; danach kein Sitz mehr
+{ // Doppeltipp auf Schild löst aus; Rettung ohne Punktverlust; danach keine Rettungskapsel mehr
   const g = load({ mode: 'duo' });
   g.peek('wins[0]=2');
   g.tap('KeyS', 3); g.tap('KeyS', 2);
-  t.check('Doppeltipp auf S löst den Schleudersitz aus', g.peek('ships[0].pod'), g.peek('msg&&msg.text'));
+  t.check('Doppeltipp auf S löst die Rettungskapsel aus', g.peek('ships[0].pod'), g.peek('msg&&msg.text'));
   t.check('Ein Frachter ist unterwegs', !!g.peek('fr'));
   let tt = 0; for (; tt < 60 * 11 && g.peek('ships[0].pod'); tt++) g.run(1);
   t.check('Kapsel wird gerettet', g.peek('ships[0].alive&&!ships[0].pod'), (tt / 60).toFixed(1) + ' s');
   t.check('Kein Punktverlust bei Rettung', g.peek('wins[0]') === 2);
-  t.check('Ersatzschiff hat keinen Schleudersitz', g.peek('ships[0].ejectUsed') && g.$('#ej0').classList.contains('off'));
+  t.check('Ersatzschiff hat keine Rettungskapsel', g.peek('ships[0].ejectUsed') && g.$('#ej0').classList.contains('off'));
   t.check('Ohne Skriptfehler', g.errors.length === 0, g.errors[0] || '');
 }
 
@@ -67,12 +67,12 @@ const emergency = (g) => {
   t.check('Rettungsquote ≥ 85 %', ok >= n * 0.85, `${ok}/${n}, Median ${(ts[ts.length >> 1] || 0).toFixed(1)} s`);
 }
 
-{ // Rettungskapsel gibt nach Gebrauch einen neuen Sitz
+{ // Grüne Rettungskapsel bringt nach Gebrauch eine neue
   const g = load({ mode: 'duo' });
   g.peek('ships[0].ejectUsed=true'); g.run(1);
-  t.check('Anzeige: Sitz verbraucht', g.$('#ej0').classList.contains('off'));
+  t.check('Anzeige: Rettungskapsel verbraucht', g.$('#ej0').classList.contains('off'));
   g.peek("collect(ships[0],{kind:'rettung',x:0,y:0})"); g.run(1);
-  t.check('Rettungskapsel: Sitz wieder bereit', !g.peek('ships[0].ejectUsed') && !g.$('#ej0').classList.contains('off'));
+  t.check('Rettungskapsel: wieder bereit', !g.peek('ships[0].ejectUsed') && !g.$('#ej0').classList.contains('off'));
 }
 
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

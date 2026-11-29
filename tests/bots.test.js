@@ -1,4 +1,4 @@
-// Computer-Gegner: Stufen, Überleben an der Sonne, Munitionseinsatz, Schleudersitz-Wahrscheinlichkeit.
+// Computer-Gegner: Stufen, Überleben an der Sonne, Munitionseinsatz, Rettungskapsel-Wahrscheinlichkeit.
 // Grundsatz: schwächere Stufen machen das Richtige seltener, aber nie gar nicht (Wahrscheinlichkeiten je Stufe).
 // Hinweis: Diese Tests sind statistisch und dauern am längsten. `node tests/bots.test.js quick` halbiert die Durchläufe.
 'use strict';
@@ -40,7 +40,7 @@ function vsSprayer(diff, secs) {
   }
 }
 
-{ // Schleudersitz: Wahrscheinlichkeit je Stufe (Bot auf direkten Sonnenkurs setzen)
+{ // Rettungskapsel: Wahrscheinlichkeit je Stufe (Bot auf direkten Sonnenkurs setzen)
   // genug Durchläufe, damit Zufallsschwankungen den Test nicht kippen (bei 12 kam 10/12 für 50 % gelegentlich vor)
   const expect = { rookie: .15, kadett: .5, pilot: .85, ass: .97 }, n = quick ? 24 : 40;
   for (const d of Object.keys(expect)) {

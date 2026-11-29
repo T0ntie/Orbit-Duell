@@ -71,20 +71,20 @@ So schwenken sie nach kurzer Zeit in Umlaufbahnen ein und bilden einen losen Nad
 Am Rand verlieren sie 70 % ihrer Geschwindigkeit.
 Gewechselt wird nur zwischen vorhandener Munition. Ist eine Sorte leer, schaltet das Schiff automatisch auf Standard zurück.
 
-### Spezial-Ausrüstung (violett, Raute)
-Grundregel: Spezial-Ausrüstung wirkt immer nur eine Zeit lang (dauerhaft sind nur Munition und Vorräte). Wer abgeschossen
+### Assistenz-Systeme (violett, Raute)
+Grundregel: Assistenz-Systeme wirken eine Zeit lang (dauerhaft sind nur Munition und Vorräte). Wer abgeschossen
 wird, verliert sie. Anzeige mit Restzeit neben dem Namen. Jedes System hat sein eigenes Erkennungszeichen am Schiff, das auch der Gegner sieht
-(blinkt in den letzten 3 s): Auto-Schild = feiner, kreisender gestrichelter Ring knapp außerhalb des Schilds (blass, solange
-der Akku leer oder gesperrt ist), Zielhilfe = Zielmarkierung. Das frühere allgemeine Lila-Leuchten gibt es seit 29.11. nicht mehr.
-- **Auto-Schild (20 s):** Der Schild schaltet sich kurz vor jedem Einschlag selbst ein (Reflex wie das Ass) und gleich
+(blinkt in den letzten 3 s): Schild-Assistent = feiner, kreisender gestrichelter Ring knapp außerhalb des Schilds (blass, solange
+der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere allgemeine Lila-Leuchten gibt es seit 29.11. nicht mehr.
+- **Schild-Assistent (20 s):** Der Schild schaltet sich kurz vor jedem Einschlag selbst ein (Reflex wie das Ass) und gleich
   wieder aus. Die Akku-Regeln bleiben, ohne Akku hilft auch der Automat nicht.
-- **Zielhilfe (30 s):** Die Steuerung bleibt komplett beim Spieler. Zeigt das Schiff höchstens 20° neben die berechnete
+- **Ziel-Assistent (30 s):** Die Steuerung bleibt komplett beim Spieler. Zeigt das Schiff höchstens 20° neben die berechnete
   Schussbahn zum Gegner, lenkt die Kanone den Schuss auf diese Bahn (gilt für alle Munition außer Minen; Raketen lenken
   ohnehin selbst). Eine violette Markierung zeigt die Richtung und leuchtet hell, sobald die Kanone sie erreicht.
-  Test: bei 15° Abweichung 6 von 6 Treffern mit, 0 von 6 ohne Zielhilfe.
+  Test: bei 15° Abweichung 6 von 6 Treffern mit, 0 von 6 ohne Ziel-Assistent.
 - Der Computer-Gegner sammelt sie ebenfalls und profitiert genauso (auch ein Rookie bekommt Ass-Reflexe bzw. -Zielgenauigkeit).
 
-### Schleudersitz
+### Rettungskapsel
 - Doppeltipp auf die Schild-Taste oder am Gamepad beide Sticks eindrücken (L3 + R3): Die Rettungskapsel wird in eine sichere Umlaufbahn (mind. 130 px von der Sonne)
   geschleudert, das Schiff fliegt als brennendes Wrack weiter. Der Vorrat ist verloren.
 - Die Kapsel ist nicht steuerbar und hält 10 s die Wärme (schrumpfender Ring, Signalton, unter 3 s rot)
@@ -96,9 +96,9 @@ der Akku leer oder gesperrt ist), Zielhilfe = Zielmarkierung. Das frühere allge
   Messung Ass gegen Ass (6 Partien): vorher 3 von 26 Ausstiegen gerettet (meist sofort abgeschossen), jetzt 11 von 22. Ersatzschiff abgeschossen:
   kein Punkt, der Frachter schickt ein neues. Kapsel erfriert: kein Punkt, außer der Gegner hat während der Kapselzeit eingegriffen (Kapsel getroffen oder
   Ersatzschiff abgeschossen, `podBy`): dann bekommt er ihn („… lässt … im All erfrieren“).
-- Einmal pro Leben, das Ersatzschiff hat keinen Schleudersitz. Eine Rettungskapsel aus der Versorgung gibt einen neuen.
-  Rettungskapseln kommen nur, wenn mindestens ein Spieler seinen Schleudersitz verbraucht hat.
-  Das Symbol neben dem Namen (Kreis mit Pfeil) zeigt, ob der Schleudersitz bereit ist. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
+- Einmal pro Leben, das Ersatzschiff hat keine Rettungskapsel. Eine grüne Rettungskapsel aus der Versorgung bringt eine neue.
+  Rettungskapseln kommen nur, wenn mindestens ein Spieler seine Rettungskapsel verbraucht hat.
+  Das Symbol neben dem Namen (Kreis mit Pfeil) zeigt, ob die Rettungskapsel bereit ist. In Tests wurden ohne Gegner-Eingriff 39 von 40 Kapseln gerettet.
 - Computer-Gegner steigt bei aussichtslosem Sonnenkurs oder fast zerstört ohne Schild aus, mit einer Wahrscheinlichkeit
   je Stufe: Rookie 15 %, Kadett 50 %, Pilot 85 %, Ass 97 % (einmal gewürfelt pro Notlage).
 
@@ -137,8 +137,8 @@ der Akku leer oder gesperrt ist), Zielhilfe = Zielmarkierung. Das frühere allge
   | Kategorie | Farbe / Rahmen | Kapseln |
   |---|---|---|
   | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen |
-  | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (neuer Schleudersitz) |
-  | Spezial | Violett, Raute | Auto-Schild (20 s), Zielhilfe (30 s) |
+  | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (bringt eine neue) |
+  | Spezial | Violett, Raute | Schild-Assistent (20 s), Ziel-Assistent (30 s) |
 - Die Container am Frachter tragen dieselben Farben. Versorgung fasst seit 29.11. die früheren Kategorien Energie
   (gelb, Kreis) und Überleben (grün) zusammen.
 - Einsammeln durch Berührung, nur ohne Schild. Kapseln verglühen in der Sonne, lassen sich wegschießen und verschwinden nach 20 s.
@@ -181,14 +181,14 @@ der Akku leer oder gesperrt ist), Zielhilfe = Zielmarkierung. Das frühere allge
 | Drehen | A / D | ← / → |
 | Feuer | Shift links (Shift L) | Shift rechts (Shift R) |
 | Schild | S | ↓ |
-| Schleudersitz | S doppelt tippen | ↓ doppelt tippen |
+| Rettungskapsel | S doppelt tippen | ↓ doppelt tippen |
 | Munition / Raketen wählen | Q | Enter |
 
 Pause mit Esc oder P. Mit Bahnvorschau (B) wird die eigene Bahn rot, sobald sie in die Sonne führt. Bleibt sie länger als 1 s rot, piept es wie eine Einparkhilfe: gleich lange Pieptöne, immer lauter, je näher der Einschlag desto kürzer die Pausen, in den letzten 0,3 s ein Dauerton, bis zur Kurskorrektur. Unter dem Spielfeld zeigt ein Tastentest live, welche Tasten ankommen. In der Pause lassen sich
 dort Tasten umbelegen, „Standardbelegung“ setzt alles zurück.
 
 Gamepad (Standard-Belegung): Stick oder Steuerkreuz dreht, A/RT/Stick hoch = Schub, X/RB = Feuer, B/LB/LT = Schild
-(doppelt tippen = Schleudersitz), L3 + R3 (beide Sticks eindrücken) = Schleudersitz, Y = Munition, Start = Pause/Weiter, Select = Bahnvorschau. In Menü und Pause wählt das
+(doppelt tippen = Rettungskapsel), L3 + R3 (beide Sticks eindrücken) = Rettungskapsel, Y = Munition, Start = Pause/Weiter, Select = Bahnvorschau. In Menü und Pause wählt das
 Steuerkreuz einen Knopf, A bestätigt, im Hauptmenü blendet B oder Start das Menü aus. Mit simuliertem Gamepad getestet,
 mit echter Hardware noch von Hand zu prüfen.
 
@@ -273,7 +273,7 @@ gesteuert, damit auch der Rookie gelegentlich richtig reagiert.
 
 Im Pausenmenü gibt es ein verstecktes Testmenü. Freischalten mit `#debug` am Ende der Artefakt-Adresse
 oder indem man in der Pause „debug“ tippt. Darin: Kapsel jeder Art direkt vor dem gewählten Schiff abwerfen,
-Frachter rufen, Schiff voll ausrüsten (Vorrat, Hülle, Tank, Schild, Schleudersitz), Gegner ohne Punkte zerstören,
+Frachter rufen, Schiff voll ausrüsten (Vorrat, Hülle, Tank, Schild, Rettungskapsel), Gegner ohne Punkte zerstören,
 Punkte auf 0, Unverwundbarkeit und Zeitlupe (halbe Geschwindigkeit). Solange Unverwundbarkeit oder Zeitlupe aktiv ist,
 zeigt oben ein „TEST“-Abzeichen.
 

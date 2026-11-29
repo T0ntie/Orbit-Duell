@@ -18,22 +18,22 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
-1. **Crash-Assistent** (neue lila Ausrüstung, wie Auto-Schild und Zielhilfe): Ist das Schiff auf Sonnenkurs
+1. **Crash-Assistent** (neue lila Ausrüstung, wie Schild-Assistent und Ziel-Assistent): Ist das Schiff auf Sonnenkurs
    (rote Bahn, Warnpiepen), bringt ihn kurz vor dem Aufprall ein Sonderschub in eine sichere Umlaufbahn.
    **Entschieden:** nicht zeitlich begrenzt, rettet genau einmal, danach ist er verbraucht und muss neu gesammelt werden
-   (Ausnahme von der Regel „lila wirkt auf Zeit“). Baut auf der Sonnenwarnung und der Bahnberechnung des Schleudersitzes auf.
+   (Ausnahme von der Regel „lila wirkt auf Zeit“). Baut auf der Sonnenwarnung und der Bahnberechnung der Rettungskapsel auf.
    Vorschlag: sichtbarer kurzer Schub (~0,3 s) mit großer Flamme und eigenem Klang, ohne Treibstoff.
-   Name offen („Crash-Assistent“ oder „Notschub“; nicht „Autopilot“).
-2. **Erkennungszeichen für den Crash-Assistenten** (Auto-Schild und Zielhilfe haben ihres schon, siehe Erledigt).
+   Name: Crash-Assistent (entschieden), „Notschub“ ist das, was er tut.
+2. **Erkennungszeichen für den Crash-Assistenten** (Schild-Assistent und Ziel-Assistent haben ihres schon, siehe Erledigt).
    Idee: kleines Düsensymbol am Heck. Dann braucht der Easy-Mode keine eigene Darstellung.
-3. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Auto-Schild,
-   Zielhilfe und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen. Online stellt jeder für sich ein,
+3. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Schild-Assistent,
+   Ziel-Assistent und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen. Online stellt jeder für sich ein,
    der Gegner sieht es an den Erkennungszeichen. Offen: Ist das zu stark, braucht es Stufen? Was passiert mit lila
    Kapseln, die man schon dauerhaft hat (verbrauchter Crash-Assistent wird nachgefüllt?)
 4. **Super-Kapseln** (seltener als alle anderen, „besser als lila“), jeweils eine Kombination einer Kategorie:
    - **Super-Waffe:** von jeder Munitionssorte eine Kapsel auf einmal.
-   - **Super-Versorgung:** Hülle, Schild, Tank voll und ein neuer Schleudersitz.
-   - **Super-Assistenz:** Auto-Schild, Zielhilfe und Crash-Assistent zusammen.
+   - **Super-Versorgung:** Hülle, Schild, Tank voll und eine neue Rettungskapsel.
+   - **Super-Assistenz:** Schild-Assistent, Ziel-Assistent und Crash-Assistent zusammen.
    Erkennbar an goldenem Doppelrahmen um die bekannte Kategorieform, Funkeln, etwas größer, eigener Fanfaren-Ton beim
    Abwurf (keine Texteinblendung). Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min), keine Begrenzung auf eine im
    Feld. Wer den Frachter abschießt, hat eine deutlich höhere Chance auf eine Super-Kapsel.
@@ -45,7 +45,7 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 Ziel: etwas Überraschendes, kein weiterer Computer-Gegner. Soll mit Schwerkraft, Schild, Kapseln und Frachter spielen.
 
 - **Parasit („heiße Kartoffel“):** heftet sich an das erste Schiff in der Nähe und saugt Treibstoff und Schildakku ab.
-  Loswerden durch Sonnennähe, Rammen des Gegners (springt über) oder Schleudersitz. Favorit.
+  Loswerden durch Sonnennähe, Rammen des Gegners (springt über) oder Rettungskapsel. Favorit.
 - **Elster:** Alien-Sammler schnappt Kapseln, Wrackteile und Minen weg, seine Ladung wächst sichtbar. Wer ihn abschießt
   (er hat einen Schild), bekommt alles. Favorit.
 - **Wanderer:** riesiges Wesen mit eigener Schwerkraft zieht durchs Feld und bringt alle Bahnen durcheinander.
@@ -63,7 +63,7 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
    Später vielleicht eine Liste offener Räume zum Beitreten ohne Code.
 2. **Karten mit mehreren Himmelskörpern** (zwei Sonnen, Sonne mit Mond …), zuerst in der heutigen Feldgröße.
    Die Schwerkraft auf eine Liste umzustellen ist leicht. Aufwendig ist alles, was „eine Sonne in der Mitte und stabile
-   Kreisbahnen“ annimmt: Start und Rückkehr, Bahn des Schleudersitzes, Frachter und Kapselabwurf, Computer-Gegner,
+   Kreisbahnen“ annimmt: Start und Rückkehr, Bahn der Rettungskapsel, Frachter und Kapselabwurf, Computer-Gegner,
    Ersatzschiff, Nadeln in der Umlaufbahn, Sonnenwarnung. Einstieg: Sonne mit kleinem Mond.
 3. **Größere Karte.** Kamera pro Spieler, Radar bzw. Minikarte, Pfeile am Rand, größerer Sternenhimmel.
    Lokal zu zweit: gemeinsame Kamera, die herauszoomt. Heute ist das Spielfeld fest 1200 × 800.
@@ -93,14 +93,18 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 
 ## Erledigt
 
+- [x] **Namen vereinheitlicht** – 29.11. Lila heißt jetzt „Assistenz-Systeme“: Schild-Assistent (früher Auto-Schild),
+  Ziel-Assistent (früher Zielhilfe), dazu kommt der Crash-Assistent. „Schleudersitz“ gibt es nicht mehr, alles heißt
+  Rettungskapsel: Man löst die Rettungskapsel aus, treibt in ihr, und eine grüne Rettungskapsel bringt eine neue.
+
 - [x] **Granaten stärker** – 29.11. Alle 0,5 s statt 1,1 s (erst 0,7 s, nach Test nochmal schneller), 8 pro Kapsel
   statt 6, Vorrat 16 statt 12, höchstens 8 gleichzeitig im Feld. Nach ein paar Partien prüfen: zu viel Rückstoß oder
   Kettenreaktionen?
 - [x] **Kategorien zusammengelegt** – 29.11. Energie (gelb) und Überleben (grün) sind jetzt eine Kategorie
   „Versorgung“: grün mit Quadrat, je Kapsel ein eigener Grünton (Treibstoff, Schildbatterie, Reparatur, Rettungskapsel).
   Drei Kategorien: Waffen (rot, Sechseck), Versorgung (grün, Quadrat), Spezial (violett, Raute).
-- [x] **Assistenzsysteme sichtbar** – 29.11. Auto-Schild: feiner, kreisender gestrichelter Ring um das Schiff (blass bei
-  leerem oder gesperrtem Akku); Zielhilfe: Zielmarkierung wie bisher. Das allgemeine Lila-Leuchten ist weg.
+- [x] **Assistenzsysteme sichtbar** – 29.11. Schild-Assistent: feiner, kreisender gestrichelter Ring um das Schiff (blass bei
+  leerem oder gesperrtem Akku); Ziel-Assistent: Zielmarkierung wie bisher. Das allgemeine Lila-Leuchten ist weg.
 - [x] **Vorhersage fürs eigene Schiff (Gast)** – 28.11. Drehen und Schild sofort, ebenso Schubflamme und Triebwerk,
   Klicken bei leerem Tank, Munitionswechsel und Schussgeräusch. Position, Geschosse, Treffer und Punkte bleiben beim
   Host. Abschaltbar im Testmenü („Online-Vorhersage“). Funktioniert ohne Physik auf dem Server.
@@ -122,6 +126,6 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 - **Physik bleibt vorerst beim Host** (28.11.). Für zwei Spieler reicht das. Die Verzögerung beim Gast wird mit der
   Vorhersage aufgefangen. Realistisch für Österreich ↔ Frankfurt sind etwa `DELAY=20–40`.
 - **Bewusst nicht vorhergesagt:** Position und Bewegung (Gummiband-Effekt bei Treffern), Geschosse (Geisterschüsse),
-  Schleudersitz.
+  Rettungskapsel.
 - **Arbeitsweise:** Kleine Änderungen direkt auf master, je ein Commit nach grünen Tests. Eigene Branches nur bei
   größeren Umbauten.
