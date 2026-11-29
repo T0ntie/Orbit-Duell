@@ -62,6 +62,7 @@ h1 span{color:var(--sun)}
 .ov.demo .card{background:rgba(11,14,28,.82)}
 .ov.fade{opacity:0;pointer-events:none}
 .ov.online .lc{display:none}
+.opts .oc{display:none}.ov.online .opts .oc{display:flex}
 .demoHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:500 14px "Chakra Petch",sans-serif;color:rgba(232,236,255,.8);background:rgba(5,6,13,.55);padding:6px 14px;border-radius:8px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap}
 .demoHint.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.ov,.demoHint{transition:none}}
@@ -155,6 +156,8 @@ h1 span{color:var(--sun)}
         <div class="opts">
           <label><input type="checkbox" id="opPrev"> Bahnvorschau (B)</label>
           <label><input type="checkbox" id="opFree"> Alle Munition frei (Training)</label>
+          <label class="lc" title="Dauerhaft Schild-, Ziel- und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen">Assistenz für <input type="checkbox" id="opAs0"> Spieler 1 <input type="checkbox" id="opAs1"> Spieler 2</label>
+          <label class="oc" title="Dauerhaft Schild-, Ziel- und Crash-Assistent"><input type="checkbox" id="opAsMe"> Mit Assistenz fliegen</label>
           <label><span id="opSideL">Du fliegst</span> <select id="opSide"><option value="0">Spieler 1 (W A S D)</option><option value="1">Spieler 2 (Pfeiltasten)</option></select></label>
           <label class="lc">Computer <select id="opDiff"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
           <label class="lc">Zuschauen <select id="opC0"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select> gegen <select id="opC1"><option value="rookie">Rookie</option><option value="kadett">Kadett</option><option value="pilot">Pilot</option><option value="ass">Ass</option></select></label>
@@ -182,7 +185,7 @@ h1 span{color:var(--sun)}
     <div><h2>Treffer</h2><p>Geschosse erben die Geschwindigkeit des Schiffs. Der Schaden hängt davon ab, wie schnell sie auftreffen. Ganz langsame Berührungen tun nichts. Auch eigene Geschosse treffen.</p></div>
     <div><h2>Munition</h2><p>Standardmunition ist unbegrenzt, Nadeln und Granaten gibt es aus Kapseln. Mit Q bzw. Enter wechselt ihr zwischen dem, was ihr habt. Nadeln sind schnell, zahlreich und langlebig, machen aber wenig Schaden. Standard ist der Allrounder. Granaten explodieren bei Kontakt oder nach 4 Sekunden: Die Druckwelle stößt alles im Umkreis weg, auch euch selbst. Der Schild hält den Schaden ab, aber nicht den Stoß. Der Rückstoß beim Abschuss ist heftig.</p></div>
     <div><h2>Punkte</h2><p>Wer den Gegner abschießt oder rammt, bekommt einen Punkt, wer zuerst 5 hat, gewinnt. Wer sich selbst zerstört, in der Sonne, mit dem eigenen Geschoss oder am Frachter, verliert keinen Punkt, nur Zeit und Ausrüstung. Hat der Gegner in den 5 Sekunden davor nachgeholfen (getroffen, weggestoßen oder gerammt), bekommt aber er den Punkt. Nach 3 Sekunden kehrt man frisch ausgerüstet mit eingeschaltetem Schild zurück. Das Wrack wirft eine Kapsel aus dem Vorrat ab.</p></div>
-    <div><h2>Assistenz-Systeme</h2><p>Violette Kapseln mit Rautenrahmen wirken eine Zeit lang. Schild-Assistent (20 s): Der Schild schaltet sich kurz vor jedem Einschlag selbst ein, solange der Akku reicht. Ein feiner, kreisender violetter Ring um das Schiff zeigt ihn an. Ziel-Assistent (30 s): Zeigt das Schiff ungefähr in die richtige Richtung, lenkt die Kanone den Schuss auf die berechnete Bahn. Die violette Markierung zeigt, wohin man zielen muss, und leuchtet hell, sobald die Kanone sie erreicht. Crash-Assistent: Gerät das Schiff auf Sonnenkurs, zündet er kurz vor dem Aufprall einen Notschub in eine sichere Umlaufbahn, ohne Treibstoff. Er wirkt nicht auf Zeit, sondern rettet genau einmal; danach muss man ihn neu sammeln. Bereit ist er, solange am Heck ein kleines violettes Düsenzeichen pulsiert. Wer abgeschossen wird, verliert die Ausrüstung.</p></div>
+    <div><h2>Assistenz-Systeme</h2><p>Violette Kapseln mit Rautenrahmen wirken eine Zeit lang. Schild-Assistent (20 s): Der Schild schaltet sich kurz vor jedem Einschlag selbst ein, solange der Akku reicht. Ein feiner, kreisender violetter Ring um das Schiff zeigt ihn an. Ziel-Assistent (30 s): Zeigt das Schiff ungefähr in die richtige Richtung, lenkt die Kanone den Schuss auf die berechnete Bahn. Die violette Markierung zeigt, wohin man zielen muss, und leuchtet hell, sobald die Kanone sie erreicht. Crash-Assistent: Gerät das Schiff auf Sonnenkurs, zündet er kurz vor dem Aufprall einen Notschub in eine sichere Umlaufbahn, ohne Treibstoff. Er wirkt nicht auf Zeit, sondern rettet genau einmal; danach muss man ihn neu sammeln. Bereit ist er, solange am Heck ein kleines violettes Düsenzeichen pulsiert. Wer abgeschossen wird, verliert die Ausrüstung. Assistenz-Modus: Im Menü lässt sich für einzelne Spieler „Assistenz“ einschalten (online „Mit Assistenz fliegen“). Dann fliegt man dauerhaft mit allen drei Assistenten, der Crash-Assistent ist 10 Sekunden nach einem Notschub wieder bereit. So können schwächere gegen stärkere Spieler bestehen.</p></div>
     <div><h2>Rettungskapsel</h2><p>Schild-Taste zweimal schnell tippen, am Gamepad beide Sticks gleichzeitig eindrücken (L3 + R3): Die Rettungskapsel wird in eine sichere Umlaufbahn geschleudert, das Schiff fliegt als Wrack weiter. Steuern kann man die Kapsel nicht, und sie hält nur 10 Sekunden die Wärme. Ein Frachter setzt ein Ersatzschiff aus, das sich selbst zur Kapsel lenkt. Das kleine Kreissymbol neben dem Namen zeigt, ob die Rettungskapsel bereit ist. Dockt es an, geht es ohne Punktverlust weiter. Die Wärme ist zugleich die Lebensanzeige: Treffer schlagen Lecks, kosten Wärme und stoßen die Kapsel weg. Leeren Treffer die Kapsel, bekommt der Gegner den Punkt. Erfriert sie von selbst, kostet das keinen Punkt, außer der Gegner hat während der Kapselzeit eingegriffen (Kapsel getroffen oder Ersatzschiff abgeschossen): dann bekommt er ihn. Einmal pro Leben, das Ersatzschiff hat keine Rettungskapsel. Eine grüne Rettungskapsel aus der Versorgung bringt eine neue.</p></div>
     <div><h2>Streubombe</h2><p>Fliegt wie eine Granate. Ein zweiter Druck auf die Feuertaste zündet sie per Fernzünder genau dort, wo sie gerade ist, sonst explodiert sie nach 3 Sekunden oder bei Kontakt. Dabei schleudert sie 20 Nadeln strahlenförmig in alle Richtungen, die danach als kleine Wolke um die Sonne kreisen. Die Nadeln treffen auch euch selbst. 3 Stück pro Kapsel, höchstens 6.</p></div>
     <div><h2>Minen</h2><p>Minen werden schnell hintereinander nach hinten ausgesetzt und haben keinen Antrieb. Sie kreisen in eurer Umlaufbahn weiter und verteilen sich mit der Zeit zu einem Ring. Nach 1,5 Sekunden sind sie scharf (rotes Licht). Kommt der Gegner näher als 50 px, nach 15 Sekunden oder bei einem Treffer explodieren sie mit 10 Nadeln. Auslösen kann nur der Gegner, die Nadeln treffen aber alle. 6 Stück pro Kapsel, höchstens 12, höchstens 8 gleichzeitig.</p></div>
@@ -255,7 +258,8 @@ let binds=store.get('od-binds');
 if(!Array.isArray(binds)||binds.length!==2)binds=JSON.parse(JSON.stringify(DEF));
 // neue Aktionen in gespeicherten Belegungen ergänzen, ohne eigene Belegungen zu überschreiben
 binds=binds.map((b,k)=>{const o=Object.assign({},b);for(const a of ACTIONS)if(!o[a]){const d=DEF[k][a];if(!binds.some(x=>Object.values(x).includes(d)))o[a]=d}return o});
-const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0,cvc:['ass','rookie']},store.get('od-opts')||{});
+const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0,cvc:['ass','rookie'],as:[false,false],asMe:false},store.get('od-opts')||{});
+if(!Array.isArray(opts.as))opts.as=[false,false];
 const DIFF={
   // eject = Wahrscheinlichkeit, in aussichtsloser Lage die Rettungskapsel zu nutzen
   // collect = Reichweite für gezieltes Einsammeln (0 = nur zufällig), smart = Munitionswahl, fr = schießt auch auf den Frachter
@@ -276,6 +280,13 @@ const isBot=k=>demo||opts.mode==='cvc'||k>=2||(opts.mode==='bot'&&k!==opts.human
 const net={role:null,slot:0,remote:[]};
 const online=()=>net.role!=null;
 // Wer steuert Schiff k? 'local' (Tastatur/Gamepad an diesem Rechner), 'remote' (Mitspieler über das Netz) oder 'bot'
+/* Assistenz-Modus: Spieler k fliegt dauerhaft mit Schild-, Ziel- und Crash-Assistent (Crash-Assistent nach CRASH_REFILL s
+   wieder bereit). Lokal pro Spieler (gegen Computer nur für den Menschen), online stellt jeder für sich ein; der Host rechnet,
+   der Gast meldet seine Wahl mit {t:'opt',assist}. Computer-Gegner bekommen keine Assistenz. */
+const CRASH_REFILL=10;
+function assistOn(k){if(demo)return false;
+  if(online())return net.role==='host'&&(k===0?!!opts.asMe:!!(net.assist&&net.assist[k]));
+  if(opts.mode==='duo')return !!opts.as[k];if(opts.mode==='bot')return k===opts.human&&!!opts.as[k];return false}
 function controller(k){if(online())return k===net.slot?'local':k<2?'remote':'bot';return isBot(k)?'bot':'local'}
 const isLocal=k=>controller(k)==='local';
 const diffOf=k=>demo?'ass':opts.mode==='cvc'?opts.cvc[k]||opts.diff:opts.diff;
@@ -471,7 +482,7 @@ function updateLoops(){
 }
 
 /* ---------- Spielzustand ---------- */
-const mkShip=i=>({i,lastBy:-1,lastByT:-99,podBy:-1,aCrash:false,burnT:0,burnA:0,crashChk:0,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
+const mkShip=i=>({i,assist:false,assistInit:false,crashCd:0,lastBy:-1,lastByT:-99,podBy:-1,aCrash:false,burnT:0,burnA:0,crashChk:0,x:0,y:0,vx:0,vy:0,a:0,hp:100,bat:1,lock:false,sh:false,cd:0,alive:true,thr:false,hitT:0,collT:0,smokeT:0,gl:.15,sparkT:0,w:0,ammo:AMMO_DEFAULT,ammoPrev:false,inv:{nadel:0,granate:0,rakete:0,streu:0,mine:0},firePrev:false,warnT:0,pod:false,ejectUsed:false,drone:null,aShield:0,aAim:0,aimSol:null,autoSh:false,o2:0,shPrev:false,tapT:-9,lab:null,fuel:1,fuelLock:false,emptyT:0,spawnT:0,respT:0});
 // Schiffe als Liste: nShips Stück (Standard 2), Nummer i = Index in ships, wins[i] = Punkte von Schiff i
 const ships=Array.from({length:nShips},(_,k)=>mkShip(k));
 const zeroWins=()=>Array(nShips).fill(0);
@@ -578,6 +589,11 @@ function step(){
     const sp=Math.hypot(s.vx,s.vy);if(sp>700){s.vx*=700/sp;s.vy*=700/sp}
     s.x+=s.vx*DT;s.y+=s.vy*DT;
     // Assistenz-Systeme herunterzählen; Schild-Assistent: kurz vor einem Einschlag selbst einschalten
+    // Assistenz-Modus: alle Assistenten dauerhaft, der Crash-Assistent ist nach CRASH_REFILL s wieder bereit
+    s.assist=assistOn(s.i);
+    if(s.assist){s.aShield=BUFF.aShield.t;s.aAim=Math.max(s.aAim,BUFF.aAim.t-.01);
+      if(!s.assistInit){s.assistInit=true;s.aCrash=true}
+      if(s.aCrash||s.burnT>0)s.crashCd=CRASH_REFILL;else if((s.crashCd-=DT)<=0)s.aCrash=true}
     crashAssist(s);
     if(s.aShield>0)s.aShield=Math.max(0,s.aShield-DT);if(s.aAim>0){s.aAim=Math.max(0,s.aAim-DT);updateAim(s)}else s.aimSol=null;
     let autoSh=false;if(s.aShield>0&&!s.lock&&s.bat>0){const tt=threatTime(s);autoSh=tt<.28||(s.autoSh&&tt<.45)}s.autoSh=autoSh;
@@ -960,6 +976,7 @@ function collect(s,k){
   else if(k.kind==='repair'){const b=s.hp;s.hp=Math.min(100,s.hp+30);t=`+${Math.round(s.hp-b)} Hülle`}
   else if(k.kind==='fuel'){s.fuel=1;s.fuelLock=false;t='Tank voll'}
   else if(k.kind==='rakete'){const b=s.inv.rakete;s.inv.rakete=Math.min(MISSILE.cap,b+MISSILE.mag);t=s.inv.rakete>b?`+${s.inv.rakete-b} Raketen`:'Raketen voll'}
+  else if(s.assist&&(BUFF[k.kind]||k.kind==='aCrash'||k.kind==='superA'))t='Assistenz schon aktiv';
   else if(BUFF[k.kind]){s[k.kind]=BUFF[k.kind].t;t=`${BUFF[k.kind].name} ${BUFF[k.kind].t} s`}
   else if(k.kind==='aCrash'){t=s.aCrash?'Crash-Assistent vorhanden':'Crash-Assistent bereit';s.aCrash=true}
   else if(k.kind==='superW'){for(const A of AMMO)if(A.mag){const M=A.missile?MISSILE:A;s.inv[A.id]=Math.min(M.cap,s.inv[A.id]+M.mag)}t='Super-Waffe: alle Munition'}
@@ -1527,7 +1544,7 @@ function buildHud(){
 function hud(pl){
   if(hudN!==ships.length)buildHud();
   ships.forEach((s,k)=>{ejEl[k].classList.toggle('off',!s.alive||s.pod||s.ejectUsed);
-    const bt=s.alive&&!s.pod?Object.keys(BUFF).filter(b=>s[b]>0).map(b=>`${BUFF[b].name} ${Math.ceil(s[b])}`).concat(s.aCrash?['Crash-Assistent']:[]).join(' · '):'';if(bfEl[k].textContent!==bt)bfEl[k].textContent=bt;
+    const bt=s.alive&&!s.pod&&s.assist?'Assistenz':s.alive&&!s.pod?Object.keys(BUFF).filter(b=>s[b]>0).map(b=>`${BUFF[b].name} ${Math.ceil(s[b])}`).concat(s.aCrash?['Crash-Assistent']:[]).join(' · '):'';if(bfEl[k].textContent!==bt)bfEl[k].textContent=bt;
     if(s.pod){const t=`Rettungskapsel · ${Math.max(0,Math.ceil(s.o2))} s`;if(amEl[k].textContent!==t)amEl[k].textContent=t;return}
     const cnt=j=>AMMO[j].mag&&!opts.free?' '+s.inv[AMMO[j].id]:'';
     let t=AMMO[s.ammo].name+cnt(s.ammo);AMMO.forEach((A,j)=>{if(j!==s.ammo&&A.mag&&!opts.free&&s.inv[A.id]>0)t+=' · '+A.name+cnt(j)});
@@ -1561,6 +1578,10 @@ opDiff.onchange=()=>{opts.diff=opDiff.value;store.set('od-opts',opts);setNames()
 function resume(){ov.hidden=true;state=endT>0?'roundEnd':'play';last=performance.now();acc=0;initAudio()}
 opPrev.onchange=()=>{opts.prev=opPrev.checked;store.set('od-opts',opts)};
 const opFree=document.getElementById('opFree');opFree.checked=!!opts.free;opFree.onchange=()=>{opts.free=opFree.checked;store.set('od-opts',opts)};
+// Assistenz-Modus: lokal je Spieler, online für sich selbst (Gast meldet die Wahl sofort an den Host)
+[0,1].forEach(k=>{const el=document.getElementById('opAs'+k);el.checked=!!opts.as[k];el.onchange=()=>{opts.as[k]=el.checked;store.set('od-opts',opts)}});
+const opAsMe=document.getElementById('opAsMe');opAsMe.checked=!!opts.asMe;
+opAsMe.onchange=()=>{opts.asMe=opAsMe.checked;store.set('od-opts',opts);if(net.role==='guest')netSend({t:'opt',assist:opts.asMe})};
 opVol.oninput=()=>{opts.vol=+opVol.value;opts.mute=false;muteLook();store.set('od-opts',opts);if(master)master.gain.value=volGain()};
 opMute.onclick=()=>{initAudio();opMute.blur();opts.mute=!opts.mute;muteLook();store.set('od-opts',opts);if(master)master.gain.value=volGain()};
 /* ---------- Testmenü (nur in der Pause; freischalten mit #debug in der Adresse oder Geheimwort "debug") ---------- */
@@ -1644,11 +1665,12 @@ function netConnect(role,code){
 }
 function netMsg(m){
   if(m.t==='room'){net.code=m.code;net.slot=0;hostWait()}
-  else if(m.t==='joined'){net.code=m.code;netBegin('guest',m.slot);netSay('Verbunden','Warte auf das Spiel …',[['Abbrechen',leaveOnline]])}
+  else if(m.t==='joined'){net.code=m.code;netBegin('guest',m.slot);netSend({t:'opt',assist:!!opts.asMe});netSay('Verbunden','Warte auf das Spiel …',[['Abbrechen',leaveOnline]])}
   else if(m.t==='error')netSay('Beitreten nicht möglich',m.why,[['Nochmal',joinMenu],['Zurück',onlineMenu]]);
   else if(m.t==='peer'&&net.code&&(net.role==='host'||!online())){
     if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
-    else if(net.role==='host'){net.remote=[];state='pause';peerGone()}}
+    else if(net.role==='host'){net.remote=[];if(net.assist)net.assist[m.slot]=false;state='pause';peerGone()}}
+  else if(m.t==='opt'&&net.role==='host')(net.assist||(net.assist=[]))[m.slot]=!!m.assist;
   else if(m.t==='in'&&net.role==='host'){net.remote[m.slot]=m.c||{};
     // kurze Tastendrücke merken, auch wenn Drücken und Loslassen im selben Bild ankommen
     const L=(net.latch||(net.latch=[]))[m.slot]||(net.latch[m.slot]={});for(const a of LATCH)if(m.c&&m.c[a])L[a]=true;(net.ack||(net.ack=[]))[m.slot]=[m.q,simT]}
@@ -1695,7 +1717,7 @@ function netBegin(role,slot){
 }
 function netClose(){if(net.ws){const w=net.ws;net.ws=null;try{w.close()}catch(e){}}}
 function netReset(){
-  netClose();net.role=null;net.code='';net.remote=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;net.jit=[];net.dly=NET_DELAY;
+  netClose();net.role=null;net.code='';net.remote=[];net.assist=[];net.buf=[];net.cur=null;net.ev=[];net.last=null;net.hist=[];net.ack=[];net.pA=null;net.pr=null;net.jit=[];net.dly=NET_DELAY;
   if(net.prevMode!=null){opts.mode=net.prevMode;opts.free=net.prevFree;net.prevMode=null}
   setNames();
 }

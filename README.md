@@ -88,6 +88,12 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   (Kreisbahn × 1,12), ohne Treibstoff, mit violettem Strahl, eigenem Klang und „Notschub!“ am Schiff. Erkennungszeichen:
   pulsierendes violettes Düsenzeichen am Heck. Test: 26 von 26 zufälligen Notlagen gerettet (ohne Assistent 0 von 26),
   ausgelöst in 115–160 px Abstand, sonnennächster Punkt danach 87–125 px.
+- **Assistenz-Modus** (seit 29.11.): Im Menü „Assistenz für [ ] Spieler 1 [ ] Spieler 2“ (gegen Computer zählt nur der
+  Mensch, Computer-Gegner bekommen nie Assistenz), online „Mit Assistenz fliegen“ für sich selbst; der Gast meldet seine Wahl
+  mit `{t:'opt',assist}`, der Host rechnet. Wer Assistenz hat, fliegt dauerhaft mit Schild-, Ziel- und Crash-Assistent; der
+  Crash-Assistent ist 10 s nach einem Notschub wieder bereit, nach einem Abschuss sofort. Violette Kapseln (auch
+  Super-Assistenz) bringen dann nichts („Assistenz schon aktiv“), man kann sie dem Gegner aber wegschnappen. Neben dem Namen
+  steht „Assistenz“; die Erkennungszeichen am Schiff zeigen dem Gegner die Hilfe. Einstellung wird gespeichert.
 - Der Computer-Gegner sammelt sie ebenfalls und profitiert genauso (auch ein Rookie bekommt Ass-Reflexe bzw. -Zielgenauigkeit).
 
 ### Rettungskapsel

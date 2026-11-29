@@ -37,6 +37,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `bots.test.js` | Stufen im Vergleich, kein Sonnentod bei Pilot/Ass, Einsatz der Spezialmunition, Schleudersitz- und Minen-Wahrscheinlichkeit je Stufe, Turnier Computer gegen Computer (höhere Stufe gewinnt) |
 | `state.test.js` | Spielzustand als Paket: `serializeState()`/`applyState()` hin und zurück, Partie mit ständigem Übertragen verläuft identisch |
 | `fx.test.js` | Effekte als Ereignisliste: Partie ohne Effekte verläuft exakt gleich, Ereignisse sind reine Daten (JSON) |
+| `assist.test.js` | Assistenz-Modus: pro Spieler, alle drei Assistenten dauerhaft, Crash-Assistent nach 10 s nachgefüllt, violette Kapseln wirkungslos, nicht für Computer, online Gast meldet Wahl an Host |
 | `buffer.test.js` | Anpassbarer Glättungspuffer: kleiner bei stabiler Verbindung, wächst bei Schwankungen (Server mit DELAY und JITTER), Bewegung bleibt flüssig |
 | `predict.test.js` | Online-Vorhersage mit künstlicher Verzögerung (Server mit DELAY): Gast dreht sofort, gleicher Winkel wie beim Host danach, keine Rücksprünge, Schild sofort an und aus, gesperrter Akku |
 | `crash.test.js` | Crash-Assistent: rettet zufällige Sonnen-Notlagen per Notschub (mit Assistent fast alle, ohne keine), danach verbraucht, kein Treibstoff, stabile Bahn löst nichts aus, Kapsel einsammeln |
