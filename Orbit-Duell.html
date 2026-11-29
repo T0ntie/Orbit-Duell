@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.3 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.4 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -887,8 +887,8 @@ function lzAim(s,t){
   let best=null,bm=1e9;const tryA=a=>{if(Math.abs(angDiff(a,s.a))>tol)return;const m=miss(a);if(m<bm){bm=m;best=a}};
   if(s.lz.hit)for(let k=-3;k<=3;k++)tryA(s.lz.aim+k*.01);
   if(bm>=R)for(let k=-12;k<=12;k++)tryA(s.a+k*tol/12);
-  if(best!=null&&bm<R){const a0=best;for(let k=-3;k<=3;k++)tryA(a0+k*.006)}
-  return{a:best==null?s.a:best,hit:bm<R};
+  if(best!=null&&bm<R){for(const st of [.006,.002,.0007]){const a0=best;for(let k=-3;k<=3;k++)tryA(a0+k*st)}}
+  return{a:best==null?s.a:best,hit:bm<R*.6}; // erfasst nur, wenn der Strahl nahe der Mitte liegt
 }
 function lzReset(s,cd){Object.assign(s.lz,{ph:0,t:0,lost:0,hit:false});if(cd)s.lz.cd=cd}
 function lzSpend(s){if(!opts.free){s.inv.laser=Math.max(0,s.inv.laser-1);if(s.inv.laser<=0){s.ammo=AMMO_DEFAULT;s.lab={text:'Laser leer',t:1.5}}}}
@@ -917,7 +917,7 @@ function laserStep(s,c,A){
   if(lz.ph>=2&&(lz.tick-=DT)<=0){const pw=lzPower(lz)/LZ.dmgHeat;lz.tick=Math.max(.05,.28-pw*.23);fx('sfx','lzTick',s.x,pw,lz.ph===3&&lz.t>LZ.heatT-.3);fx('sfx','warn',t.x)}
 }
 function lzFire(s,t){
-  const lz=s.lz,pw=lzPower(lz),a=lz.aim;lzSpend(s);lzReset(s,LZ.cool);
+  const lz=s.lz,pw=lzPower(lz),fresh=lzAim(s,t),a=fresh.hit?fresh.a:lz.aim;lzSpend(s);lzReset(s,LZ.cool); // Richtung im Moment des Loslassens
   const enemy=(x,y)=>{for(const o of ships)if(o!==s&&o.alive&&Math.hypot(o.x-x,o.y-y)<lzRad(o))return o;return null};
   const r=lzTrace(s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,a,enemy);
   fx('laser',r.pts.map(v=>Math.round(v)),pw/LZ.dmgHeat,COL[s.i]);fx('sfx','lzShot',s.x,pw/LZ.dmgHeat);

@@ -56,4 +56,17 @@ const keep = (g) => () => g.peek('for(const s of ships){s.vx=0;s.vy=0;s.w=0}');
 { const g = load({ mode: 'cvc', cvc: ['ass', 'pilot'], free: true }); g.seconds(30);
   t.check('Computer gegen Computer mit freier Munition läuft ohne Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
 }
+{ // bewegtes Ziel: Gegner fliegt quer (Kreisbahn), Loslassen nach der Sperre trifft immer
+  let hits = 0, n = 0;
+  for (let k = 0; k < 10; k++) {
+    const g = load({ mode: 'duo', free: true, seed: 300 + k }); g.peek('fr=null;frT=1e9;caps=[]'); g.selectAmmo(0, 'Laser');
+    g.peek(`(()=>{const s=ships[0],e=ships[1];Object.assign(s,{x:600-330,y:400,vx:0,vy:0,a:0,w:0,spawnT:0});const r=200,v=Math.sqrt(GM/r),a=${k}*.6;
+      Object.assign(e,{x:600+Math.cos(a)*r,y:400+Math.sin(a)*r,vx:-Math.sin(a)*v,vy:Math.cos(a)*v,spawnT:0,hp:100});s.a=Math.atan2(e.y-s.y,e.x-s.x)})()`);
+    g.down('ShiftLeft'); let locked = false;
+    for (let f = 0; f < 60 * 3 && !locked; f++) { g.peek('ships[0].vx=0;ships[0].vy=0;const s=ships[0],e=ships[1];s.a=Math.atan2(e.y-s.y,e.x-s.x)'); g.run(1); locked = g.peek('ships[0].lz.ph>=2&&ships[0].lz.hit'); }
+    if (!locked) { g.up('ShiftLeft'); continue; }
+    n++; g.run(10); g.up('ShiftLeft'); g.run(2); if (g.peek('ships[1].hp') < 100) hits++;
+  }
+  t.check('bewegtes Ziel: gesperrt und losgelassen = Treffer', n >= 6 && hits === n, `${hits} von ${n} Treffern (${n} gesperrt)`);
+}
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
