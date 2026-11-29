@@ -18,6 +18,7 @@ const t = suite('Mayday-Verstärkung');
   drops = g.peek('window.__sup'); shots = g.peek('bullets.filter(b=>b.esc&&b.o===0).length');
   t.check('schließt zum Schiff auf', near);
   t.check('legt 2 Super-Kapseln ab', drops === 2, `${drops}`);
+  t.check('nie zweimal dieselbe Sorte', g.peek('escorts[0]?new Set(escorts[0].got).size===escorts[0].got.length:true'));
   t.check('das Schiff fliegt in die Super-Kapseln hinein (ohne zu steuern)', g.peek('window.__got') === 2, `${g.peek('window.__got')} eingesammelt`);
   t.check('Störfeuer auf den Gegner', g.peek('ships[1].hp<100') || shots > 0 || g.peek('ships[1].lastBy===0'), `${shots} Nadeln unterwegs, Gegner Hülle ${g.peek('Math.round(ships[1].hp)')}`);
   g.seconds(16);
@@ -43,5 +44,10 @@ const t = suite('Mayday-Verstärkung');
   g.peek('window.__sup=0;const od=dropCap;dropCap=(...a)=>{if(a[4]&&CAPS[a[4]].sup)window.__sup++;return od(...a)}');
   for (let i = 0; i < 60 * 40; i++) { g.peek('ships[0].alive=false;ships[0].respT=99'); g.run(1); }
   t.check('Besitzer nie da: Kapseln trotzdem vor dem Abflug abgeworfen', g.peek('window.__sup') === 2 && g.peek('escorts.length') === 0, `${g.peek('window.__sup')} abgeworfen`);
+}
+{ // 200 Hilfsschiffe: die zwei Kapseln sind immer verschiedene Sorten
+  const g = load({ mode: 'duo' });
+  const same = g.peek('(()=>{let n=0;for(let i=0;i<200;i++){const e={};const a=escPick(e),b=escPick(e);if(a===b)n++}return n})()');
+  t.check('Hilfsschiff bringt nie zweimal dieselbe Super-Kapsel', same === 0, `${same} von 200 doppelt`);
 }
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

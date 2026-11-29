@@ -891,10 +891,12 @@ function spawnEscort(k){
     drops:ESC_DROPS,fireT:2,thr:false,hitT:0,dead:false};
   e.vx=Math.cos(a+Math.PI)*220;e.vy=Math.sin(a+Math.PI)*220;escorts.push(e);fx('sfx','launch',e.x);
 }
+// Super-Kapsel fürs Hilfsschiff: nie zweimal dieselbe Sorte
+function escPick(e){const got=e.got||(e.got=[]),left=SUPERS.filter(k=>!got.includes(k)),k=(left.length?left:SUPERS)[Math.floor(Math.random()*(left.length||SUPERS.length))];got.push(k);return k}
 function escortBoom(e,quiet){
   e.dead=true;const c=COL[e.o];
   // restliche Ladung platzt frei ins Feld
-  for(let i=0;i<e.drops;i++){const a=rnd(0,6.283);dropCap(e.x,e.y,e.vx+Math.cos(a)*40,e.vy+Math.sin(a)*40,pickSuper())}e.drops=0;
+  for(let i=0;i<e.drops;i++){const a=rnd(0,6.283);dropCap(e.x,e.y,e.vx+Math.cos(a)*40,e.vy+Math.sin(a)*40,escPick(e))}e.drops=0;
   if(quiet)return;fx('burst',e.x,e.y,30,'spark',c,240,.5,1);fx('burst',e.x,e.y,16,'fire',c,110,.6,5);fx('burst',e.x,e.y,10,'debris',c,90,1.6,4,e.vx*.5,e.vy*.5);fx('sfx','hit',e.x);
 }
 function stepEscort(e){
@@ -905,8 +907,8 @@ function stepEscort(e){
     // nicht abgeworfene Kapseln vor dem Abflug in jedem Fall abgeben: auf die eigene Bahn, wenn das Schiff in der Nähe ist,
     // sonst frei ins Feld (etwa wenn man gerade abgeschossen war)
     for(;e.drops>0;e.drops--){const near=s&&s.alive&&!s.pod&&Math.hypot(s.x-e.x,s.y-e.y)<150,a=rnd(0,6.283);
-      if(near)dropCap(s.x+s.vx*.35+Math.cos(a)*6,s.y+s.vy*.35+Math.sin(a)*6,s.vx*.9,s.vy*.9,pickSuper());
-      else dropCap(e.x,e.y,e.vx+Math.cos(a)*30,e.vy+Math.sin(a)*30,pickSuper())}
+      if(near)dropCap(s.x+s.vx*.35+Math.cos(a)*6,s.y+s.vy*.35+Math.sin(a)*6,s.vx*.9,s.vy*.9,escPick(e));
+      else dropCap(e.x,e.y,e.vx+Math.cos(a)*30,e.vy+Math.sin(a)*30,escPick(e))}
     fx('sfx','drop',e.x)}
   if(e.ph==='out'){const rx=(e.x-CX)/r,ry=(e.y-CY)/r;tvx=e.vx*.3+rx*280;tvy=e.vy*.3+ry*280}
   else if(own){
@@ -918,7 +920,7 @@ function stepEscort(e){
     // Super-Kapsel abwerfen: etwas langsamer als das Schiff, sie fällt ihm auf seiner Bahn entgegen
     if(e.ph==='esc'&&e.drops>0&&e.t>=ESC_DROP_AT[ESC_DROPS-e.drops]&&Math.hypot(s.x-e.x,s.y-e.y)<100){
       // Abwurf auf die Bahn des Schiffs knapp vor ihm (das Verstärkungsschiff fliegt etwas außen versetzt)
-      e.drops--;dropCap(s.x+s.vx*.35,s.y+s.vy*.35,s.vx*.9,s.vy*.9,pickSuper());fx('sfx','drop',e.x)}
+      e.drops--;dropCap(s.x+s.vx*.35,s.y+s.vy*.35,s.vx*.9,s.vy*.9,escPick(e));fx('sfx','drop',e.x)}
   }else{ // Besitzer gerade nicht im Spiel: auf Kreisbahn warten
     const v=Math.sqrt(GM/Math.max(r,SUN_R+60)),sg=((e.x-CX)*e.vy-(e.y-CY)*e.vx)>=0?1:-1;tvx=-(e.y-CY)/r*v*sg;tvy=(e.x-CX)/r*v*sg}
   // Sonne meiden
@@ -1306,7 +1308,7 @@ function drawCaps(T){
     else for(let i=0;i<6;i++){const an=i*Math.PI/3;ctx.lineTo(Math.cos(an)*R,Math.sin(an)*R)}ctx.closePath()};
   for(const k of caps){const C=CAPS[k.kind],bl=k.life<4?(Math.sin(T*18)>0?1:.25):1,sup=!!C.sup,shp=CAT[C.cat];
     ctx.save();ctx.translate(k.x,k.y);ctx.globalAlpha=bl;if(sup)ctx.scale(1.3,1.3);
-    ctx.globalCompositeOperation='lighter';ctx.fillStyle=rgba(sup?GOLD:C.col,(sup?.24:.16)+.06*Math.sin(T*4+k.rot));ctx.beginPath();ctx.arc(0,0,CAP_R+(sup?10:7),0,7);ctx.fill();
+    ctx.globalCompositeOperation='lighter';if(!sup){ctx.fillStyle=rgba(C.col,.16+.06*Math.sin(T*4+k.rot));ctx.beginPath();ctx.arc(0,0,CAP_R+7,0,7);ctx.fill()}
     // Super-Kapsel: Funkeln, kleine goldene Sterne kreisen um die Kapsel
     if(sup)for(let i=0;i<4;i++){const a=T*1.6+i*1.571,r=CAP_R+7+2*Math.sin(T*5+i),tw=.5+.5*Math.sin(T*9+i*2.1);
       ctx.fillStyle=rgba([255,240,180],.9*tw);ctx.save();ctx.translate(Math.cos(a)*r,Math.sin(a)*r);ctx.rotate(T*3);ctx.fillRect(-.6,-2.2,1.2,4.4);ctx.fillRect(-2.2,-.6,4.4,1.2);ctx.restore()}

@@ -158,7 +158,8 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   Computer-Gegner, immer aktiv (kein Schalter).
 - Das Schiff funkt „Mayday“ (Morse · · · – – – · · ·, „Mayday!“ am Schiff). Nach 2,5 s kommt vom Rand ein kleines
   Verstärkungsschiff in der eigenen Farbe (kleiner, heller, weiße Kennstreifen, Blinklicht).
-- Es setzt sich knapp vor das Schiff auf dessen Bahn und legt nach 1,5 s und nach 14 s je eine Super-Kapsel direkt auf die
+- Es setzt sich knapp vor das Schiff auf dessen Bahn und legt nach 1,5 s und nach 14 s je eine Super-Kapsel (zwei
+  verschiedene Sorten) direkt auf die
   Bahn (etwas langsamer als das Schiff, es fliegt von selbst hinein). Nebenbei feuert es alle 0,5 s eine Nadel auf den
   Gegner, nur bei guter Schusslinie. Treffer zählen für den Besitzer, die Nadeln treffen ihn nie.
 - Nach 30 s fliegt es ab. Was es bis dahin nicht abwerfen konnte (etwa weil man gerade abgeschossen war), gibt es vor dem
@@ -176,7 +177,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   | Spezial | Violett, Raute | Schild-Assistent (20 s), Ziel-Assistent (30 s) |
 - **Super-Kapseln** (seit 29.11.): etwa 1 von 35 Kapseln. Wer den Frachter abschießt, bekommt mit 35 % Wahrscheinlichkeit
   eine Super-Kapsel als erste Kapsel der Ladung (gemessen insgesamt ≈ 45 %). Goldener Doppelrahmen um die Kategorieform,
-  goldener Stern, funkelnd, 1,3-mal so groß, Fanfare beim Abwurf, eigener Klang beim Einsammeln, keine Texteinblendung.
+  goldener Stern, funkelnde goldene Sternchen (ohne Leuchtscheibe), 1,3-mal so groß, Fanfare beim Abwurf, eigener Klang beim Einsammeln, keine Texteinblendung.
   | Super-Kapsel | Inhalt |
   |---|---|
   | Super-Waffe (rot) | je eine Kapsel jeder Munitionssorte (Nadeln, Granaten, Raketen, Streubomben, Minen) |
