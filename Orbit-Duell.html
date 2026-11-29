@@ -1005,9 +1005,9 @@ const CAPS={
   rakete: {name:'Raketen',         cat:'waffe',  col:[255,79,138], w:22},
   streu:  {name:'Streubomben',     cat:'waffe',  col:[255,160,172],w:14},
   mine:   {name:'Minen',           cat:'waffe',  col:[205,60,95],  w:12},
-  fuel:   {name:'Treibstoff',      cat:'versorgung',col:[175,228,60], w:12},
-  battery:{name:'Schildbatterie',  cat:'versorgung',col:[120,238,175],w:18},
-  repair: {name:'Reparatur',       cat:'versorgung',col:[70,215,105], w:15},
+  fuel:   {name:'Treibstoff',      cat:'versorgung',col:[195,230,55], w:12},
+  battery:{name:'Schildbatterie',  cat:'versorgung',col:[70,228,185], w:18},
+  repair: {name:'Reparatur',       cat:'versorgung',col:[60,205,80],  w:15},
   rettung:{name:'Rettungskapsel',  cat:'versorgung',col:[200,250,160],w:7},
   aShield:{name:'Schild-Assistent',     cat:'spezial',col:[180,140,255],w:6},
   aAim:   {name:'Ziel-Assistent',       cat:'spezial',col:[220,120,255],w:6},
@@ -1256,11 +1256,12 @@ function drawStatus(s,T){
     // Nachlauf: der verlorene Teil bleibt stehen und rutscht nach (Treffer schneller sichtbar als langsamer Verbrauch)
     if(F.g[i]<V[i])F.g[i]=V[i];else F.g[i]=Math.max(V[i],F.g[i]-dt*(F.g[i]-V[i]>.05?.9:3));
     F.up[i]=Math.max(0,F.up[i]-dt*2.5);F.act[i]-=dt}
-  const c=COL[s.i],rows=[
-    {v:V[0],g:F.g[0],up:F.up[0],col:c,ic:'repair',low:V[0]<.3},
-    {v:V[1],g:F.g[1],up:F.up[1],col:[205,235,255],ic:'battery',lock:s.lock},
-    {v:V[2],g:F.g[2],up:F.up[2],col:[255,193,77],ic:'fuel',lock:s.fuelLock,low:V[2]<.25},
-    {v:V[3],g:F.g[3],up:F.up[3],col:unl?[200,205,225]:(CAPS[A.id]||{col:[255,120,120]}).col,ic:A.id,seg:!unl&&cap<=16?cap:0,n:nA,unl}];
+  const rows=[
+    // Farbe = Farbe der Kapsel, die den Wert auffüllt (Reparatur, Schildbatterie, Treibstoff, Waffenkapsel)
+    {v:V[0],g:F.g[0],up:F.up[0],col:CAPS.repair.col,ic:'repair',low:V[0]<.3},
+    {v:V[1],g:F.g[1],up:F.up[1],col:CAPS.battery.col,ic:'battery',lock:s.lock},
+    {v:V[2],g:F.g[2],up:F.up[2],col:CAPS.fuel.col,ic:'fuel',lock:s.fuelLock,low:V[2]<.25},
+    {v:V[3],g:F.g[3],up:F.up[3],col:unl?[255,120,130]:(CAPS[A.id]||{col:[255,120,120]}).col,ic:A.id,seg:!unl&&cap<=16?cap:0,n:nA,unl}];
   const {y0}=stBox(s);
   const x0=s.x-ST_W/2+7,pulse=.55+.45*Math.sin(T*10);
   ctx.save();
@@ -1335,7 +1336,7 @@ function drawFreighter(T){
   ctx.strokeStyle='#a9afbd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-21,-2.2);ctx.lineTo(19,-2.2);ctx.moveTo(-21,2.2);ctx.lineTo(19,2.2);
   for(let x=-21;x<19;x+=4){ctx.moveTo(x,-2.2);ctx.lineTo(x+4,2.2)}ctx.stroke();
   // Container: zwei Reihen zu drei, abgeworfene fehlen
-  const slots=[[-17,-1],[-17,1],[-6,-1],[-6,1],[5,-1],[5,1]],full=2*((fr.drops?fr.drops.length:0)+1),cols=[[232,57,77],[175,228,60],[70,215,105],[255,122,110],[120,238,175],[255,79,138]];
+  const slots=[[-17,-1],[-17,1],[-6,-1],[-6,1],[5,-1],[5,1]],full=2*((fr.drops?fr.drops.length:0)+1),cols=[[232,57,77],[195,230,55],[60,205,80],[255,122,110],[70,228,185],[255,79,138]];
   slots.forEach(([x,sg],k)=>{const y=sg<0?-10.5:3;ctx.strokeStyle='rgba(169,175,189,.6)';ctx.lineWidth=.8;ctx.strokeRect(x+.5,y,9,7.5);
     if(k>=6-full){const c=cols[k];const g=ctx.createLinearGradient(0,y,0,y+7.5);g.addColorStop(0,rgba(c.map(v=>Math.min(255,v*.9+20)|0),1));g.addColorStop(1,rgba(c.map(v=>v*.5|0),1));
       ctx.fillStyle=g;ctx.fillRect(x+.5,y,9,7.5);ctx.fillStyle='rgba(0,0,0,.28)';for(let r=1;r<3;r++)ctx.fillRect(x+.5+r*3,y,.7,7.5)}});

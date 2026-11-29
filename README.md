@@ -55,8 +55,9 @@ Das ganze Spiel steckt in einer einzigen Datei, `Orbit-Duell.html`, ohne externe
 - **Treibstoff:** ca. 8 s Dauerschub. Lädt beim Gleiten mit Sonnenenergie nach, je näher an der Sonne, desto schneller.
   Leer springt der Antrieb erst ab 20 % wieder an, fast leer stottert er.
 - **Statusanzeige am Schiff** (seit 29.11., ersetzt die Bögen): über dem Schiff (am oberen Rand darunter) vier gleich lange
-  Balken mit Symbol: Kreuz = Hülle (Spielerfarbe), Blitz = Schild-Akku (hellblau), Tropfen = Tank (gelb), Waffensymbol =
-  Vorrat der gewählten Munition (Kapselfarbe; bis 16 Schuss in Segmenten je Schuss, Nadeln durchgehend, Standard blass voll).
+  Balken mit Symbol, jeweils in der Farbe der Kapsel, die den Wert auffüllt: Kreuz = Hülle (sattgrün wie Reparatur),
+  Blitz = Schild-Akku (türkisgrün wie Schildbatterie), Tropfen = Tank (gelbgrün wie Treibstoff), Waffensymbol = Vorrat der
+  gewählten Munition (Rotton der Waffenkapsel; bis 16 Schuss in Segmenten je Schuss, Nadeln durchgehend, Standard blass rot).
   Leerer Teil als dunkle Spur; Abnahme bleibt kurz weiß stehen und rutscht nach, Zunahme leuchtet auf, gesperrt gestrichelt,
   wenig Hülle/Tank pulsiert. Nur der Balken, der sich gerade ändert, leuchtet 1,2 s hell auf; die übrigen bleiben
   gedämpft, Warnungen (wenig Hülle/Tank, gesperrt) immer deutlich. Hinweise wie
