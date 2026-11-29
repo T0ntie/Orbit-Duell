@@ -151,7 +151,8 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Es setzt sich knapp vor das Schiff auf dessen Bahn und legt nach 1,5 s und nach 14 s je eine Super-Kapsel direkt auf die
   Bahn (etwas langsamer als das Schiff, es fliegt von selbst hinein). Nebenbei feuert es alle 0,5 s eine Nadel auf den
   Gegner, nur bei guter Schusslinie. Treffer zählen für den Besitzer, die Nadeln treffen ihn nie.
-- Nach 30 s fliegt es ab. Es hat 40 Hülle und lässt sich abschießen (Geschosse, Raketen, Druckwellen); dann platzt die
+- Nach 30 s fliegt es ab. Was es bis dahin nicht abwerfen konnte (etwa weil man gerade abgeschossen war), gibt es vor dem
+  Abflug in jedem Fall ab: auf die eigene Bahn, wenn man in der Nähe ist, sonst frei ins Feld. Es hat 40 Hülle und lässt sich abschießen (Geschosse, Raketen, Druckwellen); dann platzt die
   restliche Ladung als Super-Kapseln frei, Punkte gibt es keine. Ist der Besitzer gerade abgeschossen, wartet es auf einer
   Kreisbahn. Test: `mayday.test.js`.
 

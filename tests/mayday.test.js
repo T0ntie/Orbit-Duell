@@ -38,4 +38,10 @@ const t = suite('Mayday-Verstärkung');
   t.check('Begleit-Nadeln treffen den Besitzer nicht', g.peek('ships[0].hp') === 100);
   t.check('keine Fehler', g.errors.length === 0, (g.errors[0] || '').split('\n')[0]);
 }
+{ // Besitzer die ganze Zeit abgeschossen: beide Kapseln werden spätestens vor dem Abflug frei abgeworfen
+  const g = load({ mode: 'duo' }); g.peek('fr=null;frT=999;wins=[0,4]'); g.run(3);
+  g.peek('window.__sup=0;const od=dropCap;dropCap=(...a)=>{if(a[4]&&CAPS[a[4]].sup)window.__sup++;return od(...a)}');
+  for (let i = 0; i < 60 * 40; i++) { g.peek('ships[0].alive=false;ships[0].respT=99'); g.run(1); }
+  t.check('Besitzer nie da: Kapseln trotzdem vor dem Abflug abgeworfen', g.peek('window.__sup') === 2 && g.peek('escorts.length') === 0, `${g.peek('window.__sup')} abgeworfen`);
+}
 process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;
