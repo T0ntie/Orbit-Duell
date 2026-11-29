@@ -45,6 +45,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `score.test.js` | Punkte: Selbstzerstörung kostet nichts, Nachhelfen des Gegners in den 5 s davor (Treffer, Druckwelle, Rammen) bringt ihm den Punkt, direkter Abschuss wie bisher |
 | `laser.test.js` | Laser-Entwurf: Erfassen, Sperre nach 0,6 s, schwacher und vernichtender Blitz, Überhitzen, Verpuffen, Nachführung, Schild spiegelt |
 | `laserbot.test.js` | Laser und Computer-Gegner: Bots feuern Blitze ohne zu überhitzen, verbrauchen Kapseln, Ass fängt gepokerte Blitze mit dem Schild ab, Rookie seltener |
+| `laseronline.test.js` | Laser online (Server mit DELAY=60): Gast wählt Laser, sieht Sperre und Blitz, Drehvorhersage beim Laden ohne Überdrehen |
 | `mayday.test.js` | Mayday: Auslöser bei Matchball, Anflug, 2 Super-Kapseln auf der Bahn (Schiff fliegt hinein), Störfeuer, Abflug, einmal pro Match, abschießbar ohne Punkt, Begleit-Nadeln treffen den Besitzer nicht |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |

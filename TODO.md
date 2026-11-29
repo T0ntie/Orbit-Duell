@@ -84,8 +84,12 @@ aber desto größer das Risiko, das Ziel zu verlieren.
    Schild-Assistent: hebt den Schild in der Hitzephase eines Lasers, der uns gesperrt hat (nicht in der Ladephase);
    bleibt aus, solange man selbst den Laser erfasst oder lädt.
    Laser-Pause für Computer-Gegner bewusst weggelassen (mit 3 Schuss pro Kapsel vermutlich unnötig), bei Bedarf nachrüsten.
-2. Online: Gast sieht und hört Zielstrahl, Ring, Blitz und Warnung; eigener Zielstrahl folgt der vorhergesagten Drehung;
-   Ladeton sofort; Schild-Timing mit `DELAY=40` prüfen, bei Bedarf Entladefenster.
+2. Online (Version .13): Laserzustand gehört zum Schiff und kommt mit jedem Zustandspaket, Blitz und Töne als Ereignisse.
+   Die Drehvorhersage des Gasts kennt jetzt das halbe Drehtempo beim Laden (vorher ~6° Überdrehen und Zurückziehen pro
+   Korrektur), der eigene Zielstrahl des Gasts wird aus der vorhergesagten Nase gezielt. Lade- und Warnton kommen beim
+   Gast mit der Netzverzögerung (bewusst nicht vorhergesagt: bei verlorenem Ziel wären die Töne sonst falsch).
+   Test: `laseronline.test.js` (DELAY=60). Offen: von Hand mit `DELAY=40` das Schild-Timing für den Gast prüfen,
+   bei Bedarf Entladefenster (~0,15 s).
 3. Einbau: Laser-Kapseln vom Frachter (Gewicht), ✅ Laser in der Super-Waffe (.12), Regeltext, README, wackeligen `predict`-Test
    reparieren (auch `sunwarn` „Pausen werden kürzer“ ist einmal ausgefallen), Merge in master.
 

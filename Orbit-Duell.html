@@ -212,7 +212,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-29.12 (Laser-Entwurf)</p>
+    <p class="ver">Version 2026-11-29.13 (Laser-Entwurf)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -1545,7 +1545,9 @@ function drawLasers(T){
   const path=pts=>{ctx.beginPath();for(let i=0;i<pts.length;i+=2)i?ctx.lineTo(pts[i],pts[i+1]):ctx.moveTo(pts[i],pts[i+1])};
   // Zielstrahl, Sperre und Ladung (aus dem Zustand am Schiff, läuft so auch beim Gast)
   for(const s of ships){const lz=s.lz;if(!s.alive||s.pod||!lz||lz.ph<1)continue;const t=foe(s);if(!t)continue;
-    const r=lzTrace(s.x+Math.cos(lz.aim)*14,s.y+Math.sin(lz.aim)*14,lz.aim,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
+    // Gast: der eigene Strahl wird aus der vorhergesagten Nase neu gezielt (sonst hinkt er der Drehung hinterher)
+    let aim=lz.aim;if(net.role==='guest'&&s.i===net.slot&&opts.pred!==false){const A=lzAim(s,t);aim=A.hit?A.a:s.a}
+    const r=lzTrace(s.x+Math.cos(aim)*14,s.y+Math.sin(aim)*14,aim,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
     const pw=lzPower(lz)/LZ.dmgHeat,h=lz.ph===3?lz.t/LZ.heatT:0,last=lz.ph===3&&lz.t>LZ.heatT-.3,fl=lz.ph===3?(.55+.45*Math.sin(T*(25+h*50))):(.85+.15*Math.sin(T*9));
     // Farbe des Schützen; beim Erfassen blasser, in der Hitzephase zunehmend rot (Warnsignal)
     const oc=COL[s.i%COL.length],mixc=(a,b,k)=>a.map((v,j)=>v+(b[j]-v)*k|0);
@@ -2158,6 +2160,11 @@ function guestLerp(nx){
    Sekunden diese gilt. Die Drehung, die der Host noch nicht kennen kann, rechnet der Gast aus seinen eigenen Eingaben
    dazu. Der Schild erscheint sofort beim Drücken, sofern der Akku laut Host reicht. Treffer, Position, Schub und
    Schüsse bleiben beim Host. Abschalten: Testmenü „Online-Vorhersage“ (opts.pred). */
+// Beim Erfassen/Laden des Lasers dreht das Schiff langsamer (LZ.turn). Der Gast schätzt das aus dem neuesten Host-Zustand
+// (Laser läuft schon) und den eigenen Tasten (Laser gewählt, Feuer gehalten, nicht in der Abkühlung).
+function predTurnF(c,s,b){const L=b&&b.lz,A=AMMO[s?s.ammo:0];if(!L)return 1;
+  // nur die eigene Eingabe zählt: losgelassen = der Host dreht ab dieser Eingabe wieder voll
+  return c.fire&&A&&A.laser&&!L.rel&&(L.ph>0||(L.cd<=.05&&(opts.free||(b.inv&&b.inv.laser>0))))?LZ.turn:1}
 const PRED_MAX=1; // höchstens so viele Sekunden Drehung vorausrechnen (reicht für ~450 ms je Richtung)
 function guestPredict(dt,c,now){
   const s=ships[net.slot],L=net.last,b=L&&L.s.ships[net.slot];
@@ -2171,7 +2178,7 @@ function guestPredict(dt,c,now){
   const goal=b.a+sum*ROT,rot=(c.right?1:0)-(c.left?1:0);
   // sofort mit den eigenen Tasten drehen, dabei weich zum vorhergesagten Winkel ziehen (große Abweichung: springen)
   if(net.pA==null||Math.abs(angDiff(goal,net.pA))>1)net.pA=goal;
-  else{net.pA+=rot*ROT*dt;net.pA+=angDiff(goal,net.pA)*Math.min(1,dt*8)}
+  else{net.pA+=rot*predTurnF(c,s,b)*ROT*dt;net.pA+=angDiff(goal,net.pA)*Math.min(1,dt*8)}
   s.a=net.pA;
   // Schild: eigene Taste zählt sofort; Einschaltschild nach der Rückkehr und Schild-Assistent kommen weiter vom Host
   s.sh=(!!c.shield&&!b.lock&&b.bat>0)||b.spawnT>0||!!b.autoSh;
@@ -2205,7 +2212,8 @@ function guestFrame(dt,pl){
   const c=inp[net.slot]||{},js=JSON.stringify(c),now=performance.now();
   net.clk=(net.clk||0)+dt; // Uhr der Bilder (wie die Simulationsuhr des Hosts), für die Vorhersage
   if(js!==net.lastIn||now-net.lastInT>250){net.lastIn=js;net.lastInT=now;const q=net.q=(net.q||0)+1;
-    (net.hist||(net.hist=[])).push({q,rot:(c.right?1:0)-(c.left?1:0),t:net.clk});if(net.hist.length>200)net.hist.shift();netSend({t:'in',c,q})}
+    const me=ships[net.slot],nb=net.last&&net.last.s.ships[net.slot];
+    (net.hist||(net.hist=[])).push({q,rot:((c.right?1:0)-(c.left?1:0))*predTurnF(c,me,nb),t:net.clk});if(net.hist.length>200)net.hist.shift();netSend({t:'in',c,q})}
   if(net.buf.length){
     // Anzeigezeit läuft mit der Uhr und wird sanft an "neuester Zustand minus Verzögerung" angeglichen
     const target=net.buf[net.buf.length-1].s.simT-bufDelay();
