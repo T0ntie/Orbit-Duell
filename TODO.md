@@ -16,6 +16,43 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 Alles aus diesem Abschnitt ist erledigt, siehe unten.
 
+## Laser (Entwurf, Stand 29.11.)
+
+Neue Waffe aus einer roten Laser-Kapsel. Grundidee: Ziel erfassen, aufladen, Blitz. Je länger man lädt, desto stärker,
+aber desto größer das Risiko, das Ziel zu verlieren.
+
+**Entschieden**
+- Kein Dauerstrahl, sondern ein Blitz nach Erfassung und Laden.
+- Bedienung: Feuer **halten** = erfassen und laden, **loslassen** = Blitz. (Halten ist unproblematisch, an einer Tastatur
+  wie übers Netz; das Loslassen kommt online mit der Netzverzögerung an.)
+- Der Laser führt selbst nach (Toleranzwinkel), kein eigenes Assistenz-Item. Der Ziel-Assistent vergrößert den Winkel.
+- Licht wird von der Schwerkraft gebogen, bewusst stark übertrieben (real wäre es winzig).
+- Kein Rückstoß und kein Stoß beim Treffer (Licht hat praktisch keinen Impuls).
+- Ziel verloren während des Ladens: Ladung verpufft (Zischen), der Schuss aus der Kapsel ist verbraucht.
+- Schild blockt den Blitz (zerschellt grell daran). Spiegeln vielleicht später.
+- Der Erfasste hört einen Warnton, der mit der Ladung schneller wird.
+
+**Parameter (Startwerte zum Tunen)**
+| Parameter | Wert |
+|---|---|
+| Nachführ-Toleranz | ±10° (mit Ziel-Assistent ±20°) |
+| Erfassungszeit bis „gesperrt“ | 0,6 s ununterbrochen |
+| verziehener Aussetzer | bis 0,15 s außerhalb der Toleranz |
+| Schaden bei Sperre (sofort loslassen) | 15 |
+| Schaden bei voller Ladung | 60 |
+| Ladezeit bis voll | 2,5 s nach der Sperre |
+| Abkühlen nach dem Blitz | 1,5 s |
+| Drehen beim Erfassen/Laden | halbe Geschwindigkeit |
+| Blitze pro Kapsel / Vorrat | 3 / 6 (Statusbalken in Segmenten) |
+| Biegung durch die Sonne | Schwerkraft abgeschwächt, Strahl als sehr schnelles Teilchen gerechnet |
+
+**Offen**
+- Volle Ladung: beliebig lange halten oder nach ~1,5 s überhitzen? Wenn überhitzen: von selbst feuern (Vorschlag) oder verpuffen?
+- Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
+- Reichweite: bis zum Rand oder begrenzt (z. B. 600 px)?
+- Andere Ziele: Sonne, Frachter, Hilfsschiff blocken; Raketen und Minen im Weg werden zerstört (Vorschlag). Kapseln?
+- Computer-Gegner: wie lange laden sie je Stufe (Rookie früh loslassen, Ass pokert)?
+
 ## NPCs (Ideen, noch nichts entschieden)
 
 Ziel: etwas Überraschendes, kein weiterer Computer-Gegner. Soll mit Schwerkraft, Schild, Kapseln und Frachter spielen.
