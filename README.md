@@ -366,22 +366,6 @@ Die wichtigsten Werte stehen als Konstanten am Anfang des Skripts, zum Beispiel 
 die `FUEL_…`-Werte, die Munitionstabelle `AMMO`, die Kapseltabelle `CAPS` und die Computer-Stufen `DIFF`.
 Ein neuer Munitionstyp ist eine weitere Zeile in `AMMO`.
 
-## Nächste Schritte
+## Offene Punkte
 
-1. Statistik nach dem Match (Trefferquote, Kapseln, Rettungen, Selbstzerstörungen)
-2. Alien-UFO, das beide Spieler beschießt
-3. Doppelstern als Prototyp, weitere Spielfelder (Planet mit Mond, schwarzes Loch, Asteroidengürtel), einstellbare Regeln
-4. Verschiedene Sterne, bei jedem Match zufällig (Menü: Zufall oder bestimmter Stern). Schwerkraft gleich lassen,
-   nur Größe und Sonnenenergie variieren:
-   | Stern | Optik | Todeszone | Sonnenenergie |
-   |---|---|---|---|
-   | Gelber Stern | wie jetzt | normal | normal |
-   | Roter Riese | groß, dunkelrot, langsames Pulsieren, wandernde Flecken | deutlich größer | schwächer |
-   | Blauer Stern | klein, gleißend weißblau, scharfe Strahlen | klein | stark |
-   | Pulsar | winziger Kern, zwei kreisende Lichtkegel, rhythmisches Ticken | winzig | nur im Lichtkegel |
-   | Schwarzes Loch | schwarze Scheibe, heller Lichtring, rotierende Akkretionsscheibe | klein | keine |
-5. Ideen für später: Geschoss gegen Geschoss, Schiffsmasse abhängig vom Tank, Schaden an Bauteilen, Schiffsklassen,
-   Zeitlupe beim entscheidenden Treffer, bis zu vier Spieler mit Gamepads, Netzwerkspiel (eigenes Projekt)
-
-Noch von Hand zu prüfen: Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo), Gamepads, Leistung bei vielen
-Objekten, Spielgefühl der Computer-Stufen gegen Menschen. Bewusst nicht vorhanden: Touch-Steuerung.
+Was als Nächstes kommt, Ideen und Dinge, die noch von Hand zu prüfen sind, stehen in [TODO.md](TODO.md).

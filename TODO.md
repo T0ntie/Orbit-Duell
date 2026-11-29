@@ -2,15 +2,24 @@
 
 Stand 29.11.2026. Phase 1 (Umbau) und Phase 2 (Online über Relay-Server, Einladungslink) sind fertig und auf master,
 ebenso die Vorhersage beim Gast (28.11.) und das neue Punktesystem (29.11.).
-Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
+Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige Spiel.
 
 ## Als Nächstes
 
-1. **Echte Partie mit zwei Laptops über Fly.io** mit Vorhersage und neuer Punkteregel. Bei `DELAY=40`/`60` lokal „ganz ok“.
+1. **Versionsprüfung beim Beitreten.** Host und Gast prüfen heute nicht, ob sie dieselbe Spielversion haben. Nach einem
+   `fly deploy` kann ein Spieler noch einen alten Tab offen haben; dann passen Zustands- und Eingabenachrichten nicht
+   zusammen und es gibt seltsame Fehler ohne klare Meldung. Vorschlag: die Versionsangabe (heute nur unten im Menü,
+   „Version 2026-11-30.3“) als Konstante führen und bei `host`/`join` mitschicken; weicht sie ab, Meldung
+   „Andere Spielversion – bitte Seite neu laden“ bei beiden. Vor die Partie mit zwei Laptops ziehen.
+2. **Echte Partie mit zwei Laptops über Fly.io** mit Vorhersage und neuer Punkteregel. Bei `DELAY=40`/`60` lokal „ganz ok“.
    Falls Schüsse dann noch zu spät wirken: Platzhalter-Kugel beim Gast, oder das Schussgeräusch nur bei kleiner
    Verzögerung sofort abspielen.
-2. **Zeitlimit als Option** (z. B. 5 Minuten, danach entscheidet der nächste Abschuss), falls Partien trotz neuer
+3. **Zeitlimit als Option** (z. B. 5 Minuten, danach entscheidet der nächste Abschuss), falls Partien trotz neuer
    Punkteregel zu lang dauern.
+4. **Statistik nach dem Match.** Übersicht am Ende pro Spieler: Abschüsse nach Hergang (direkt, in die Sonne geschickt,
+   ins eigene Feuer getrieben …), eigene Selbstzerstörungen, Trefferquote je Waffe, gesammelte Kapseln, Rettungen,
+   Laser-Duelle. Die Meldungen zum Hergang gibt es schon, sie müssten nur mitgezählt werden. Online: Host zählt und
+   schickt die Statistik mit dem Matchende.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
@@ -105,6 +114,16 @@ Ziel: etwas Überraschendes, kein weiterer Computer-Gegner. Soll mit Schwerkraft
 - **Wächter:** neutral, verfolgt, wer ihn beschießt; man kann ihn auf den Gegner lenken.
 - **Ausgleicher:** greift immer den Führenden an.
 
+## Spielideen für später
+
+Aus dem README übernommen (30.11.):
+
+- Geschoss gegen Geschoss (Kugeln, die sich treffen, zerplatzen)
+- Schiffsmasse abhängig vom Tankinhalt
+- Schaden an Bauteilen (z. B. Triebwerk oder Kanone getroffen)
+- Schiffsklassen
+- Zeitlupe beim entscheidenden Treffer
+
 ## Online ausbauen
 
 Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, siehe „Entschieden“.
@@ -118,6 +137,7 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
    Die Schwerkraft auf eine Liste umzustellen ist leicht. Aufwendig ist alles, was „eine Sonne in der Mitte und stabile
    Kreisbahnen“ annimmt: Start und Rückkehr, Bahn der Rettungskapsel, Frachter und Kapselabwurf, Computer-Gegner,
    Ersatzschiff, Nadeln in der Umlaufbahn, Sonnenwarnung. Einstieg: Sonne mit kleinem Mond.
+   Weitere Ideen: Planet mit Mond, Asteroidengürtel.
 3. **Größere Karte.** Kamera pro Spieler, Radar bzw. Minikarte, Pfeile am Rand, größerer Sternenhimmel.
    Lokal zu zweit: gemeinsame Kamera, die herauszoomt. Heute ist das Spielfeld fest 1200 × 800.
 4. **Wiederverbinden mit Spielstand.** Heute bleibt der Raum offen und Code und Link stehen im Dialog, ein
@@ -138,8 +158,8 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   dort mit „Link kopieren“.
 - **Nachrichtengröße:** Bei vielen Geschossen werden die Zustandsnachrichten groß (ca. 15 KB bei 100 Geschossen,
   20-mal pro Sekunde). Abhilfe wären nur Änderungen senden oder ein kompakteres Format. Wird bei mehr Spielern wichtiger.
-- **Von Hand zu prüfen** (aus dem README): Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo, neuer
-  Klang für Raketen am Schild), Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
+- **Von Hand zu prüfen:** Sound (Granate, Streubombe, Minen, Ausstieg, Lautstärke der Demo, neuer
+  Klang für Raketen am Schild), Gamepads, Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
