@@ -53,6 +53,8 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 | Biegung durch die Sonne | Schwerkraft abgeschwächt, Strahl als sehr schnelles Teilchen gerechnet |
 | Stoß beim Einschlag | bis etwa Granaten-Druckwelle (120 px/s) bei voller Ladung, anteilig weniger |
 | Hitzephase bei voller Ladung | 1,5 s, danach Explosion am eigenen Schiff: 25 Schaden plus Stoß |
+| Schaden in der Hitzephase | 60 + 60 · h³ (h = 0 … 1 über 1,5 s): ~62 nach 0,5 s, ~90 nach 1,2 s, ~110 nach 1,4 s. Pokern bis zum Anschlag ist tödlich (Hülle 100), Stoß wächst mit |
+| Signal letzte 0,3 s | unmissverständlich (Dauerton oder Flackern), Strahl immer greller und röter |
 
 **Offen**
 - Loslassen vor der Sperre: kostet nichts (Vorschlag) oder verbraucht den Schuss?
