@@ -82,6 +82,12 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   Schussbahn zum Gegner, lenkt die Kanone den Schuss auf diese Bahn (gilt für alle Munition außer Minen; Raketen lenken
   ohnehin selbst). Eine violette Markierung zeigt die Richtung und leuchtet hell, sobald die Kanone sie erreicht.
   Test: bei 15° Abweichung 6 von 6 Treffern mit, 0 von 6 ohne Ziel-Assistent.
+- **Crash-Assistent (einmalig):** Ausnahme von der Zeitregel: wirkt, bis er gebraucht wird, und rettet genau einmal. Alle 50 ms
+  wird die Bahn ohne Schub vorausgerechnet; führt sie in weniger als 0,45 s in die Sonne, zündet der Notschub: 0,3 s lang
+  zieht er die Geschwindigkeit auf eine Bahn im bisherigen Drehsinn mit der aktuellen Höhe als sonnennächstem Punkt
+  (Kreisbahn × 1,12), ohne Treibstoff, mit violettem Strahl, eigenem Klang und „Notschub!“ am Schiff. Erkennungszeichen:
+  pulsierendes violettes Düsenzeichen am Heck. Test: 26 von 26 zufälligen Notlagen gerettet (ohne Assistent 0 von 26),
+  ausgelöst in 115–160 px Abstand, sonnennächster Punkt danach 87–125 px.
 - Der Computer-Gegner sammelt sie ebenfalls und profitiert genauso (auch ein Rookie bekommt Ass-Reflexe bzw. -Zielgenauigkeit).
 
 ### Rettungskapsel

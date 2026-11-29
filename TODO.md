@@ -18,26 +18,18 @@ Spielideen ohne Netzbezug stehen weiter im README unter „Nächste Schritte“.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
-1. **Crash-Assistent** (neue lila Ausrüstung, wie Schild-Assistent und Ziel-Assistent): Ist das Schiff auf Sonnenkurs
-   (rote Bahn, Warnpiepen), bringt ihn kurz vor dem Aufprall ein Sonderschub in eine sichere Umlaufbahn.
-   **Entschieden:** nicht zeitlich begrenzt, rettet genau einmal, danach ist er verbraucht und muss neu gesammelt werden
-   (Ausnahme von der Regel „lila wirkt auf Zeit“). Baut auf der Sonnenwarnung und der Bahnberechnung der Rettungskapsel auf.
-   Vorschlag: sichtbarer kurzer Schub (~0,3 s) mit großer Flamme und eigenem Klang, ohne Treibstoff.
-   Name: Crash-Assistent (entschieden), „Notschub“ ist das, was er tut.
-2. **Erkennungszeichen für den Crash-Assistenten** (Schild-Assistent und Ziel-Assistent haben ihres schon, siehe Erledigt).
-   Idee: kleines Düsensymbol am Heck. Dann braucht der Easy-Mode keine eigene Darstellung.
-3. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Schild-Assistent,
+1. **Easy-Mode / Assistenz pro Spieler** (entschieden: pro Spieler): Wer will, spielt dauerhaft mit Schild-Assistent,
    Ziel-Assistent und Crash-Assistent, damit schwächere gegen stärkere Spieler bestehen. Online stellt jeder für sich ein,
    der Gegner sieht es an den Erkennungszeichen. Offen: Ist das zu stark, braucht es Stufen? Was passiert mit lila
    Kapseln, die man schon dauerhaft hat (verbrauchter Crash-Assistent wird nachgefüllt?)
-4. **Super-Kapseln** (seltener als alle anderen, „besser als lila“), jeweils eine Kombination einer Kategorie:
+2. **Super-Kapseln** (seltener als alle anderen, „besser als lila“), jeweils eine Kombination einer Kategorie:
    - **Super-Waffe:** von jeder Munitionssorte eine Kapsel auf einmal.
    - **Super-Versorgung:** Hülle, Schild, Tank voll und eine neue Rettungskapsel.
    - **Super-Assistenz:** Schild-Assistent, Ziel-Assistent und Crash-Assistent zusammen.
    Erkennbar an goldenem Doppelrahmen um die bekannte Kategorieform, Funkeln, etwas größer, eigener Fanfaren-Ton beim
    Abwurf (keine Texteinblendung). Seltenheit etwa 1 von 30–40 Kapseln (ca. alle 5 min), keine Begrenzung auf eine im
    Feld. Wer den Frachter abschießt, hat eine deutlich höhere Chance auf eine Super-Kapsel.
-5. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
+3. **Hilfs-Frachter für den Zurückliegenden** (Idee, eigens zu überlegen): Liegt ein Spieler deutlich zurück, bringt
    ein eigener Frachter eine Super-Kapsel gezielt in seine Nähe. Bewusst getrennt von der normalen Super-Kapsel-Regel.
 
 ## NPCs (Ideen, noch nichts entschieden)
@@ -92,6 +84,10 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 - **Alte Branches aufräumen:** `online` und `vorhersage` sind in master enthalten und können weg.
 
 ## Erledigt
+
+- [x] **Crash-Assistent** – 29.11. Neues Assistenz-System: rettet genau einmal per Notschub vor dem Sonnensturz
+  (ohne Treibstoff, violetter Strahl, eigener Klang, „Notschub!“), danach verbraucht. Erkennungszeichen: pulsierendes
+  violettes Düsenzeichen am Heck. Computer-Gegner sammeln ihn auch. Test `crash.test.js`.
 
 - [x] **Namen vereinheitlicht** – 29.11. Lila heißt jetzt „Assistenz-Systeme“: Schild-Assistent (früher Auto-Schild),
   Ziel-Assistent (früher Zielhilfe), dazu kommt der Crash-Assistent. „Schleudersitz“ gibt es nicht mehr, alles heißt
