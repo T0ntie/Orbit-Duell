@@ -6,12 +6,7 @@ Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige
 
 ## Als Nächstes
 
-1. **Versionsprüfung beim Beitreten.** Host und Gast prüfen heute nicht, ob sie dieselbe Spielversion haben. Nach einem
-   `fly deploy` kann ein Spieler noch einen alten Tab offen haben; dann passen Zustands- und Eingabenachrichten nicht
-   zusammen und es gibt seltsame Fehler ohne klare Meldung. Vorschlag: die Versionsangabe (heute nur unten im Menü,
-   „Version 2026-11-30.3“) als Konstante führen und bei `host`/`join` mitschicken; weicht sie ab, Meldung
-   „Andere Spielversion – bitte Seite neu laden“ bei beiden. Vor die Partie mit zwei Laptops ziehen.
-2. **Statistik nach dem Match.** Übersicht am Ende pro Spieler: Abschüsse nach Hergang (direkt, in die Sonne geschickt,
+1. **Statistik nach dem Match.** Übersicht am Ende pro Spieler: Abschüsse nach Hergang (direkt, in die Sonne geschickt,
    ins eigene Feuer getrieben …), eigene Selbstzerstörungen, Trefferquote je Waffe, gesammelte Kapseln, Rettungen,
    Laser-Duelle. Die Meldungen zum Hergang gibt es schon, sie müssten nur mitgezählt werden. Online: Host zählt und
    schickt die Statistik mit dem Matchende.
@@ -179,6 +174,9 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   Klang für Raketen am Schild), Gamepads, Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
 
 ## Erledigt
+
+- [x] **Versionsprüfung beim Beitreten** – 30.11. Host und Gast schicken die Spielversion (aus der Versionszeile) mit,
+  der Server lässt nur gleiche Versionen zusammen; sonst Hinweis „bitte beide die Seite neu laden“ bei Gast und Host.
 
 - [x] **Sonne optisch** – 30.11. Korona diffus und größer (fünf gefederte, auslaufende Schichten), Scheibe mittig ohne
   seitlichen Glanzpunkt, brodelnde Schlieren (drei Varianten weich überblendet). Zwei andere Versuche verworfen (realistisch,

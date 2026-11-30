@@ -7,7 +7,8 @@
 // Nachrichten (JSON):
 //   {t:'host'}            -> {t:'room',code,slot:0}            Raum eröffnen
 //   {t:'join',code}       -> {t:'joined',code,slot}            Raum beitreten; Host bekommt {t:'peer',slot,on:true}
-//                         -> {t:'error',why}                   Raum unbekannt oder voll
+//                         -> {t:'error',why}                   Raum unbekannt, voll oder andere Spielversion
+//   host/join tragen ver (Spielversion); weicht sie ab, bekommt der Host {t:'verr'} und der Gast eine Fehlermeldung
 //   Gast verlässt Raum    -> Host bekommt {t:'peer',slot,on:false}
 //   Host verlässt Raum    -> Gäste bekommen {t:'bye',why}, der Raum ist danach weg
 //
@@ -62,13 +63,17 @@ function createServer({ port = 8080, log = console.log, delay = 0, jitter = 0 } 
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (m.t === 'host' && !ws.role) {
         const code = newCode();
-        rooms.set(code, { host: ws, guests: Array(PLAYERS - 1).fill(null) });
+        rooms.set(code, { host: ws, guests: Array(PLAYERS - 1).fill(null), ver: m.ver });
         ws.role = 'host'; ws.code = code; ws.slot = 0;
         send(ws, { t: 'room', code, slot: 0 });
         log(`Raum ${code} eröffnet (${rooms.size} Räume)`);
       } else if (m.t === 'join' && !ws.role) {
         const code = String(m.code || '').trim().toUpperCase(), r = rooms.get(code);
         if (!r) { send(ws, { t: 'error', why: 'Raum nicht gefunden' }); return; }
+        if (r.ver !== m.ver) {
+          send(ws, { t: 'error', why: 'Du hast eine andere Spielversion als der Host. Bitte ladet beide die Seite neu (Strg/Cmd + Umschalt + R) und versucht es noch einmal.' });
+          send(r.host, { t: 'verr' }); log(`Raum ${code}: Beitritt mit anderer Version abgelehnt (${m.ver} statt ${r.ver})`); return;
+        }
         const i = r.guests.indexOf(null);
         if (i < 0) { send(ws, { t: 'error', why: 'Raum ist schon voll' }); return; }
         r.guests[i] = ws; ws.role = 'guest'; ws.code = code; ws.slot = i + 1;

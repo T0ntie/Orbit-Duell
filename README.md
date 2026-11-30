@@ -303,6 +303,9 @@ Kurze Tastendrücke (Feuer, Munition, Schild) merkt sich der Host bis zum nächs
 wenn Drücken und Loslassen gleichzeitig ankommen. Abschalten lässt sich die Vorhersage
 im Testmenü („Online-Vorhersage“, wird gespeichert; das Testmenü ist online gesperrt, also vorher lokal umstellen).
 
+Host und Gast müssen dieselbe Spielversion haben (Versionszeile unten im Menü). Sonst lehnt der Server den Beitritt ab
+und beide sehen den Hinweis, die Seite neu zu laden. Darum nach jeder Änderung die Versionszeile hochzählen.
+
 ### Lokal testen (zwei Browserfenster auf einem Mac)
 
 ```bash

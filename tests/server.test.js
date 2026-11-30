@@ -67,6 +67,15 @@ function client() {
     const late = client(); await late.open; late.send({ t: 'join', code: room.code });
     t.check('Raum ist danach weg', (await late.wait('error') || {}).why === 'Raum nicht gefunden');
     [bad, full, late].forEach((c) => c.ws.close());
+    // Spielversion: nur gleiche Versionen kommen zusammen
+    const hv = client(); await hv.open; hv.send({ t: 'host', ver: '2026-11-30.5' }); const rv = await hv.wait('room');
+    const gv = client(); await gv.open; gv.send({ t: 'join', code: rv.code, ver: '2026-11-29.1' });
+    const ev = await gv.wait('error'), hverr = await hv.wait('verr');
+    t.check('andere Version: Gast bekommt Hinweis', !!ev && /andere Spielversion/.test(ev.why), ev && ev.why);
+    t.check('andere Version: Host wird benachrichtigt', !!hverr);
+    const gs = client(); await gs.open; gs.send({ t: 'join', code: rv.code, ver: '2026-11-30.5' });
+    t.check('gleiche Version: Beitritt klappt', !!(await gs.wait('joined')));
+    [hv, gv, gs].forEach((c) => c.ws.close());
   } catch (e) { t.check('kein Fehler', false, e.stack); }
   srv.kill();
   process.exitCode = t.results.every((r) => r.ok) ? 0 : 1;

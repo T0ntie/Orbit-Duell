@@ -213,7 +213,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-30.4</p>
+    <p class="ver">Version 2026-11-30.5</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -2084,13 +2084,16 @@ function netSay(title,text,buttons,extra){overlay(title,text,buttons||[['Hauptme
 function onlineLook(){ov.classList.add('demo','online');sideLabels(true)}
 function sideLabels(on){document.getElementById('opSideL').textContent=on?'Deine Tasten':'Du fliegst';
   const o=document.getElementById('opSide').options;o[0].textContent=on?'W A S D':'Spieler 1 (W A S D)';o[1].textContent=on?'Pfeiltasten':'Spieler 2 (Pfeiltasten)'}
+// Spielversion aus der Versionszeile unten im Menü (einzige Stelle, an der sie gepflegt wird). Wird beim Eröffnen und
+// Beitreten mitgeschickt; der Server lässt nur gleiche Versionen zusammen spielen.
+const VERSION=((document.querySelector('.ver')||{}).textContent||'').replace(/^\s*Version\s*/,'').trim();
 function netConnect(role,code){
   const url=readSrv();
   netClose();net.leaving=false;
   netSay('Verbinde …',url,[['Abbrechen',leaveOnline]]);
   let ws;try{ws=new WebSocket(url)}catch(e){netSay('Keine Verbindung','Die Server-Adresse ist ungültig: '+url,[['Zurück',onlineMenu]]);return}
   net.ws=ws;
-  ws.onopen=()=>ws.send(JSON.stringify(role==='host'?{t:'host'}:{t:'join',code}));
+  ws.onopen=()=>ws.send(JSON.stringify(role==='host'?{t:'host',ver:VERSION}:{t:'join',code,ver:VERSION}));
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netMsg(m)};
   ws.onclose=()=>{if(net.ws!==ws||net.leaving)return;net.ws=null;
     const was=net.role;netReset();netSay(was?'Verbindung verloren':'Keine Verbindung',was?'Die Verbindung zum Server ist abgebrochen.':`Der Server ${url} ist nicht erreichbar. Läuft er (npm start im Ordner server)?`,[['Zurück',onlineMenu]])};
@@ -2099,6 +2102,7 @@ function netMsg(m){
   if(m.t==='room'){net.code=m.code;net.slot=0;hostWait()}
   else if(m.t==='joined'){net.code=m.code;netBegin('guest',m.slot);netSend({t:'opt',assist:!!opts.asMe});netSay('Verbunden','Warte auf das Spiel …',[['Abbrechen',leaveOnline]])}
   else if(m.t==='error')netSay('Beitreten nicht möglich',m.why,[['Nochmal',joinMenu],['Zurück',onlineMenu]]);
+  else if(m.t==='verr'&&net.role!=='host'&&net.code&&!online())hostWait('Ein Mitspieler mit einer anderen Spielversion wollte beitreten. Bitte beide die Seite neu laden (Strg/Cmd + Umschalt + R).');
   else if(m.t==='peer'&&net.code&&(net.role==='host'||!online())){
     if(m.on){netBegin('host',0);net.ev=[];newMatch();ov.hidden=true}
     else if(net.role==='host'){net.remote=[];if(net.assist)net.assist[m.slot]=false;state='pause';peerGone()}}
