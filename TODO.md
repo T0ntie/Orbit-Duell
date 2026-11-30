@@ -105,8 +105,23 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
 - **Zwei Bomben gleichzeitig** (nicht „gleichzeitig gelegt“, sondern gleichzeitig vorhanden) → Wurmloch zwischen ihnen,
   Gefangene werden am anderen Ende ausgespuckt. Vorschlag: eine Kapsel enthält zwei Bomben, dann kann man es bewusst bauen.
 - Punkte: Abschuss des Gefangenen zählt normal; eigenes Geschoss → Punkt an den Leger („nachgeholfen“).
-- Technik: Schwerkraft summiert Sonne + Bomben (Bahnvorschau, Zielen, Laser biegen sich mit); Crash-Assistent,
-  Bahnwarnung und Computer-Gegner müssen den Ereignishorizont als Gefahr kennen; Kapseln und Rückkehr nicht daneben.
+- Kapseln, Minen, Nadeln, die den Kern erreichen, werden verschlungen (weg). Gefangene sammeln nichts ein.
+- Kollaps: ca. 1 s Aufbäumen als Vorwarnung (Spiralen schneller und enger, Kern flackert, tiefer Ton anschwellend), dann
+  greller Blitz, Spiralen rollen nach außen auf, sichtbare Welle verzerrt kurz die Sterne. Wirkung im Spiel nur eine
+  Druckwelle (Stärke wächst mit dem Verschlungenen, feste Obergrenze), das Verschlungene kommt nicht zurück (kein
+  Splitterregen: Chaos und Leistung). Gefangenes Schiff wird mit schwer kontrollierbarem Schwung weggeschleudert;
+  dazu evtl. starker Drall (1–2 s Trudeln, Gegenlenken bremst) – gesondert ausprobieren, vor allem online ruckelfrei
+  (Vorhersage des Gasts müsste den Drall vom Host mitrechnen).
+- Basisarbeit (entschieden 30.11.): Schwerkraft als Liste von Quellen (Sonne + Singularitäten, je Ort, Stärke,
+  Reichweite); Laserstrahl und Nadel-Geschwindigkeitsgrenze rechnen heute an grav() vorbei, mit umstellen. Online: Quellen
+  im Zustand. Fingerabdruck-Tests müssen das klassische Spiel unverändert zeigen.
+  **Bahnvorschau muss die Singularität richtig zeigen** (Schwerkraft und Fangzone, also auch das Festhalten).
+  **Nicht** nötig: Gefahrenerkennung für Crash-Assistent, Bahnwarnung, Computer-Gegner. Die Singularität ist eine
+  bewusst eingesetzte Waffe; steuert der Assistent hinein, ist das Pech. Nur angehen, wenn es im Spiel Probleme macht.
+  Bahnen bauen (Start, Kapseln, Frachter) bleibt um die Sonne; nur Rückkehr nicht direkt in einer aktiven Singularität.
+- Kategorie „Sonderwaffen“ (Laser, Rakete, Singularität; Minen Grenzfall, eher Projektil): zunächst nicht nötig,
+  Durchschalten ist kein Problem. Später evtl. bessere Anzeige der gewählten und der nächsten Waffe und eine stimmigere
+  Reihenfolge.
 - Optik: wirkt wie eine **Singularität, nicht wie ein zweiter Planet**. Kern winzig (schwarzer Punkt, 3–7 px, mit
   gleißendem Lichtpunkt), dünne violett-weiße Fäden spiralen von der Fangzone hinein, Sterne in der Nähe werden zu
   Bögen verzerrt (Gravitationslinse), Fangzone als feiner gestrichelter violetter Ring. Größen: Fangzone mit der Bombe
