@@ -107,8 +107,11 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
 - Punkte: Abschuss des Gefangenen zählt normal; eigenes Geschoss → Punkt an den Leger („nachgeholfen“).
 - Technik: Schwerkraft summiert Sonne + Bomben (Bahnvorschau, Zielen, Laser biegen sich mit); Crash-Assistent,
   Bahnwarnung und Computer-Gegner müssen den Ereignishorizont als Gefahr kennen; Kapseln und Rückkehr nicht daneben.
-- Optik: schwarze Scheibe, heller Photonenring, Akkretionsscheibe aus einströmender Glut, verzerrte Sterne, feiner
-  Ring am Ereignishorizont.
+- Optik: wirkt wie eine **Singularität, nicht wie ein zweiter Planet**. Kern winzig (schwarzer Punkt, 3–7 px, mit
+  gleißendem Lichtpunkt), dünne violett-weiße Fäden spiralen von der Fangzone hinein, Sterne in der Nähe werden zu
+  Bögen verzerrt (Gravitationslinse), Fangzone als feiner gestrichelter violetter Ring. Größen: Fangzone mit der Bombe
+  wachsend bis ca. 45 px Radius (groß genug, dass sie im Spiel wirkt), Schwerkraft-Reichweite ca. 140 px.
+  Skizze vom 30.11.: Singularität statt schwarzer Scheibe mit Akkretionsscheibe (die wirkte wie ein Planet).
 
 ## Wurmlöcher (Idee vom 30.11., nächstes größeres Thema)
 
