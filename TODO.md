@@ -89,6 +89,27 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 3. ✅ Einbau (Version .15): Laser-Kapseln vom Frachter (Gewicht 10), Laser in der Super-Waffe (.12), Regeltext, README.
    Noch offen: wackelige Tests `predict` („Host hat den Schuss abgegeben“) und `sunwarn` („Pausen werden kürzer“).
 
+## Gravity Bomb (Idee vom 30.11.)
+
+Kleinerer Einstieg in mehrere Schwerkraftquellen, ohne Karten-Umbau. Seltene neue Waffe: ein unheimliches schwarzes Ding,
+das ein Schiff absetzt. Es hängt starr im Raum (keine Umlaufbahn, bewegt sich nicht) und wird langsam zu einem immer
+stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit Stoß nach außen). Reichweite begrenzt.
+
+- **Wirkt wie ein kleines schwarzes Loch.** Außen nur Schwerkraft (ehrliche Physik: Schiffe werden abgelenkt und
+  herumgeschleudert, stürzen aber nicht hinein, nur bei direkter Bahn auf den Kern; das Wachsen kann sie einfangen).
+- **Ereignishorizont = Fangzone:** innen starke Reibung, wächst mit der Bombe. Wer hineingerät, stirbt nicht, sondern wird
+  festgehalten (Drehen, Schild, Schießen gehen noch). Reibung **nur für Schiffe** (vielleicht Kapseln): Geschosse spüren
+  nur die Schwerkraft, werden zur Mitte gezogen und dabei beschleunigt, rasen also genau durch den Gefangenen
+  (Schaden hängt am Aufprall-Tempo). Gefangen = Zielscheibe, der Schild wird entscheidend, eigene Schüsse kommen zurück.
+- Ausweg: Kollaps der Bombe; solange sie jung ist, mit vollem Schub; Rettungskapsel; Wurmloch.
+- **Zwei Bomben gleichzeitig** (nicht „gleichzeitig gelegt“, sondern gleichzeitig vorhanden) → Wurmloch zwischen ihnen,
+  Gefangene werden am anderen Ende ausgespuckt. Vorschlag: eine Kapsel enthält zwei Bomben, dann kann man es bewusst bauen.
+- Punkte: Abschuss des Gefangenen zählt normal; eigenes Geschoss → Punkt an den Leger („nachgeholfen“).
+- Technik: Schwerkraft summiert Sonne + Bomben (Bahnvorschau, Zielen, Laser biegen sich mit); Crash-Assistent,
+  Bahnwarnung und Computer-Gegner müssen den Ereignishorizont als Gefahr kennen; Kapseln und Rückkehr nicht daneben.
+- Optik: schwarze Scheibe, heller Photonenring, Akkretionsscheibe aus einströmender Glut, verzerrte Sterne, feiner
+  Ring am Ereignishorizont.
+
 ## Wurmlöcher (Idee vom 30.11., nächstes größeres Thema)
 
 Statt eines Wanderers (zu groß fürs Feld) oder eines Doppelsterns (großer Umbau): Wurmlöcher tauchen paarweise an
