@@ -97,6 +97,25 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 3. ✅ Einbau (Version .15): Laser-Kapseln vom Frachter (Gewicht 10), Laser in der Super-Waffe (.12), Regeltext, README.
    Noch offen: wackelige Tests `predict` („Host hat den Schuss abgegeben“) und `sunwarn` („Pausen werden kürzer“).
 
+## Wurmlöcher (Idee vom 30.11., nächstes größeres Thema)
+
+Statt eines Wanderers (zu groß fürs Feld) oder eines Doppelsterns (großer Umbau): Wurmlöcher tauchen paarweise an
+verschiedenen Stellen auf, haben eine starke, aber nur lokal wirkende Schwerkraft (Reichweite ~80–100 px, am Rand sanft
+auf null) und bleiben eine Zeit lang offen. **Entschieden: Variante B**, echte Wurmlöcher: Was in das eine fällt, kommt
+aus dem anderen wieder heraus (wie ein Hyperraum-Sprung von A nach B). Gilt auch für Geschosse, Raketen, Minen, Kapseln.
+
+Vorschläge zum Ablauf: Ankündigung ~3 s (Wirbel baut sich auf), offen 15–20 s, dann Kollaps; nie zu nah an der Sonne
+oder direkt bei einem Schiff; kurze Sperre nach dem Durchqueren gegen Hin-und-her-Springen. Bahnvorschau zeigt den
+Ausgang. Online: Wurmlöcher im Zustand, Optik als Wirbel mit Sog. Computer-Gegner meiden sie zuerst nur.
+
+Offen:
+- Sofort durch oder mit Verzögerung? Idee: das Schiff ist eine Weile „im Tunnel“ (unsichtbar, keine Steuerung), der
+  Ausgang pulsiert sichtbar, der Gegner kann dort lauern.
+- Ungewollte Effekte beim Durchqueren? Noch unklar. Mögliche Kandidaten: Ausgang in zufälliger Richtung oder mit Drall,
+  Schild/Akku leer, Steuerung kurz vertauscht, manchmal falscher Ausgang (instabil).
+- Abschaltbar im Menü (klassisches Spiel erhalten)?
+- Zuerst im Testmenü ausprobieren (Knopf „Wurmlöcher öffnen“, Regler für Stärke und Reichweite).
+
 ## NPCs (Ideen, noch nichts entschieden)
 
 Ziel: etwas Überraschendes, kein weiterer Computer-Gegner. Soll mit Schwerkraft, Schild, Kapseln und Frachter spielen.
