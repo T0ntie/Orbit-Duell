@@ -7,12 +7,17 @@ Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige
 ## Als Nächstes (Übergabe 30.11. abends)
 
 **Offener Branch `schwerkraft`** (nicht in master): Schwerkraft als Liste von Quellen und **Singularität als erste
-spielbare Fassung (Version 2026-11-30.8)**. Alle Tests grün, neuer Test `sing.test.js`. Fingerabdruck: mit
+spielbare Fassung (Version 2026-11-30.11)**. Alle Tests grün, neuer Test `sing.test.js`. Fingerabdruck: mit
 Singularitäts-Kapsel auf Gewicht 0 identisch zu master (klassisches Spiel unverändert).
 
-**Nächster Schritt: Gernot spielt die Singularität live an** (Testmenü → „Kapsel abwerfen“ → Singularität, oder
-„voll ausgerüstet“). Dann Werte tunen. Danach: Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei
-Singularitäten, Computer-Gegner (setzen sie ein?). Erst nach Gernots OK in master übernehmen.
+**Angespielt (30.11. abends, Gernot):** Funktioniert. Extreme Schwerkraft und starke Druckwelle machen das Spiel deutlich
+lustiger. Beim Kollaps lässt sich die Wurfrichtung mit Drehen und vollem Schub gut steuern (leicht außermittig →
+genau in diese Richtung). Wirklich gefährlich ist nur: festsitzen und beschossen werden – so gewollt. Laser werden
+stark gebogen, sieht sehr cool aus. Optik noch etwas „lame“ → später überarbeiten.
+Danach umgesetzt (.11): 2 pro Kapsel / Vorrat 4, Verschlungenes wird beim Kollaps ausgespuckt, Laser-Eigentreffer.
+
+**Nächster Schritt:** wieder anspielen. Offen: Optik aufwerten, Drall beim Wegschleudern (online prüfen), Wurmloch bei
+zwei Singularitäten (ob und wie: offen), Computer-Gegner (setzen sie ein?). Erst nach Gernots OK in master übernehmen.
 
 **Vereinbart 30.11. abends:** Kein neuer Knopf und keine Regler im Testmenü (nur die neue Kapsel, kommt automatisch).
 Name „Singularität“ (deutsch). Inventar 2 Plätze, Kapsel bringt 1. Startwerte hat Claude gewählt, siehe Abschnitt unten.
@@ -146,19 +151,20 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
   | Wert | Start |
   |---|---|
   | Wachsen / Halten / Aufbäumen | 10 s / 3 s / 1 s |
-  | Schwerkraft | 0,25 × Sonne am Ende, wächst mit **k³** (mit k wäre sie am Rand der kleinen jungen Fangzone stärker als bei der ausgewachsenen, Entkommen wäre unmöglich) |
+  | Schwerkraft | **4 × Sonne** am Ende (zuerst 0,25, beim Anspielen bewusst extrem gemacht), wächst mit **k³** |
   | Reichweite / Fangzone | 140 px / 4 → 45 px |
-  | Fangzone (nur Schiffe) | statt der Schwerkraft dieser Quelle Traktorstrahl: Zug 300 · k zur Mitte, Dämpfung 4 · k; Schub 150 reicht bis k ≈ 0,5 |
+  | Fangzone (nur Schiffe) | statt der Schwerkraft dieser Quelle Traktorstrahl: Zug 300 · k zur Mitte, Dämpfung 4 · k. Mit der extremen Schwerkraft gibt es kein Entkommen per Schub mehr (die Schwerkraft rund um die Zone zieht zurück), nur Rettungskapsel oder Kollaps |
   | Kern (Verschlingen) | 6 px; Geschoss +1, Kapsel +2, Rakete +3 |
-  | Kollaps | Druckwelle Radius 150, Stoß 140 + 12 je Verschlungenem, max. 320, Schaden 12 (wie Granate), Drall wie Granate |
+  | Kollaps | Druckwelle Radius 200, Stoß 450 + 25 je Verschlungenem, max. 700, Schaden 12 (wie Granate), Drall wie Granate. Verschlungenes (max. 40) wird strahlenförmig ausgespuckt (Start außerhalb des Schildradius, Geschosse 220–380 px/s mit Besitzer, Raketen ohne Treibstoff, Kapseln) |
   | Absetzen | 24 px hinter dem Heck, überall erlaubt (auch nahe der Sonne), nicht mit erhobenem Schild |
-  | Kapsel | Gewicht 3 (~1 von 60), 1 Stück, Vorrat 2; auch in der Super-Waffe enthalten |
+  | Kapsel | Gewicht 3 (~1 von 60), 2 Stück, Vorrat 4; auch in der Super-Waffe enthalten |
+  | Laser | Strahl trifft jedes Schiff, den Schützen erst, wenn er sich 20 px über den Schiffsrand entfernt hat. Strahlen nahe am Kern können endlos kreisen (bis zur Maximallänge) |
   | Punkte | in der Fangzone und durch die Druckwelle `touch()` durch den Leger (5-s-Regel) |
   Computer-Gegner: sammeln die Kapsel nicht gezielt und setzen sie nicht ein. Rettungskapsel ist ein Ausweg (die Kapsel
   spürt nur Schwerkraft, keine Fangzone). Gast: kein vorhergesagter Schussklang beim Absetzen (Klang kommt vom Host).
 - Aus dem alten Chat (30.11.) noch offen: stärkere Biegung des Laserstrahls?; Ton beim Wachsen; Drall beim
   Kollaps (Vorschlag: 1–2 s Trudeln, Gegenlenken bremst; Gast-Vorhersage müsste s.w vom Host mitrechnen).
-  Verworfen: Tod im Kern, Verschlungenes ausspucken, Gefangene an zufälliger Stelle ausspucken (nimmt dem Wurmloch
+  Verworfen: Tod im Kern, Gefangene an zufälliger Stelle ausspucken (nimmt dem Wurmloch
   die Besonderheit), Trägheitssteuerung wie XPilot (ändert das Spielgefühl komplett).
 - Kategorie „Sonderwaffen“ (Laser, Rakete, Singularität; Minen Grenzfall, eher Projektil): zunächst nicht nötig,
   Durchschalten ist kein Problem. Später evtl. bessere Anzeige der gewählten und der nächsten Waffe und eine stimmigere

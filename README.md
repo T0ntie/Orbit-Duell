@@ -175,18 +175,21 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 
 ### Singularität (seit 30.11., Branch `schwerkraft`)
 
-- Sehr seltene Waffen-Kapsel (Gewicht 3, etwa 1 von 60), 1 pro Kapsel, Vorrat 2. Feuer setzt sie 24 px hinter dem Schiff
+- Sehr seltene Waffen-Kapsel (Gewicht 3, etwa 1 von 60), 2 pro Kapsel, Vorrat 4. Feuer setzt sie 24 px hinter dem Schiff
   ab, dort steht sie still. Eigene Schwerkraftquelle in `wells` (Reichweite 140 px).
 - Ablauf: 10 s Wachsen (k = 0 … 1), 3 s Halten, 1 s Aufbäumen (Fäden schneller und enger, Kern flackert, Grollen), dann
-  Kollaps mit Druckwelle (Radius 150, Stoß 140 + 12 je Verschlungenem, höchstens 320, 12 Schaden wie eine Granate).
-- Schwerkraft wächst mit k³ (am Ende 0,25 × Sonne), Fangzone von 4 auf 45 px. In der Fangzone wirkt auf Schiffe statt
-  ihrer Schwerkraft ein Traktorstrahl (Zug 300 · k zur Mitte, Dämpfung 4 · k); bis etwa k = 0,5 reicht voller Schub
-  (150) zum Entkommen. Gefangene drehen, schießen, nutzen den Schild, sammeln aber nichts ein; Schiffe werden nie
+  Kollaps mit Druckwelle (Radius 200, Stoß 450 + 25 je Verschlungenem, höchstens 700, 12 Schaden wie eine Granate).
+  Verschlungenes (höchstens 40 Stück) fliegt dabei strahlenförmig wieder hinaus: Geschosse mit Besitzer und frischer
+  Lebensdauer, Raketen ohne Treibstoff, Kapseln.
+- Schwerkraft wächst mit k³ (am Ende 4 × Sonne, bewusst extrem), Fangzone von 4 auf 45 px. In der Fangzone wirkt auf
+  Schiffe statt ihrer Schwerkraft ein Traktorstrahl (Zug 300 · k zur Mitte, Dämpfung 4 · k). Heraus kommt man nur mit
+  der Rettungskapsel oder beim Kollaps; durch Drehen und Schub (leicht außermittig) lenkt man die Flugrichtung. Gefangene drehen, schießen, nutzen den Schild, sammeln aber nichts ein; Schiffe werden nie
   verschlungen. Geschosse, Minen, Raketen und Kapseln spüren nur die Schwerkraft, im Kern (6 px) werden sie verschlungen.
 - Punkte: In der Fangzone und durch die Druckwelle gilt der Leger als „nachgeholfen“ (bestehende 5-s-Regel).
 - Optik: winziger schwarzer Kern mit gleißendem Lichtpunkt, violett-weiße Spiralfäden, Gravitationslinse auf den
   Sternen, gestrichelter Fangzonen-Ring, Schleier über der Reichweite. Kollaps: Blitz, Fäden rollen nach außen auf,
   Welle läuft durch die Sterne.
+- Der Laserstrahl wird stark gebogen und kann den Schützen selbst treffen (erst nachdem er sich ein Stück entfernt hat).
 - Computer-Gegner setzen sie (noch) nicht ein und meiden sie nicht. Online: Quellen kommen mit dem Zustand.
 
 ### Mayday-Verstärkung (seit 29.11.)
