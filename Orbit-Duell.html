@@ -214,7 +214,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-30.6</p>
+    <p class="ver">Version 2026-11-30.7 (Schwerkraft-Umbau)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -542,17 +542,34 @@ function placeShips(){
   for(let k=0;k<nShips;k++){const s=ships[k]=Object.assign(ships[k]||mkShip(k),mkShip(k)),th=Math.PI+k*2*Math.PI/nShips,c=q(Math.cos(th)),sn=q(Math.sin(th));
     s.x=CX+c*r;s.y=CY+sn*r;s.vx=-sn*v;s.vy=c*v;s.a=Math.atan2(s.vy,s.vx)}
 }
-function newMatch(){endT=0;placeShips();wins=zeroWins();stats=[];hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];maydayW=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
+function newMatch(){endT=0;placeShips();wins=zeroWins();stats=[];wells=[SUN_WELL];hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];maydayW=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
 const RESPAWN_T=3,SPAWN_SHIELD_T=2;
 // Rückkehr nach einem Abschuss: frisch ausgerüstet, stabile Bahn gegenüber den Gegnern (ihrem Mittelpunkt), Schild für 2 s an
 function respawn(s){
   const en=ships.filter(o=>o!==s&&o.alive),mx=en.reduce((a,o)=>a+o.x,0)/en.length,my=en.reduce((a,o)=>a+o.y,0)/en.length;
-  const ang=en.length?Math.atan2(my-CY,mx-CX)+Math.PI:rnd(0,6.283),r=260,v=Math.sqrt(GM/r);
+  let ang=en.length?Math.atan2(my-CY,mx-CX)+Math.PI:rnd(0,6.283);const r=260,v=Math.sqrt(GM/r);
+  for(let q=0;q<12&&nearWell(CX+Math.cos(ang)*r,CY+Math.sin(ang)*r,40);q++)ang+=.5; // nicht direkt neben einer Singularität
   Object.assign(s,mkShip(s.i));s.x=CX+Math.cos(ang)*r;s.y=CY+Math.sin(ang)*r;
   s.vx=-(s.y-CY)/r*v;s.vy=(s.x-CX)/r*v;s.a=Math.atan2(s.vy,s.vx);s.spawnT=SPAWN_SHIELD_T;
   fx('burst',s.x,s.y,24,'fire',COL[s.i],80,.5,4);fx('sfx','start');
 }
-function grav(x,y){const dx=CX-x,dy=CY-y,r2=dx*dx+dy*dy+100,f=GM/(r2*Math.sqrt(r2));return[dx*f,dy*f]}
+/* Schwerkraftquellen. Die Sonne ist immer die erste und wirkt überall. Weitere Quellen (z. B. Singularitäten) haben eine
+   Reichweite rng (Anziehung läuft bis dorthin sanft auf null aus) und eine Fangzone cap (Ereignishorizont: Schiffe werden
+   dort festgehalten, die Bahnvorschau endet dort). Die Sonne selbst bleibt an vielen Stellen bewusst die Sonne (Optik,
+   tödlicher Bereich, Treibstoff, Kreisbahnen für Start, Rückkehr, Kapseln und Frachter). */
+const SUN_WELL={x:CX,y:CY,gm:GM,rng:0,cap:0,kind:'sun'};
+let wells=[SUN_WELL];
+function grav(x,y){let ax=0,ay=0;
+  for(const w of wells){const dx=w.x-x,dy=w.y-y,r2=dx*dx+dy*dy+100;let f=w.gm/(r2*Math.sqrt(r2));
+    if(w.rng){const k=1-r2/(w.rng*w.rng);if(k<=0)continue;f*=k*k}
+    ax+=dx*f;ay+=dy*f}
+  return[ax,ay]}
+// Geschwindigkeitsgrenze der Nadeln: Kreisbahn-Tempo aus der Summe aller Quellen (bei nur der Sonne wie bisher)
+function wellSpeed2(x,y){let q=0;for(const w of wells){const r=Math.hypot(x-w.x,y-w.y);if(w.rng&&r>=w.rng)continue;q+=w.gm/Math.max(r,w===SUN_WELL?SUN_R:8)}return q}
+// liegt ein Punkt im Wirkungsbereich einer zusätzlichen Quelle (für Rückkehr und Kapseln: nicht direkt daneben)
+const nearWell=(x,y,m=0)=>wells.some(w=>w!==SUN_WELL&&Math.hypot(x-w.x,y-w.y)<(w.rng||0)*.6+m);
+// liegt ein Punkt in einer Fangzone (Ereignishorizont)
+const inCapture=(x,y)=>wells.some(w=>w.cap&&Math.hypot(x-w.x,y-w.y)<w.cap);
 function edge(o,r,e){let b=0;
   if(o.x<r){o.x=r;if(o.vx<0){b=-o.vx;o.vx=-o.vx*e}}if(o.x>W-r){o.x=W-r;if(o.vx>0){b=o.vx;o.vx=-o.vx*e}}
   if(o.y<r){o.y=r;if(o.vy<0){b=Math.max(b,-o.vy);o.vy=-o.vy*e}}if(o.y>H-r){o.y=H-r;if(o.vy>0){b=Math.max(b,o.vy);o.vy=-o.vy*e}}
@@ -688,7 +705,7 @@ function step(){
     const g=grav(b.x,b.y);b.vx+=g[0]*DT;b.vy+=g[1]*DT;b.x+=b.vx*DT;b.y+=b.vy*DT;
     if(stepN%3===0){b.tr.push(b.x,b.y);if(b.tr.length>16)b.tr.splice(0,2)}
     // Bremsung bei Übergeschwindigkeit: nur solange schneller als ~1,12-fache Kreisbahngeschwindigkeit, dann freie Umlaufbahn
-    if(b.t.drag){const r=Math.hypot(b.x-CX,b.y-CY),sp=Math.hypot(b.vx,b.vy),vmax=1.12*Math.sqrt(GM/Math.max(r,SUN_R));
+    if(b.t.drag){const sp=Math.hypot(b.vx,b.vy),vmax=1.12*Math.sqrt(wellSpeed2(b.x,b.y));
       if(sp>vmax){const k=Math.max(vmax,sp-b.t.drag*DT)/sp;b.vx*=k;b.vy*=k}}
     edge(b,b.t.r,b.t.bounce||.9);
     if(b.t.cluster&&!b.t.mine&&(b.beepT=(b.beepT||0)-DT)<=0){b.beepT=.3;fx('sfx','beep',b.x)}
@@ -1285,11 +1302,11 @@ function serializeState(){
   return clone({v:1,state,simT,stepN,endT,frT,wins,msg,
     ships:ships.map(s=>({...s,drone:drones.indexOf(s.drone)})),
     bullets:bullets.map(b=>({...b,t:AMMO.indexOf(b.t)})),
-    missiles,hulks,drones,escorts,caps,fr,maydayUsed,stats});
+    missiles,hulks,drones,escorts,caps,fr,maydayUsed,stats,wells:wells.slice(1)});
 }
 function applyState(st){
   st=clone(st);
-  ({state,simT,stepN,endT,frT,wins,msg,missiles,hulks,drones,caps,fr}=st);escorts=st.escorts||[];maydayUsed=st.maydayUsed||[];stats=st.stats||[];
+  ({state,simT,stepN,endT,frT,wins,msg,missiles,hulks,drones,caps,fr}=st);escorts=st.escorts||[];maydayUsed=st.maydayUsed||[];stats=st.stats||[];wells=[SUN_WELL,...(st.wells||[])];
   bullets=st.bullets.map(b=>Object.assign(b,{t:AMMO[b.t]}));
   ships.length=nShips=st.ships.length;
   st.ships.forEach((d,k)=>{ships[k]=Object.assign(mkShip(k),d,{drone:d.drone>=0?drones[d.drone]:null})});
@@ -1683,7 +1700,8 @@ const SUN_WARN_R=SUN_R+SHIP_R+2;
 function previewPath(s){
   let x=s.x,y=s.y,vx=s.vx,vy=s.vy,hit=-1;const h=1/40,p=[x,y];
   for(let k=0;k<320;k++){const g=grav(x,y);vx+=g[0]*h;vy+=g[1]*h;x+=vx*h;y+=vy*h;p.push(x,y);
-    if(Math.hypot(x-CX,y-CY)<SUN_WARN_R){hit=(k+1)*h;break}if(x<0||x>W||y<0||y>H)break}
+    if(Math.hypot(x-CX,y-CY)<SUN_WARN_R){hit=(k+1)*h;break}if(x<0||x>W||y<0||y>H)break
+    if(wells.length>1&&inCapture(x,y))break} // in einer Fangzone wird man festgehalten: dort endet die Bahn
   return{p,hit};
 }
 // Sonnenwarnung nur für Schiffe, die ein Mensch fliegt (Kapseln lassen sich nicht steuern, also keine Warnung)

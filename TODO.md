@@ -119,6 +119,9 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
   **Nicht** nötig: Gefahrenerkennung für Crash-Assistent, Bahnwarnung, Computer-Gegner. Die Singularität ist eine
   bewusst eingesetzte Waffe; steuert der Assistent hinein, ist das Pech. Nur angehen, wenn es im Spiel Probleme macht.
   Bahnen bauen (Start, Kapseln, Frachter) bleibt um die Sonne; nur Rückkehr nicht direkt in einer aktiven Singularität.
+- **Stand 30.11. (Branch `schwerkraft`): Basisarbeit erledigt.** `wells` (Sonne zuerst, dann Zusatzquellen mit rng und
+  cap), `grav()` summiert, Nadel-Grenze über `wellSpeed2()`, Rückkehr meidet Zusatzquellen (`nearWell`), Bahnvorschau
+  endet in einer Fangzone (`inCapture`), Quellen im Online-Zustand. Fingerabdruck gegen master identisch.
 - Kategorie „Sonderwaffen“ (Laser, Rakete, Singularität; Minen Grenzfall, eher Projektil): zunächst nicht nötig,
   Durchschalten ist kein Problem. Später evtl. bessere Anzeige der gewählten und der nächsten Waffe und eine stimmigere
   Reihenfolge.
