@@ -83,6 +83,7 @@ h1 span{color:var(--sun)}
 .padmap dt{color:var(--ink);font-weight:600}
 .padmap dd{margin:0;color:#bfc6e6}
 .netnote{font-size:14px;color:var(--p1);margin:0 0 10px}
+.stats{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 14px}.stats th,.stats td{padding:3px 6px;text-align:right}.stats th:first-child,.stats td:first-child{text-align:left;color:var(--dim,#9aa3bd);font-weight:400}.stats thead th{font-family:"Chakra Petch",sans-serif;font-weight:600}.stats small{color:var(--dim,#9aa3bd)}
 #netLink{width:min(100%,22em);font-size:14px;font-weight:500;letter-spacing:0}
 .netcode{font:700 44px "Chakra Petch",sans-serif;letter-spacing:.25em;color:var(--sun);margin:0 0 10px}
 .btn.padsel{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 14px rgba(255,255,255,.55)}
@@ -213,7 +214,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-30.5</p>
+    <p class="ver">Version 2026-11-30.6</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -541,7 +542,7 @@ function placeShips(){
   for(let k=0;k<nShips;k++){const s=ships[k]=Object.assign(ships[k]||mkShip(k),mkShip(k)),th=Math.PI+k*2*Math.PI/nShips,c=q(Math.cos(th)),sn=q(Math.sin(th));
     s.x=CX+c*r;s.y=CY+sn*r;s.vx=-sn*v;s.vy=c*v;s.a=Math.atan2(s.vy,s.vx)}
 }
-function newMatch(){endT=0;placeShips();wins=zeroWins();hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];maydayW=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
+function newMatch(){endT=0;placeShips();wins=zeroWins();stats=[];hulks=[];drones=[];escorts=[];maydayUsed=[];maydayT=[];maydayW=[];missiles=[];bullets=[];parts=[];ripples=[];rings=[];resetSupply();msg={text:'Los!',t:1.4};fx('sfx','start');state='play'}
 const RESPAWN_T=3,SPAWN_SHIELD_T=2;
 // Rückkehr nach einem Abschuss: frisch ausgerüstet, stabile Bahn gegenüber den Gegnern (ihrem Mittelpunkt), Schild für 2 s an
 function respawn(s){
@@ -560,7 +561,13 @@ function edge(o,r,e){let b=0;
 // „Nachhelfen“: wer ein Schiff zuletzt getroffen, weggestoßen oder gerammt hat (für Punkte bei Selbstzerstörung)
 const ASSIST_T=5;
 function touch(s,by){if(by!=null&&by>=0&&by!==s.i){s.lastBy=by;s.lastByT=simT}}
-function damage(s,d,by){touch(s,by);if(d<=0||!s.alive)return;lzBreak(s);if(dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
+/* Statistik pro Match und Spieler (für die Übersicht am Matchende, online mit dem Zustand an den Gast).
+   Gezählt wird nur im echten Spiel, nicht in der Demo. */
+let stats=[];
+const mkStat=()=>({kills:0,killSun:0,killTrick:0,selfd:0,ships:0,shots:0,hits:0,dmg:{},caps:0,rescues:0,lzShots:0,lzHits:0,duels:0,graze:null,gcur:null});
+const statOf=k=>!demo&&k!=null&&k>=0&&ships[k]?(stats[k]||(stats[k]=mkStat())):null;
+function damage(s,d,by,w){touch(s,by);if(d<=0||!s.alive)return;
+  {const S=by!==s.i?statOf(by):null;if(S&&w){S.hits++;S.dmg[w]=(S.dmg[w]||0)+Math.min(d,s.hp)}}lzBreak(s);if(dbgGod[s.i])return;s.hp-=d;s.hitT=.2;s.gl=.55;if(s.hp<=0){s.hp=0;destroy(s,false,by)}}
 function burst(x,y,n,type,c,sp,life,size,bvx=0,bvy=0){for(let i=0;i<n;i++){const a=vrnd(0,6.283),v=vrnd(.2,1)*sp;parts.push({x,y,vx:bvx+Math.cos(a)*v,vy:bvy+Math.sin(a)*v,life:vrnd(.5,1)*life,max:life,size,type,c,rot:vrnd(0,6),vr:vrnd(-8,8)})}}
 function destroy(s,sun,by,why){
   if(!s.alive||(dbgGod[s.i]&&why!=='__dbg'))return;s.alive=false;s.hp=0;const wasPod=s.pod;s.pod=false;fx('shake',wasPod?4:sun?0:14,1); // Sonnensturz ohne Wackeln (sonst wackelt die Sonne gegen die ruhigen Sterne)
@@ -581,6 +588,8 @@ function destroy(s,sun,by,why){
   const TXT={sun:[`${S} verglüht`,`${K} schickt ${S} in die Sonne`],own:[`${S} trifft sich selbst`,`${K} treibt ${S} ins eigene Feuer`],
     freighter:[`${S} kracht in den Frachter`,`${K} drängt ${S} gegen den Frachter`],frost:[`${S} erfriert im All`,`${K} lässt ${S} im All erfrieren`],
     hit:[`${S} zerstört sich selbst`,`${K} trifft`]};
+  {const S=statOf(s.i);if(S){if(!wasPod)S.ships++;if(k==null)S.selfd++;if(sun&&S.gcur!=null)S.gcur=null}
+   const K2=statOf(k);if(K2){K2.kills++;if(cause==='sun')K2.killSun++;else if(cause!=='hit')K2.killTrick++}}
   if(k!=null){wins[k]++;msg={text:`${TXT[cause][1]} · ${wins.join(' : ')}`,t:2.4}}
   else msg={text:TXT[cause][0],t:2.2};
   // das Wrack wirft eine Kapsel aus dem Vorrat ab (die Sorte, von der am meisten da ist)
@@ -641,20 +650,23 @@ function step(){
     s.firePrev=!!c.fire;
     if(A.laser||(s.lz&&s.lz.ph>0))laserStep(s,c,A);
     if(detonated||A.laser){}
-    else if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);
+    else if(A.missile&&c.fire&&!s.sh&&s.cd<=0){s.cd=A.cd;launchMissile(s);{const S=statOf(s.i);if(S)S.shots++}
       if(!opts.free){s.inv.rakete--;if(s.inv.rakete<=0){s.inv.rakete=0;s.ammo=AMMO_DEFAULT;s.lab={text:'Raketen leer',t:1.5}}}}
     else if(!A.missile&&c.fire&&!s.sh&&s.cd<=0&&bullets.reduce((n,b)=>n+(b.o===s.i&&b.t===A),0)<A.max){
       // Ziel-Assistent: liegt die berechnete Richtung innerhalb von ±20°, schießt die Kanone dorthin
       const aimed=s.aAim>0&&s.aimSol&&!A.mine&&Math.abs(angDiff(s.aimSol.a,s.a))<=AIM_CONE;
       const fa=(aimed?s.aimSol.a:s.a)+(A.spread?rnd(-A.spread,A.spread):0),fc=Math.cos(fa),fs=Math.sin(fa);
       const off=A.v<0?-15:17;
-      s.cd=A.cd;bullets.push({id:++eid,x:s.x+ca*off,y:s.y+sa*off,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
+      {const S=statOf(s.i);if(S)S.shots++}s.cd=A.cd;bullets.push({id:++eid,x:s.x+ca*off,y:s.y+sa*off,vx:s.vx+fc*A.v,vy:s.vy+fs*A.v,o:s.i,t:A,m:A.m,age:0,life:A.life*rnd(.97,1.03),tr:[]});
       const k=A.m*A.v/SHIP_MASS;s.vx-=ca*k;s.vy-=sa*k;fx('own',s.i,'sfx','shot',s.x,A.id);
       if(A.mag&&!opts.free){s.inv[A.id]--;if(s.inv[A.id]<=0){s.inv[A.id]=0;s.ammo=AMMO_DEFAULT;s.lab={text:`${A.name} leer`,t:1.5}}}
       if(A.id==='granate')fx('own',s.i,'burst',s.x+ca*18,s.y+sa*18,8,'fire',[255,200,120],70,.3,4,s.vx,s.vy)}
     const b=edge(s,SHIP_R,.7);if(b>40)fx('sfx','thud',s.x,b);
     s.hitT=Math.max(0,s.hitT-DT);s.collT=Math.max(0,s.collT-DT);
     if(Math.hypot(s.x-CX,s.y-CY)<SUN_R+SHIP_R-4)destroy(s,true);
+    // knappster überlebter Streifflug: Abstand zur tödlichen Zone, gewertet erst, wenn das Schiff wieder weg ist
+    {const S=statOf(s.i);if(S&&s.alive&&!s.pod){const gap=Math.hypot(s.x-CX,s.y-CY)-(SUN_R+SHIP_R-4);
+      if(gap<15)S.gcur=Math.min(S.gcur==null?99:S.gcur,gap);else if(S.gcur!=null){S.graze=Math.min(S.graze==null?99:S.graze,S.gcur);S.gcur=null}}}
   }
   // Schiff gegen Schiff (alle Paare)
   for(let i=0;i<ships.length;i++)for(let j=i+1;j<ships.length;j++){const A=ships[i],B=ships[j];
@@ -665,7 +677,7 @@ function step(){
       if(vn<0){const j=-(1.8)*vn/2;A.vx-=j*nx;A.vy-=j*ny;B.vx+=j*nx;B.vy+=j*ny;
         touch(A,B.i);touch(B,A.i);
         if(A.collT<=0){const dm=Math.max(0,(-vn-50)*.12),mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
-          if(!A.sh)damage(A,dm,B.i);if(!B.sh)damage(B,dm,A.i);
+          if(!A.sh)damage(A,dm,B.i,'rammen');if(!B.sh)damage(B,dm,A.i,'rammen');
           if(A.sh||B.sh)fx('sfx','clink',mx,-vn);else fx('sfx','crunch',mx);
           fx('burst',mx,my,14,'spark',[255,230,190],180,.4,1);A.collT=B.collT=.15;
           if(A.sh)fx('ripple',A.i,Math.atan2(ny,nx));if(B.sh)fx('ripple',B.i,Math.atan2(-ny,-nx))}}}
@@ -701,7 +713,7 @@ function step(){
         // Drehimpuls wächst mit dem Impuls des Geschosses (Standardschuss = 1)
         s.w+=Math.max(-1,Math.min(1,(dx*ry-dy*rx)/(SHIP_R*(rv||1))))*SPIN_KICK*Math.min(3,b.m*rv/5);
         if(T0.id==='granate'){fx('shake',5);fx('burst',b.x,b.y,22,'fire',[255,190,110],120,.5,5,s.vx,s.vy);fx('sfx','thud',b.x,400)}
-        if(dm>0){damage(s,dm,b.o);if(T0.id==='nadel'){fx('sfx','patter',b.x);fx('burst',b.x,b.y,7,'spark',[255,250,220],260,.22,1,s.vx,s.vy)}else{fx('sfx','hit',b.x);fx('burst',b.x,b.y,16,'spark',COL[s.i],200,.4,1,s.vx,s.vy)}}else{fx('sfx','fizzle',b.x);fx('burst',b.x,b.y,4,'fire',[200,200,220],30,.3,2,s.vx,s.vy)}}
+        if(dm>0){damage(s,dm,b.o,T0.id);if(T0.id==='nadel'){fx('sfx','patter',b.x);fx('burst',b.x,b.y,7,'spark',[255,250,220],260,.22,1,s.vx,s.vy)}else{fx('sfx','hit',b.x);fx('burst',b.x,b.y,16,'spark',COL[s.i],200,.4,1,s.vx,s.vy)}}else{fx('sfx','fizzle',b.x);fx('burst',b.x,b.y,4,'fire',[200,200,220],30,.3,2,s.vx,s.vy)}}
     }
   }
   stepMines();
@@ -721,7 +733,7 @@ function explode(b){
   for(const s of ships){if(!s.alive)continue;if(s.pod){const f=kick(s,POD_R,POD_KICK);if(f)podHit(s,(O2HIT[b.t.id]||2)*f,b.o,0,0);continue}
     const f=kick(s,s.sh?SHIELD_R:SHIP_R,1);if(!f)continue;touch(s,b.o);
     s.w+=rnd(-1,1)*SPIN_KICK*f*2;s.gl=.55;
-    if(s.sh){fx('ripple',s.i,Math.atan2(y-s.y,x-s.x));fx('sfx','clink',s.x,300,'granate')}else damage(s,B.dmg*f,b.o)}
+    if(s.sh){fx('ripple',s.i,Math.atan2(y-s.y,x-s.x));fx('sfx','clink',s.x,300,'granate')}else damage(s,B.dmg*f,b.o,b.t.id)}
   for(const k of caps)if(k.life>0)kick(k,CAP_R,2);
   for(const m of missiles)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<B.R+MISSILE.r)missileBoom(m,true);
   for(const d of drones)if(!d.dead&&Math.hypot(d.x-x,d.y-y)<B.R+SHIP_R)droneBoom(d,b.o);
@@ -797,7 +809,7 @@ function stepMissiles(){
         fx('burst',m.x,m.y,22,'spark',[220,240,255],230,.3,1,s.vx,s.vy);fx('ring',m.x,m.y,22);fx('shake',2);fx('sfx','shieldBoom',m.x);continue}
       else if(!s.sh&&d<SHIP_R+M.r){
         const rx=m.vx-s.vx,ry=m.vy-s.vy,k=M.m/SHIP_MASS;s.vx+=rx*k;s.vy+=ry*k;s.w+=rnd(-1,1)*SPIN_KICK*1.5;
-        damage(s,M.dmg,m.o);missileBoom(m,true)}
+        damage(s,M.dmg,m.o,'rakete');missileBoom(m,true)}
     }
     if(m.dead)continue;
     if(fr&&frHit(m.x,m.y).d<FR_R+M.r){fr.hp-=M.dmg;fr.hitT=.12;fr.vx+=(m.vx-fr.vx)*M.m/FR_MASS;fr.vy+=(m.vy-fr.vy)*M.m/FR_MASS;missileBoom(m,true);if(fr.hp<=0)killFreighter();continue}
@@ -933,7 +945,7 @@ function laserStep(s,c,A){
     if(lz.ph===3){const k=lz.t/LZ.heatT;lz.tick=Math.max(.04,.16-k*.12);fx('sfx','lzSiren',s.x,k)}else fx('sfx','lzTick',s.x,pw,false);fx('sfx','warn',t.x)}
 }
 function lzFire(s,t){
-  const lz=s.lz,pw=lzPower(lz),fresh=lzAim(s,t),a=fresh.hit?fresh.a:lz.aim;lzSpend(s);lzReset(s,LZ.cool); // Richtung im Moment des Loslassens
+  const lz=s.lz,pw=lzPower(lz),fresh=lzAim(s,t),a=fresh.hit?fresh.a:lz.aim;lzSpend(s);{const S=statOf(s.i);if(S){S.lzShots++;S.shots++}}lzReset(s,LZ.cool); // Richtung im Moment des Loslassens
   const enemy=(x,y)=>{for(const o of ships)if(o!==s&&o.alive&&Math.hypot(o.x-x,o.y-y)<lzRad(o))return o;return null};
   const r=lzTrace(s.x+Math.cos(a)*14,s.y+Math.sin(a)*14,a,enemy);
   const q=pw/LZ.dmgHeat;fx('laser',r.pts.map(v=>Math.round(v)),q,COL[s.i]);fx('sfx','lzShot',s.x,q);fx('shake',3+q*12);
@@ -968,7 +980,8 @@ function lzHit(o,pw,by,r,refl){
   fx('burst',r.x,r.y,20+pw/2|0,'spark',[255,220,235],220+pw*3,.5,1,o.vx,o.vy);fx('burst',r.x,r.y,10+pw/4|0,'fire',[255,110,170],100+pw,.55,4+f*3,o.vx,o.vy);
   fx('ring',r.x,r.y,20+pw*.6);fx('ring',o.x,o.y,30+pw*.5);fx('sfx','lzImpact',r.x,pw/LZ.dmgHeat);
   if(refl===o.i)o.lab={text:'Eigener Blitz zurück!',t:1.6};
-  damage(o,pw,by);
+  {const S=statOf(by);if(S&&by!==o.i){S.lzHits++;if(o.lz&&o.lz.ph>=2&&foe(o)===ships[by])S.duels++}}
+  damage(o,pw,by,'laser');
 }
 // Ziel-Assistent: beste Schussrichtung zum Gegner (alle 0,1 s neu berechnet, für Markierung und Korrektur)
 function updateAim(s){
@@ -1081,6 +1094,7 @@ function stepEscort(e){
 }
 function eject(s){
   if(!s.alive||s.pod||s.ejectUsed||!(state==='play'||(demo&&state==='menu')))return;
+  {const S=statOf(s.i);if(S)S.ships++}
   hulks.push({id:++eid,x:s.x,y:s.y,vx:s.vx,vy:s.vy,a:s.a,w:s.w+rnd(-2,2),i:s.i,t:0});
   // Kapsel auf eine Kreisbahn um die Sonne im bisherigen Drehsinn, etwas nach außen versetzt (mindestens 130 px Abstand)
   const r=Math.hypot(s.x-CX,s.y-CY)||1,rx=(s.x-CX)/r,ry=(s.y-CY)/r,sg=(rx*s.vy-ry*s.vx)>=0?1:-1,r2=Math.max(r+14,130),v=Math.sqrt(GM/r2);
@@ -1090,6 +1104,7 @@ function eject(s){
   if(!fr)spawnFreighter();
 }
 function rescue(s,d){
+  {const S=statOf(s.i);if(S)S.rescues++}
   Object.assign(s,mkShip(s.i),{x:s.x,y:s.y,vx:d.vx,vy:d.vy,a:d.a,ejectUsed:true});
   fx('burst',s.x,s.y,24,'fire',COL[s.i],90,.5,4);fx('sfx','pickup',s.x);fx('sfx','start');msg={text:`${pname(s.i)} gerettet`,t:1.8};
 }
@@ -1190,6 +1205,7 @@ function spawnFreighter(){
   fx('sfx','ding');
 }
 function collect(s,k){
+  {const S=statOf(s.i);if(S)S.caps++}
   const C=CAPS[k.kind];let t=C.name;
   const AK=AMMO.find(a=>a.id===k.kind&&a.mag&&!a.missile);
   if(AK){const A=AK,b=s.inv[A.id];s.inv[A.id]=Math.min(A.cap,b+A.mag);t=s.inv[A.id]>b?`+${s.inv[A.id]-b} ${C.name}`:`${C.name} voll`}
@@ -1269,11 +1285,11 @@ function serializeState(){
   return clone({v:1,state,simT,stepN,endT,frT,wins,msg,
     ships:ships.map(s=>({...s,drone:drones.indexOf(s.drone)})),
     bullets:bullets.map(b=>({...b,t:AMMO.indexOf(b.t)})),
-    missiles,hulks,drones,escorts,caps,fr,maydayUsed});
+    missiles,hulks,drones,escorts,caps,fr,maydayUsed,stats});
 }
 function applyState(st){
   st=clone(st);
-  ({state,simT,stepN,endT,frT,wins,msg,missiles,hulks,drones,caps,fr}=st);escorts=st.escorts||[];maydayUsed=st.maydayUsed||[];
+  ({state,simT,stepN,endT,frT,wins,msg,missiles,hulks,drones,caps,fr}=st);escorts=st.escorts||[];maydayUsed=st.maydayUsed||[];stats=st.stats||[];
   bullets=st.bullets.map(b=>Object.assign(b,{t:AMMO[b.t]}));
   ships.length=nShips=st.ships.length;
   st.ships.forEach((d,k)=>{ships[k]=Object.assign(mkShip(k),d,{drone:d.drone>=0?drones[d.drone]:null})});
@@ -1985,6 +2001,24 @@ function hud(pl){
   for(const ch of chips){const k=+ch.dataset.k,c=online()?(k===opts.human?inp[net.slot]:{}):inp[k];ch.classList.toggle('on',!!(c&&c[ch.dataset.a]))}
   [0,1].forEach(k=>{const e=document.getElementById('pad'+k);if(e)e.textContent=pl[k]?'🎮':''});
 }
+// Statistik-Tabelle für das Matchende: eine Spalte pro Spieler; Zeilen ohne Ereignis (Laser, Rettungen, Streifflug) entfallen
+function statsHtml(){
+  const N=ships.length,S=ships.map((x,k)=>stats[k]||mkStat()),wname=w=>w==='rammen'?'Rammen':(AMMO.find(a=>a.id===w)||{}).name||w;
+  const row=(label,f,show=true)=>show?`<tr><td>${label}</td>${S.map((x,k)=>`<td>${f(x,k)}</td>`).join('')}</tr>`:'';
+  const fav=x=>{const e=Object.entries(x.dmg).sort((a,b)=>b[1]-a[1]);return e.length?esc(wname(e[0][0])):'–'};
+  const quote=x=>x.shots?Math.round(100*Math.min(1,x.hits/x.shots))+' %':'–';
+  return `<table class="stats"><thead><tr><th></th>${S.map((x,k)=>`<th style="color:${rgba(COL[k%COL.length],1)}">${esc(pname(k))}</th>`).join('')}</tr></thead><tbody>`+
+    row('Abschüsse',x=>x.kills+(x.killSun+x.killTrick?` <small>(${[x.killSun?x.killSun+'× Sonne':'',x.killTrick?x.killTrick+'× ausgetrickst':''].filter(Boolean).join(', ')})</small>`:''))+
+    row('Verbrauchte Schiffe',x=>x.ships)+
+    row('Selbstzerstörungen',x=>x.selfd)+
+    row('Trefferquote',quote)+
+    row('Lieblingswaffe',fav)+
+    row('Kapseln gesammelt',x=>x.caps)+
+    row('Rettungen',x=>x.rescues,S.some(x=>x.rescues))+
+    row('Laser',x=>x.lzShots?`${x.lzHits} von ${x.lzShots}${x.duels?` <small>(${x.duels} Duell${x.duels>1?'e':''})</small>`:''}`:'–',S.some(x=>x.lzShots))+
+    row('Knappster Streifflug',x=>x.graze!=null?Math.max(1,Math.round(x.graze))+' px':'–',S.some(x=>x.graze!=null))+
+    '</tbody></table>';
+}
 function overlay(title,text,buttons,extra=''){
   dbgEl.hidden=true;ov.classList.remove('fade','demo','online');demoHint.classList.remove('on');
   sideLabels(false);
@@ -2281,7 +2315,7 @@ function guestFrame(dt,pl){
   updateParts(dt);
   // Matchende zeigt der Gast nur an; eine Revanche startet der Host
   if(state==='matchEnd'&&!net.endShown){net.endShown=true;const w=wins.findIndex(x=>x>=WIN);
-    overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Der Host kann eine Revanche starten.`,[['Spiel verlassen',leaveOnline]])}
+    overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Der Host kann eine Revanche starten.`,[['Spiel verlassen',leaveOnline]],statsHtml())}
   else if(state==='play'&&net.endShown){net.endShown=false;ov.hidden=true}
 }
 
@@ -2304,7 +2338,7 @@ function frame(t){
     updateParts(dt);
     // 'roundEnd' = Match ist entschieden, kurz die Explosion zeigen, dann Endstand
     if(state==='roundEnd'&&(endT-=dt)<=0){endT=0;state='matchEnd';const w=wins.findIndex(x=>x>=WIN);
-      overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Noch ein Match?`,[['Revanche',newMatch],online()?['Spiel verlassen',leaveOnline]:['Hauptmenü',menu]])}
+      overlay(`${pname(w)} gewinnt`,`Endstand ${wins.join(' : ')}. Noch ein Match?`,[['Revanche',newMatch],online()?['Spiel verlassen',leaveOnline]:['Hauptmenü',menu]],statsHtml())}
   } else if(state==='menu'){simT+=dt}
   playFx(hostFx(takeFx())); // Ereignisse außerhalb der Simulation (z. B. aus dem Testmenü)
   if(net.role==='host')hostSend();
