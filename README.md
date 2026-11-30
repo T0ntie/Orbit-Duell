@@ -190,7 +190,8 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   Sternen, gestrichelter Fangzonen-Ring, Schleier über der Reichweite. Kollaps: Blitz, Fäden rollen nach außen auf,
   Welle läuft durch die Sterne.
 - Der Laserstrahl wird stark gebogen und kann den Schützen selbst treffen (erst nachdem er sich ein Stück entfernt hat).
-- Computer-Gegner setzen sie (noch) nicht ein und meiden sie nicht. Online: Quellen kommen mit dem Zustand.
+- Computer-Gegner setzen sie (noch) nicht ein und meiden sie nicht. Online: Quellen (samt Verschlungenem) kommen mit dem
+  Zustand, Absetzen und Kollaps als Ereignisse; der Gast sagt das Absetzen nicht vorher (Klang kommt vom Host).
 
 ### Mayday-Verstärkung (seit 29.11.)
 - Lage: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2, oder man liegt mindestens 3 Punkte zurück

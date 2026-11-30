@@ -7,7 +7,8 @@ Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige
 ## Als Nächstes (Übergabe 30.11. abends)
 
 **Offener Branch `schwerkraft`** (nicht in master): Schwerkraft als Liste von Quellen und **Singularität als erste
-spielbare Fassung (Version 2026-11-30.11)**. Alle Tests grün, neuer Test `sing.test.js`. Fingerabdruck: mit
+spielbare Fassung (Version 2026-11-30.12), auch online fertig**. Alle Tests grün, neue Tests `sing.test.js` und
+`singonline.test.js`. Fingerabdruck: mit
 Singularitäts-Kapsel auf Gewicht 0 identisch zu master (klassisches Spiel unverändert).
 
 **Angespielt (30.11. abends, Gernot):** Funktioniert. Extreme Schwerkraft und starke Druckwelle machen das Spiel deutlich

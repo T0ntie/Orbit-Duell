@@ -215,7 +215,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-30.11 (Singularität)</p>
+    <p class="ver">Version 2026-11-30.12 (Singularität)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -598,7 +598,7 @@ const SING={grow:10,hold:3,rear:1,gm:GM*4,rng:140,cap:45,cap0:4,core:6,pull:300,
 function dropSing(s){
   const x=s.x-Math.cos(s.a)*SING.off,y=s.y-Math.sin(s.a)*SING.off;
   wells.push({id:++eid,x,y,gm:0,rng:SING.rng,cap:SING.cap0,kind:'sing',o:s.i,t:0,k:0,eat:0,rear:0,food:[]});
-  fx('own',s.i,'sfx','singDrop',x);fx('burst',x,y,14,'spark',[200,150,255],90,.4,1);
+  fx('sfx','singDrop',x);fx('burst',x,y,14,'spark',[200,150,255],90,.4,1);
   if(!opts.free){s.inv.sing=Math.max(0,s.inv.sing-1);if(s.inv.sing<=0){s.ammo=AMMO_DEFAULT;s.lab={text:'Singularität leer',t:1.5}}}}
 function singCapture(s,w){
   const dx=w.x-s.x,dy=w.y-s.y,d=Math.hypot(dx,dy)||1,a=SING.pull*w.k*Math.min(1,d/12),e=Math.exp(-SING.damp*w.k*DT);
