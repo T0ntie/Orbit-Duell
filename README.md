@@ -173,6 +173,22 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   warten bei erhobenem Schild, heben den Schild selbst zum vermuteten Blitz
 - Online: Laserzustand kommt mit dem Zustand, Drehvorhersage des Gasts kennt das halbe Drehtempo
 
+### Singularität (seit 30.11., Branch `schwerkraft`)
+
+- Sehr seltene Waffen-Kapsel (Gewicht 3, etwa 1 von 60), 1 pro Kapsel, Vorrat 2. Feuer setzt sie 24 px hinter dem Schiff
+  ab, dort steht sie still. Eigene Schwerkraftquelle in `wells` (Reichweite 140 px).
+- Ablauf: 10 s Wachsen (k = 0 … 1), 3 s Halten, 1 s Aufbäumen (Fäden schneller und enger, Kern flackert, Grollen), dann
+  Kollaps mit Druckwelle (Radius 150, Stoß 140 + 12 je Verschlungenem, höchstens 320, 12 Schaden wie eine Granate).
+- Schwerkraft wächst mit k³ (am Ende 0,25 × Sonne), Fangzone von 4 auf 45 px. In der Fangzone wirkt auf Schiffe statt
+  ihrer Schwerkraft ein Traktorstrahl (Zug 300 · k zur Mitte, Dämpfung 4 · k); bis etwa k = 0,5 reicht voller Schub
+  (150) zum Entkommen. Gefangene drehen, schießen, nutzen den Schild, sammeln aber nichts ein; Schiffe werden nie
+  verschlungen. Geschosse, Minen, Raketen und Kapseln spüren nur die Schwerkraft, im Kern (6 px) werden sie verschlungen.
+- Punkte: In der Fangzone und durch die Druckwelle gilt der Leger als „nachgeholfen“ (bestehende 5-s-Regel).
+- Optik: winziger schwarzer Kern mit gleißendem Lichtpunkt, violett-weiße Spiralfäden, Gravitationslinse auf den
+  Sternen, gestrichelter Fangzonen-Ring, Schleier über der Reichweite. Kollaps: Blitz, Fäden rollen nach außen auf,
+  Welle läuft durch die Sterne.
+- Computer-Gegner setzen sie (noch) nicht ein und meiden sie nicht. Online: Quellen kommen mit dem Zustand.
+
 ### Mayday-Verstärkung (seit 29.11.)
 - Lage: Ein Gegner hat Matchball (4 Punkte) und man selbst höchstens 2, oder man liegt mindestens 3 Punkte zurück
   (bei Sieg mit 5 kommt damit 3:0 dazu). Einmal pro Match und Spieler, auch für
@@ -198,7 +214,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Kapseln nach Kategorien (Farbe und Rahmenform, kein Orange/Cyan wegen der Spielerfarben):
   | Kategorie | Farbe / Rahmen | Kapseln |
   |---|---|---|
-  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen, Laser |
+  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen, Laser, Singularität |
   | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (bringt eine neue) |
   | Spezial | Violett, Raute | Schild-Assistent (20 s), Ziel-Assistent (30 s) |
 - **Super-Kapseln** (seit 29.11.): etwa 1 von 35 Kapseln. Wer den Frachter abschießt, bekommt mit 35 % Wahrscheinlichkeit

@@ -6,17 +6,16 @@ Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige
 
 ## Als Nächstes (Übergabe 30.11. abends)
 
-**Offener Branch `schwerkraft`** (nicht in master): Basisarbeit für die Singularität, Schwerkraft als Liste von Quellen.
-Klassisches Spiel per Fingerabdruck identisch, alle Tests grün. Gernot hat kurz geschaut: passt.
+**Offener Branch `schwerkraft`** (nicht in master): Schwerkraft als Liste von Quellen und **Singularität als erste
+spielbare Fassung (Version 2026-11-30.8)**. Alle Tests grün, neuer Test `sing.test.js`. Fingerabdruck: mit
+Singularitäts-Kapsel auf Gewicht 0 identisch zu master (klassisches Spiel unverändert).
 
-**Nächster Schritt: Singularität bauen** (Abschnitt „Gravity Bomb“ unten, alles dort entschieden), auf `schwerkraft`:
-1. Kapsel (selten), Legen hinter dem Schiff, steht still, wächst ~10 s, hält, Kollaps. Quelle in `wells` mit rng/cap.
-2. Fangzone: nur Schiffe werden gebremst und festgehalten (drehen, Schild, schießen geht), Gefangene sammeln nichts;
-   was den winzigen Kern erreicht, wird verschlungen. Optik als Singularität (Spiralen, Linse, gestrichelter Ring).
-3. Kollaps: Aufbäumen, Blitz, Welle, eine Druckwelle (Stärke mit Verschlungenem, gedeckelt).
-4. Zuerst im Testmenü auslösbar. Danach: Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei Singularitäten.
-Bahnvorschau zeigt Schwerkraft und endet in der Fangzone (schon vorbereitet). Gefahrenerkennung für Assistenten und
-Computer-Gegner bewusst nicht.
+**Nächster Schritt: Gernot spielt die Singularität live an** (Testmenü → „Kapsel abwerfen“ → Singularität, oder
+„voll ausgerüstet“). Dann Werte tunen. Danach: Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei
+Singularitäten, Computer-Gegner (setzen sie ein?). Erst nach Gernots OK in master übernehmen.
+
+**Vereinbart 30.11. abends:** Kein neuer Knopf und keine Regler im Testmenü (nur die neue Kapsel, kommt automatisch).
+Name „Singularität“ (deutsch). Inventar 2 Plätze, Kapsel bringt 1. Startwerte hat Claude gewählt, siehe Abschnitt unten.
 
 **Arbeitsweise (Lehren aus diesem Chat)**
 - Tests auf dem Mac in Gruppen laufen lassen (Zeitgrenze ~3 min): `ls tests/*.test.js` ohne `bots`, in drei Gruppen,
@@ -143,6 +142,24 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
 - **Stand 30.11. (Branch `schwerkraft`): Basisarbeit erledigt.** `wells` (Sonne zuerst, dann Zusatzquellen mit rng und
   cap), `grav()` summiert, Nadel-Grenze über `wellSpeed2()`, Rückkehr meidet Zusatzquellen (`nearWell`), Bahnvorschau
   endet in einer Fangzone (`inCapture`), Quellen im Online-Zustand. Fingerabdruck gegen master identisch.
+- **Umgesetzt 30.11. (Version .8), Startwerte zum Tunen** (in `SING`):
+  | Wert | Start |
+  |---|---|
+  | Wachsen / Halten / Aufbäumen | 10 s / 3 s / 1 s |
+  | Schwerkraft | 0,25 × Sonne am Ende, wächst mit **k³** (mit k wäre sie am Rand der kleinen jungen Fangzone stärker als bei der ausgewachsenen, Entkommen wäre unmöglich) |
+  | Reichweite / Fangzone | 140 px / 4 → 45 px |
+  | Fangzone (nur Schiffe) | statt der Schwerkraft dieser Quelle Traktorstrahl: Zug 300 · k zur Mitte, Dämpfung 4 · k; Schub 150 reicht bis k ≈ 0,5 |
+  | Kern (Verschlingen) | 6 px; Geschoss +1, Kapsel +2, Rakete +3 |
+  | Kollaps | Druckwelle Radius 150, Stoß 140 + 12 je Verschlungenem, max. 320, Schaden 12 (wie Granate), Drall wie Granate |
+  | Absetzen | 24 px hinter dem Heck, überall erlaubt (auch nahe der Sonne), nicht mit erhobenem Schild |
+  | Kapsel | Gewicht 3 (~1 von 60), 1 Stück, Vorrat 2; auch in der Super-Waffe enthalten |
+  | Punkte | in der Fangzone und durch die Druckwelle `touch()` durch den Leger (5-s-Regel) |
+  Computer-Gegner: sammeln die Kapsel nicht gezielt und setzen sie nicht ein. Rettungskapsel ist ein Ausweg (die Kapsel
+  spürt nur Schwerkraft, keine Fangzone). Gast: kein vorhergesagter Schussklang beim Absetzen (Klang kommt vom Host).
+- Aus dem alten Chat (30.11.) noch offen: stärkere Biegung des Laserstrahls?; Ton beim Wachsen; Drall beim
+  Kollaps (Vorschlag: 1–2 s Trudeln, Gegenlenken bremst; Gast-Vorhersage müsste s.w vom Host mitrechnen).
+  Verworfen: Tod im Kern, Verschlungenes ausspucken, Gefangene an zufälliger Stelle ausspucken (nimmt dem Wurmloch
+  die Besonderheit), Trägheitssteuerung wie XPilot (ändert das Spielgefühl komplett).
 - Kategorie „Sonderwaffen“ (Laser, Rakete, Singularität; Minen Grenzfall, eher Projektil): zunächst nicht nötig,
   Durchschalten ist kein Problem. Später evtl. bessere Anzeige der gewählten und der nächsten Waffe und eine stimmigere
   Reihenfolge.

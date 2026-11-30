@@ -48,6 +48,7 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `laseronline.test.js` | Laser online (Server mit DELAY=60): Gast wählt Laser, sieht Sperre und Blitz, Drehvorhersage beim Laden ohne Überdrehen |
 | `stats.test.js` | Statistik am Matchende: Abschüsse mit Hergang, verbrauchte Schiffe, Selbstzerstörung, Kapseln, Demo zählt nicht, ganzes Match (Abschüsse = Punkte) |
 | `wells.test.js` | Schwerkraftquellen als Liste: Sonne wie die alte Formel, Zusatzquelle mit Reichweite und Fangzone, Bahnvorschau endet in der Fangzone, Rückkehr nicht daneben, Quellen im Online-Zustand |
+| `sing.test.js` | Singularität: Kapsel (1, Vorrat 2), Absetzen hinter dem Schiff, Wachsen, Fangzone hält fest, jung mit Schub frei, ausgewachsen nicht, Gefangene sammeln nichts, Verschlingen, Aufbäumen und Kollaps mit Druckwelle, Online-Zustand |
 | `mayday.test.js` | Mayday: Auslöser bei Matchball, Anflug, 2 Super-Kapseln auf der Bahn (Schiff fliegt hinein), Störfeuer, Abflug, einmal pro Match, abschießbar ohne Punkt, Begleit-Nadeln treffen den Besitzer nicht |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |
