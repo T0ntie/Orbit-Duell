@@ -113,6 +113,9 @@ Offen:
   Ausgang pulsiert sichtbar, der Gegner kann dort lauern.
 - Ungewollte Effekte beim Durchqueren? Noch unklar. Mögliche Kandidaten: Ausgang in zufälliger Richtung oder mit Drall,
   Schild/Akku leer, Steuerung kurz vertauscht, manchmal falscher Ausgang (instabil).
+- Wurmlöcher bewegen sich langsam (Idee 30.11.). Mit der Verzögerung ist dann nicht ganz klar, wo man herauskommt;
+  der Lauernde muss mitwandern. Nebenbei schleppt ein wanderndes Wurmloch mit seinem Sog Minen, Kapseln und Nadeln mit
+  (ein kleiner „Wanderer“). Frage: Bewegung auf geraden Bahnen, in einer Umlaufbahn um die Sonne oder zufällig driftend?
 - Abschaltbar im Menü (klassisches Spiel erhalten)?
 - Zuerst im Testmenü ausprobieren (Knopf „Wurmlöcher öffnen“, Regler für Stärke und Reichweite).
 
