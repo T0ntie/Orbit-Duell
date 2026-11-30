@@ -17,8 +17,19 @@ genau in diese Richtung). Wirklich gefährlich ist nur: festsitzen und beschosse
 stark gebogen, sieht sehr cool aus. Optik noch etwas „lame“ → später überarbeiten.
 Danach umgesetzt (.11): 2 pro Kapsel / Vorrat 4, Verschlungenes wird beim Kollaps ausgespuckt, Laser-Eigentreffer.
 
-**Nächster Schritt:** wieder anspielen. Offen: Optik aufwerten, Drall beim Wegschleudern (online prüfen), Wurmloch bei
-zwei Singularitäten (ob und wie: offen), Computer-Gegner (setzen sie ein?). Erst nach Gernots OK in master übernehmen.
+**Nächster Schritt (1.12.): Computer-Gegner und Singularität.** Stand heute: Sie rechnen ihre Bahnen mit grav(), spüren
+die Anziehung also beim Zielen und Kapsel-Anflug mit, wissen aber nichts von der Singularität. Sie setzen sie nie ein
+(botAmmo kennt sie nicht, capValue 0), erkennen nur die Sonne als Gefahr und reagieren gefangen nicht besonders.
+Geplant (je nach Stufe Rookie … Ass abgestuft):
+1. **Meiden:** möglichst nicht direkt hineinfliegen (Fangzone in die Gefahrenerkennung `B.danger`, ausweichen wie bei
+   der Sonne). Klargestellt 30.11.: „bewusst eingesetzte Waffe, Pech“ galt nur für die Assistenz-Systeme.
+2. **Einsetzen:** absetzen, wenn der Gegner in ~2–4 s nahe an die Absetzstelle kommt oder gerade nah dran ist (Rookie selten
+   und planlos, Ass gezielt); Kapselwert, damit Pilot und Ass sie anfliegen.
+3. **Gefangen:** Schild gegen Beschuss; Pilot/Ass drehen sich kurz vor dem Kollaps so, dass Schub sie weg von der Sonne
+   schleudert; bessere Stufen nutzen bei Bedarf die Rettungskapsel.
+4. **Ausnutzen:** auf einen Gefangenen draufhalten (stehendes Ziel).
+Außerdem offen: Optik aufwerten, Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei Singularitäten (ob und
+wie: offen). Übernahme in master: Gernot entscheidet (vor oder nach den Computer-Gegnern).
 
 **Vereinbart 30.11. abends:** Kein neuer Knopf und keine Regler im Testmenü (nur die neue Kapsel, kommt automatisch).
 Name „Singularität“ (deutsch). Inventar 2 Plätze, Kapsel bringt 1. Startwerte hat Claude gewählt, siehe Abschnitt unten.
@@ -142,8 +153,9 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
   Reichweite); Laserstrahl und Nadel-Geschwindigkeitsgrenze rechnen heute an grav() vorbei, mit umstellen. Online: Quellen
   im Zustand. Fingerabdruck-Tests müssen das klassische Spiel unverändert zeigen.
   **Bahnvorschau muss die Singularität richtig zeigen** (Schwerkraft und Fangzone, also auch das Festhalten).
-  **Nicht** nötig: Gefahrenerkennung für Crash-Assistent, Bahnwarnung, Computer-Gegner. Die Singularität ist eine
-  bewusst eingesetzte Waffe; steuert der Assistent hinein, ist das Pech. Nur angehen, wenn es im Spiel Probleme macht.
+  **Nicht** nötig: Gefahrenerkennung für Crash-Assistent und Bahnwarnung. Die Singularität ist eine bewusst eingesetzte
+  Waffe; steuert ein Assistent hinein, ist das Pech. **Computer-Gegner dagegen sollen möglichst nicht direkt
+  hineinfliegen** (klargestellt 30.11. abends, siehe „Als Nächstes“).
   Bahnen bauen (Start, Kapseln, Frachter) bleibt um die Sonne; nur Rückkehr nicht direkt in einer aktiven Singularität.
 - **Stand 30.11. (Branch `schwerkraft`): Basisarbeit erledigt.** `wells` (Sonne zuerst, dann Zusatzquellen mit rng und
   cap), `grav()` summiert, Nadel-Grenze über `wellSpeed2()`, Rückkehr meidet Zusatzquellen (`nearWell`), Bahnvorschau
