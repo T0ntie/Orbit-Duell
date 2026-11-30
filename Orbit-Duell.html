@@ -139,7 +139,7 @@ h1 span{color:var(--sun)}
 <body>
 <div class="wrap">
   <div class="head"><h1>Orbit<span>-</span>Duell</h1><span class="by">von Gernot Koller</span></div>
-  <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Abschüsse schafft, gewinnt. Braucht eine Tastatur oder zwei Gamepads.</p>
+  <p class="sub">Zwei Schiffe, eine Sonne. Wer zuerst 5 Abschüsse schafft, gewinnt. Allein gegen den Computer, zu zweit an einer Tastatur oder mit Gamepads, oder online mit einem Raum-Code.</p>
 
   <div class="hud">
     <div class="side" id="hudL"></div>
@@ -213,7 +213,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-11-30.3</p>
+    <p class="ver">Version 2026-11-30.4</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -267,7 +267,7 @@ let binds=store.get('od-binds');
 if(!Array.isArray(binds)||binds.length!==2)binds=JSON.parse(JSON.stringify(DEF));
 // neue Aktionen in gespeicherten Belegungen ergänzen, ohne eigene Belegungen zu überschreiben
 binds=binds.map((b,k)=>{const o=Object.assign({},b);for(const a of ACTIONS)if(!o[a]){const d=DEF[k][a];if(!binds.some(x=>Object.values(x).includes(d)))o[a]=d}return o});
-const opts=Object.assign({prev:false,vol:0.7,mode:'bot',diff:'pilot',human:0,cvc:['ass','rookie'],as:[false,false],asMe:false},store.get('od-opts')||{});
+const opts=Object.assign({prev:true,vol:0.7,mode:'bot',diff:'pilot',human:0,cvc:['ass','rookie'],as:[false,false],asMe:false},store.get('od-opts')||{});
 if(!Array.isArray(opts.as))opts.as=[false,false];
 const DIFF={
   // eject = Wahrscheinlichkeit, in aussichtsloser Lage die Rettungskapsel zu nutzen
@@ -1698,6 +1698,16 @@ function sunWarnCheck(){
     const on=whPh[k]<duty,a=Math.min(.1,.02+.03*held+.04*(1-near));  // lauter mit der Zeit, gedeckelt (Explosionen ~.9)
     sfx.whistle(k,on?a:0,k%2?1850:1500,s.x)}
 }
+// Pausen-Hinweis: zu Beginn eines Matches 4 s klein und blass unten in der Mitte, höchstens einmal pro Minute
+let hintPrev='',hintT=-1e9;
+function drawPauseHint(){
+  const now=performance.now(),fresh=wins.every(w=>w===0);
+  if(state==='play'&&hintPrev!=='play'&&fresh&&!demo&&now-hintT>60000)hintT=now;hintPrev=state;
+  const a=state==='play'?Math.min(1,(4000-(now-hintT))/800):0;if(a<=0)return;
+  const t=online()?'Esc: Menü (das Spiel läuft weiter)':'Pause: Esc oder P'+(pads().length?' · Gamepad: Start':'');
+  ctx.save();ctx.setTransform(scale,0,0,scale,0,0);ctx.globalAlpha=.55*a;ctx.font='500 14px "Chakra Petch",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+  ctx.fillStyle='#c8cde0';ctx.fillText(t,W/2,H-14);ctx.restore();
+}
 function draw(){
   const T=simT;ctx.setTransform(scale,0,0,scale,0,0);
   ctx.drawImage(stars,0,0,W,H);
@@ -2294,7 +2304,7 @@ function frame(t){
   } else if(state==='menu'){simT+=dt}
   playFx(hostFx(takeFx())); // Ereignisse außerhalb der Simulation (z. B. aus dem Testmenü)
   if(net.role==='host')hostSend();
-  sunWarnCheck();updateLoops();draw();hud(pl);
+  sunWarnCheck();updateLoops();draw();drawPauseHint();hud(pl);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

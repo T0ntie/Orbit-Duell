@@ -7,9 +7,10 @@ const t = suite('Testmenü und Rettungskapsel-Bedarf');
   const g = load({ mode: 'duo' });
   g.tap('Escape');
   t.check('Testmenü ohne Freischaltung verborgen', g.$('#dbg').hidden);
+  const prev0 = g.peek('opts.prev');
   for (const ch of 'debug') g.w.dispatchEvent(new g.w.KeyboardEvent('keydown', { key: ch, code: 'Key' + ch.toUpperCase() }));
   t.check('Geheimwort „debug“ schaltet frei', !g.$('#dbg').hidden, g.$('#dbgMsg').textContent);
-  t.check('B schaltet in der Pause die Bahnvorschau nicht um', !g.peek('opts.prev'));
+  t.check('B schaltet in der Pause die Bahnvorschau nicht um', g.peek('opts.prev') === prev0);
   // Kapseln abwerfen
   const n0 = g.peek('caps.length');
   g.$('#dbgCaps [data-k="mine"]').click();

@@ -243,7 +243,9 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Sichtbarer Schaden: Farbe wird matter, Rauch und Funken
 - Alle Sounds werden live erzeugt (Web Audio): metallisches Klicken am Schild (Granaten: Gong), Antrieb, Schüsse,
   Treffer, Explosionen, Knistern des Schilds
-- Optionale Bahnvorschau (Taste B)
+- Bahnvorschau (Taste B), seit 30.11. standardmäßig an (gilt für neue Browser; wer sie schon einmal umgeschaltet hat,
+  behält seine Einstellung)
+- Zu Beginn eines Matches steht 4 s lang unten blass „Pause: Esc oder P“ (online: „Esc: Menü …“)
 
 ### Steuerung
 | | Spieler 1 | Spieler 2 |
