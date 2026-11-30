@@ -4,9 +4,30 @@ Stand 29.11.2026. Phase 1 (Umbau) und Phase 2 (Online über Relay-Server, Einlad
 ebenso die Vorhersage beim Gast (28.11.) und das neue Punktesystem (29.11.).
 Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige Spiel.
 
-## Als Nächstes
+## Als Nächstes (Übergabe 30.11. abends)
 
-(Zurzeit nichts. Nächstes größeres Thema: Wurmlöcher, siehe unten.)
+**Offener Branch `schwerkraft`** (nicht in master): Basisarbeit für die Singularität, Schwerkraft als Liste von Quellen.
+Klassisches Spiel per Fingerabdruck identisch, alle Tests grün. Gernot hat kurz geschaut: passt.
+
+**Nächster Schritt: Singularität bauen** (Abschnitt „Gravity Bomb“ unten, alles dort entschieden), auf `schwerkraft`:
+1. Kapsel (selten), Legen hinter dem Schiff, steht still, wächst ~10 s, hält, Kollaps. Quelle in `wells` mit rng/cap.
+2. Fangzone: nur Schiffe werden gebremst und festgehalten (drehen, Schild, schießen geht), Gefangene sammeln nichts;
+   was den winzigen Kern erreicht, wird verschlungen. Optik als Singularität (Spiralen, Linse, gestrichelter Ring).
+3. Kollaps: Aufbäumen, Blitz, Welle, eine Druckwelle (Stärke mit Verschlungenem, gedeckelt).
+4. Zuerst im Testmenü auslösbar. Danach: Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei Singularitäten.
+Bahnvorschau zeigt Schwerkraft und endet in der Fangzone (schon vorbereitet). Gefahrenerkennung für Assistenten und
+Computer-Gegner bewusst nicht.
+
+**Arbeitsweise (Lehren aus diesem Chat)**
+- Tests auf dem Mac in Gruppen laufen lassen (Zeitgrenze ~3 min): `ls tests/*.test.js` ohne `bots`, in drei Gruppen,
+  `bots.test.js` allein (~110 s). Ergebnis prüfen, erst dann committen.
+- Reine Umbauten mit Fingerabdruck absichern: `git show master:Orbit-Duell.html > "Claude outputs/master.html"`,
+  dann `node tests/trace.js "Claude outputs/master.html"` und `node tests/trace.js Orbit-Duell.html` vergleichen (~70 s).
+- Keine Sicherungskopien nach /tmp und zurück (dort lag eine fremde alte Datei, hat einmal die Spieldatei überschrieben).
+- Versionszeile bei jeder Änderung hochzählen; sie ist jetzt auch die Spielversion für die Online-Prüfung.
+- Optik-Prüfung: Datei per `device_stage_files` in den Container, `tests/screenshot.py` (Playwright, Chrome vorhanden).
+  Bilder nur, wenn nötig (Token).
+- Neue Chats pro Thema, damit der Verlauf kurz bleibt.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
