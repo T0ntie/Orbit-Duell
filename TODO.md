@@ -6,10 +6,7 @@ Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige
 
 ## Als Nächstes
 
-1. **Statistik nach dem Match.** Übersicht am Ende pro Spieler: Abschüsse nach Hergang (direkt, in die Sonne geschickt,
-   ins eigene Feuer getrieben …), eigene Selbstzerstörungen, Trefferquote je Waffe, gesammelte Kapseln, Rettungen,
-   Laser-Duelle. Die Meldungen zum Hergang gibt es schon, sie müssten nur mitgezählt werden. Online: Host zählt und
-   schickt die Statistik mit dem Matchende.
+(Zurzeit nichts. Nächstes größeres Thema: Wurmlöcher, siehe unten.)
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
@@ -174,6 +171,10 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   Klang für Raketen am Schild), Gamepads, Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
 
 ## Erledigt
+
+- [x] **Statistik nach dem Match** – 30.11. Tabelle im Endbildschirm (lokal und online): Abschüsse mit Hergang,
+  verbrauchte Schiffe, Selbstzerstörungen, Trefferquote, Lieblingswaffe (am meisten Schaden), Kapseln, Rettungen, Laser
+  (Treffer, Duelle), knappster überlebter Streifflug. Zeilen ohne Ereignis entfallen.
 
 - [x] **Versionsprüfung beim Beitreten** – 30.11. Host und Gast schicken die Spielversion (aus der Versionszeile) mit,
   der Server lässt nur gleiche Versionen zusammen; sonst Hinweis „bitte beide die Seite neu laden“ bei Gast und Host.

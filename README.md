@@ -237,6 +237,12 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Kadett, Pilot und Ass feuern Lenkraketen auf 200–700 px Distanz und wehren anfliegende Raketen mit dem Schild ab.
 - Gefahrenvorschau 6 s: Führt die Bahn zu nah an die Sonne, gibt er Schub quer zur Sonne und nach außen.
 
+### Statistik (seit 30.11.)
+- Am Matchende eine Tabelle pro Spieler: Abschüsse (davon in die Sonne geschickt oder ausgetrickst), verbrauchte
+  Schiffe (auch das Wrack nach der Rettungskapsel), Selbstzerstörungen, Trefferquote (Treffer pro Schuss), Lieblingswaffe
+  (am meisten Schaden), gesammelte Kapseln; nur wenn vorgekommen: Rettungen, Laser (Treffer, Duelle), knappster überlebter
+  Streifflug. Online zählt der Host, der Gast bekommt die Statistik mit dem Zustand.
+
 ### Optik und Sound
 - Sternenhimmel, glühende Sonne mit Korona, Partikel für Antrieb, Funken, Rauch und Explosionen
 - Schild als flimmernde Energieblase mit Blitzbögen, Wellen und Blitzen an der Einschlagstelle
