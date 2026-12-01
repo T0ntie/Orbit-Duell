@@ -155,7 +155,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   in der Sonne verglüht sie, am Frachter explodiert sie
 
 ### Laser (seit 29.11.)
-- Aus Kapseln (3 Schuss pro Kapsel, Vorrat höchstens 6), auch in der Super-Waffe. Rote Sechseck-Kapsel
+- Aus Kapseln (3 Schuss pro Kapsel, Vorrat höchstens 6), auch in der Super-Apex. Dunkelrote Sechseck-Kapsel (Apex)
 - Feuer **halten** = erfassen (0,6 s, Toleranz ±10°, mit Ziel-Assistent ±20°, der Laser führt selbst nach) und laden,
   **loslassen** = Blitz. Der Blitz ist ein Strahl, der sofort einschlägt; die Sonne biegt ihn (übertrieben) und blockt ihn
 - Schaden: Ladephase 5 + 20 · k² (bis 25 nach 2,5 s), Hitzephase 40 + 80 · h² (bis 120 nach 1,5 s). Danach explodiert
@@ -175,7 +175,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 
 ### Singularität (seit 30.11., Branch `schwerkraft`)
 
-- Sehr seltene Waffen-Kapsel (Gewicht 3, etwa 1 von 60), 2 pro Kapsel, Vorrat 4. Feuer setzt sie 24 px hinter dem Schiff
+- Apex-Kapsel (Gewicht 7, etwa jede 14. Kapsel), 2 pro Kapsel, Vorrat 4. Feuer setzt sie 24 px hinter dem Schiff
   ab, dort steht sie still. Eigene Schwerkraftquelle in `wells` (Reichweite 140 px).
 - Ablauf: 10 s Wachsen (k = 0 … 1), 3 s Halten, 1 s Aufbäumen (Fäden schneller und enger, Kern flackert, Grollen), dann
   Kollaps mit Druckwelle (Radius 200, Stoß 450 + 25 je Verschlungenem, höchstens 700, 12 Schaden wie eine Granate).
@@ -206,7 +206,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Es setzt sich knapp vor das Schiff auf dessen Bahn und legt 0,5 s nach dem Aufschließen und nach 14 s je eine Super-Kapsel
   direkt auf die Bahn (etwas langsamer als das Schiff, es fliegt von selbst hinein); erste Kapsel etwa 2,5 s nach dem Notruf.
   Inhalt nach Bedarf: fehlt etwas (Hülle < 70 %, Akku < 50 % oder gesperrt, Tank < 40 %, Rettungskapsel verbraucht),
-  zuerst Super-Versorgung, sonst Super-Waffe und Super-Assistenz; nie zweimal dieselbe Sorte. Nebenbei feuert es alle 0,5 s
+  zuerst Super-Versorgung, sonst eine Super-Waffe (Ballistik oder Apex) und Super-Assistenz; nie zweimal dieselbe Sorte. Nebenbei feuert es alle 0,5 s
   eine Nadel auf den Gegner, nur bei guter Schusslinie. Treffer zählen für den Besitzer, die Nadeln treffen ihn nie.
 - Nach 30 s fliegt es ab. Was es bis dahin nicht abwerfen konnte (etwa weil man gerade abgeschossen war), gibt es vor dem
   Abflug in jedem Fall ab: auf die eigene Bahn, wenn man in der Nähe ist, sonst frei ins Feld. Es hat 40 Hülle und lässt sich abschießen (Geschosse, Raketen, Druckwellen); dann platzt die
@@ -218,7 +218,8 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 - Kapseln nach Kategorien (Farbe und Rahmenform, kein Orange/Cyan wegen der Spielerfarben):
   | Kategorie | Farbe / Rahmen | Kapseln |
   |---|---|---|
-  | Waffen | Rottöne, Sechseck | Nadeln, Granaten, Raketen, Streubomben, Minen, Laser, Singularität |
+  | Ballistik | Rottöne, Sechseck | Nadeln, Granaten, Streubomben, Minen (Anteil etwa 30 %) |
+  | Apex | Dunkelrot, Sechseck | Raketen, Laser, Singularität (Anteil etwa 18 %) |
   | Versorgung | Grüntöne, abgerundetes Quadrat | Treibstoff (voll), Schildbatterie (voll), Reparatur (+30), Rettungskapsel (bringt eine neue) |
   | Spezial | Violett, Raute | Schild-Assistent (20 s), Ziel-Assistent (30 s) |
 - **Super-Kapseln** (seit 29.11.): etwa 1 von 35 Kapseln. Wer den Frachter abschießt, bekommt mit 35 % Wahrscheinlichkeit
@@ -226,7 +227,8 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
   goldener Stern, funkelnde goldene Sternchen (ohne Leuchtscheibe), 1,3-mal so groß, Fanfare beim Abwurf, eigener Klang beim Einsammeln, keine Texteinblendung.
   | Super-Kapsel | Inhalt |
   |---|---|
-  | Super-Waffe (rot) | je eine Kapsel jeder Munitionssorte (Nadeln, Granaten, Raketen, Streubomben, Minen) |
+  | Super-Ballistik (rot) | je eine Kapsel jeder Projektilwaffe (Nadeln, Granaten, Streubomben, Minen) |
+  | Super-Apex (dunkelrot) | je eine Kapsel Raketen, Laser und Singularität |
   | Super-Versorgung (grün) | Hülle, Schild, Tank voll, Rettungskapsel wieder bereit |
   | Super-Assistenz (violett) | Schild-Assistent, Ziel-Assistent und Crash-Assistent |
   Computer-Gegner schätzen sie besonders. Im Testmenü lassen sie sich wie alle Kapseln abwerfen.

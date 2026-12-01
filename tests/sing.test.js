@@ -12,7 +12,7 @@ const sing = (x, y, tt) => P(`(wells=[SUN_WELL],wells.push({id:++eid,x:${x},y:${
 place(0, 300, 200); g.peek('ships[0].inv.sing=0');
 for (let n = 0; n < 3; n++) { P('caps.push({id:++eid,x:ships[0].x,y:ships[0].y,vx:ships[0].vx,vy:ships[0].vy,kind:"sing",life:20,rot:0,vr:0})'); g.run(2); }
 t.check('Kapsel bringt zwei, höchstens vier', P('ships[0].inv.sing') === 4, P('ships[0].inv.sing'));
-t.check('sehr selten', P('CAPS.sing.w') > 0 && P('CAPS.sing.w') <= 4);
+t.check('Apex-Kapsel, regelmäßig (Gewicht 5–10)', P('CAPS.sing.w') >= 5 && P('CAPS.sing.w') <= 10);
 
 // Absetzen: hinter dem Schiff, steht still
 place(0, 300, 200, 0); place(1, 1000, 650);

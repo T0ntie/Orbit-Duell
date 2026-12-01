@@ -279,6 +279,8 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
 
 ## Erledigt
 
+- [x] **Kategorien neu geordnet** – 01.12. Ballistik (rot, Sechseck: Nadeln, Granaten, Streubomben, Minen), Apex (schwarz, Sechseck: Raketen, Laser, Singularität), Versorgung (40 %), Assistenz (12 %). Super-Ballistik und Super-Apex getrennt. Singularität jetzt etwa jede 14. Kapsel. Bots setzen zufällig ab, Mindestabstand 90 px, keine Bahnplanung mehr. Version 2026-12-01.2.
+
 - [x] **Statistik nach dem Match** – 30.11. Tabelle im Endbildschirm (lokal und online): Abschüsse mit Hergang,
   verbrauchte Schiffe, Selbstzerstörungen, Trefferquote, Lieblingswaffe (am meisten Schaden), Kapseln, Rettungen, Laser
   (Treffer, Duelle), knappster überlebter Streifflug. Zeilen ohne Ereignis entfallen.
