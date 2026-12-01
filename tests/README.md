@@ -47,6 +47,10 @@ ohne Bewertung. Der Exit-Code ist 0, wenn alles bestanden ist.
 | `laserbot.test.js` | Laser und Computer-Gegner: Bots feuern Blitze ohne zu überhitzen, verbrauchen Kapseln, Ass fängt gepokerte Blitze mit dem Schild ab, Rookie seltener |
 | `laseronline.test.js` | Laser online (Server mit DELAY=60): Gast wählt Laser, sieht Sperre und Blitz, Drehvorhersage beim Laden ohne Überdrehen |
 | `stats.test.js` | Statistik am Matchende: Abschüsse mit Hergang, verbrauchte Schiffe, Selbstzerstörung, Kapseln, Demo zählt nicht, ganzes Match (Abschüsse = Punkte) |
+| `wells.test.js` | Schwerkraftquellen als Liste: Sonne wie die alte Formel, Zusatzquelle mit Reichweite und Fangzone, Bahnvorschau endet in der Fangzone, Rückkehr nicht daneben, Quellen im Online-Zustand |
+| `singonline.test.js` | Singularität online (Server mit DELAY=40): Gast wählt und setzt ab, Host und Gast sehen sie wachsen, Gast hört das Absetzen, Verschlungenes im Zustand, Kollaps-Effekt und Ausgespucktes beim Gast |
+| `sing.test.js` | Singularität: Kapsel (2, Vorrat 4), Absetzen hinter dem Schiff, Wachsen, Fangzone hält fest, Gefangene sammeln nichts, Verschlingen, Aufbäumen und Kollaps mit Druckwelle, Ausspucken des Verschlungenen (mit Obergrenze), Laser-Eigentreffer nach Haken, Online-Zustand |
+| `singbot.test.js` | Singularität und Computer-Gegner: meiden Fangzonen, gefangene Schiffe meiden nicht selbst, Ass setzt zufällig ab, Stresslauf ohne Skriptfehler |
 | `mayday.test.js` | Mayday: Auslöser bei Matchball, Anflug, 2 Super-Kapseln auf der Bahn (Schiff fliegt hinein), Störfeuer, Abflug, einmal pro Match, abschießbar ohne Punkt, Begleit-Nadeln treffen den Besitzer nicht |
 | `ships.test.js` | Schiffe als Liste: Standard 2, Spiel mit 3 und 4 Schiffen (Startplätze, Anzeige, Punkte, Rückkehr), Zustand mit anderer Schiffszahl einsetzen |
 | `gamepad.test.js` | Simuliertes Gamepad: Y wechselt Munition, Start pausiert, Select Bahnvorschau, Steuerkreuz und A im Menü, B/Start blendet das Hauptmenü aus |

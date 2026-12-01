@@ -4,9 +4,54 @@ Stand 29.11.2026. Phase 1 (Umbau) und Phase 2 (Online über Relay-Server, Einlad
 ebenso die Vorhersage beim Gast (28.11.) und das neue Punktesystem (29.11.).
 Alle offenen Punkte und Ideen stehen hier, das README beschreibt nur das fertige Spiel.
 
-## Als Nächstes
+## Als Nächstes (Übergabe 30.11. abends)
 
-(Zurzeit nichts. Nächstes größeres Thema: Wurmlöcher, siehe unten.)
+**Offener Branch `schwerkraft`** (nicht in master): Schwerkraft als Liste von Quellen und **Singularität als erste
+spielbare Fassung (Version 2026-11-30.12), auch online fertig**. Alle Tests grün, neue Tests `sing.test.js` und
+`singonline.test.js`. Fingerabdruck: mit
+Singularitäts-Kapsel auf Gewicht 0 identisch zu master (klassisches Spiel unverändert).
+
+**Angespielt (30.11. abends, Gernot):** Funktioniert. Extreme Schwerkraft und starke Druckwelle machen das Spiel deutlich
+lustiger. Beim Kollaps lässt sich die Wurfrichtung mit Drehen und vollem Schub gut steuern (leicht außermittig →
+genau in diese Richtung). Wirklich gefährlich ist nur: festsitzen und beschossen werden – so gewollt. Laser werden
+stark gebogen, sieht sehr cool aus. Optik noch etwas „lame“ → später überarbeiten.
+Danach umgesetzt (.11): 2 pro Kapsel / Vorrat 4, Verschlungenes wird beim Kollaps ausgespuckt, Laser-Eigentreffer.
+
+**Nächster Schritt (1.12.): Computer-Gegner und Singularität.** Stand heute: Sie rechnen ihre Bahnen mit grav(), spüren
+die Anziehung also beim Zielen und Kapsel-Anflug mit, wissen aber nichts von der Singularität. Sie setzen sie nie ein
+(botAmmo kennt sie nicht, capValue 0), erkennen nur die Sonne als Gefahr und reagieren gefangen nicht besonders.
+Geplant (je nach Stufe Rookie … Ass abgestuft):
+1. **Meiden:** möglichst nicht direkt hineinfliegen (Fangzone in die Gefahrenerkennung `B.danger`, ausweichen wie bei
+   der Sonne). Klargestellt 30.11.: „bewusst eingesetzte Waffe, Pech“ galt nur für die Assistenz-Systeme.
+2. **Einsetzen:** absetzen, wenn der Gegner in ~2–4 s nahe an die Absetzstelle kommt oder gerade nah dran ist (Rookie selten
+   und planlos, Ass gezielt); Kapselwert, damit Pilot und Ass sie anfliegen.
+3. **Gefangen:** Schild gegen Beschuss; Pilot/Ass drehen sich kurz vor dem Kollaps so, dass Schub sie weg von der Sonne
+   schleudert. Rettungskapsel ist kein gezielter Ausweg (siehe unten), also nicht gezielt einsetzen.
+
+**Entschieden 1.12. (Gernot hat es ausprobiert):** Rettungskapsel in der Singularität bleibt, wie sie ist. Kapsel und
+Wrack bleiben gefangen (die Kapsel wird ~14 px neben dem Kern auf die Sonnenbahn gesetzt und von der Schwerkraft
+gehalten) und werden beim Kollaps mit Wucht herausgeschossen; das Rettungsschiff erwischt die schnelle Kapsel kaum.
+Spektakulär, passt. Keine Sperre, kein gezielter Ausstoß.
+Zum Beobachten: Wer Dauerfeuer auf einen Gefangenen gibt, macht die Druckwelle stärker (+25 je Verschlungenem) und
+bekommt Verschlungenes zurück (rundum verteilt, also wenig in seine Richtung). Falls Draufhalten zu billig wirkt: das
+Verschlungene in die Richtung zurückschleudern, aus der es kam.
+4. **Ausnutzen:** auf einen Gefangenen draufhalten (stehendes Ziel).
+Außerdem offen: Optik aufwerten, Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei Singularitäten (ob und
+wie: offen). Übernahme in master: Gernot entscheidet (vor oder nach den Computer-Gegnern).
+
+**Vereinbart 30.11. abends:** Kein neuer Knopf und keine Regler im Testmenü (nur die neue Kapsel, kommt automatisch).
+Name „Singularität“ (deutsch). Inventar 2 Plätze, Kapsel bringt 1. Startwerte hat Claude gewählt, siehe Abschnitt unten.
+
+**Arbeitsweise (Lehren aus diesem Chat)**
+- Tests auf dem Mac in Gruppen laufen lassen (Zeitgrenze ~3 min): `ls tests/*.test.js` ohne `bots`, in drei Gruppen,
+  `bots.test.js` allein (~110 s). Ergebnis prüfen, erst dann committen.
+- Reine Umbauten mit Fingerabdruck absichern: `git show master:Orbit-Duell.html > "Claude outputs/master.html"`,
+  dann `node tests/trace.js "Claude outputs/master.html"` und `node tests/trace.js Orbit-Duell.html` vergleichen (~70 s).
+- Keine Sicherungskopien nach /tmp und zurück (dort lag eine fremde alte Datei, hat einmal die Spieldatei überschrieben).
+- Versionszeile bei jeder Änderung hochzählen; sie ist jetzt auch die Spielversion für die Online-Prüfung.
+- Optik-Prüfung: Datei per `device_stage_files` in den Container, `tests/screenshot.py` (Playwright, Chrome vorhanden).
+  Bilder nur, wenn nötig (Token).
+- Neue Chats pro Thema, damit der Verlauf kurz bleibt.
 
 ## Spielbalance und neue Ausrüstung (Ideen vom 29.11.)
 
@@ -41,7 +86,7 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 **Parameter (Startwerte zum Tunen)**
 | Parameter | Wert |
 |---|---|
-| Nachführ-Toleranz | ±10° (mit Ziel-Assistent ±20°) |
+| Nachführ-Toleranz | ±14° (mit Ziel-Assistent ±28°; vorher ±10° / ±20°) |
 | Erfassungszeit bis „gesperrt“ | 0,6 s ununterbrochen |
 | verziehener Aussetzer | bis 0,15 s außerhalb der Toleranz |
 | Schaden bei Sperre (sofort loslassen) | 5 (vor allem Unterbrecher: jeder Treffer wirft den Gegner zurück) |
@@ -116,9 +161,32 @@ stärkeren Schwerkraftfeld (z. B. 10 s Wachsen, kurz halten, dann Kollaps mit St
   Reichweite); Laserstrahl und Nadel-Geschwindigkeitsgrenze rechnen heute an grav() vorbei, mit umstellen. Online: Quellen
   im Zustand. Fingerabdruck-Tests müssen das klassische Spiel unverändert zeigen.
   **Bahnvorschau muss die Singularität richtig zeigen** (Schwerkraft und Fangzone, also auch das Festhalten).
-  **Nicht** nötig: Gefahrenerkennung für Crash-Assistent, Bahnwarnung, Computer-Gegner. Die Singularität ist eine
-  bewusst eingesetzte Waffe; steuert der Assistent hinein, ist das Pech. Nur angehen, wenn es im Spiel Probleme macht.
+  **Nicht** nötig: Gefahrenerkennung für Crash-Assistent und Bahnwarnung. Die Singularität ist eine bewusst eingesetzte
+  Waffe; steuert ein Assistent hinein, ist das Pech. **Computer-Gegner dagegen sollen möglichst nicht direkt
+  hineinfliegen** (klargestellt 30.11. abends, siehe „Als Nächstes“).
   Bahnen bauen (Start, Kapseln, Frachter) bleibt um die Sonne; nur Rückkehr nicht direkt in einer aktiven Singularität.
+- **Stand 30.11. (Branch `schwerkraft`): Basisarbeit erledigt.** `wells` (Sonne zuerst, dann Zusatzquellen mit rng und
+  cap), `grav()` summiert, Nadel-Grenze über `wellSpeed2()`, Rückkehr meidet Zusatzquellen (`nearWell`), Bahnvorschau
+  endet in einer Fangzone (`inCapture`), Quellen im Online-Zustand. Fingerabdruck gegen master identisch.
+- **Umgesetzt 30.11. (Version .8), Startwerte zum Tunen** (in `SING`):
+  | Wert | Start |
+  |---|---|
+  | Wachsen / Halten / Aufbäumen | 10 s / 3 s / 1 s |
+  | Schwerkraft | **4 × Sonne** am Ende (zuerst 0,25, beim Anspielen bewusst extrem gemacht), wächst mit **k³** |
+  | Reichweite / Fangzone | 140 px / 4 → 45 px |
+  | Fangzone (nur Schiffe) | statt der Schwerkraft dieser Quelle Traktorstrahl: Zug 300 · k zur Mitte, Dämpfung 4 · k. Mit der extremen Schwerkraft gibt es kein Entkommen per Schub mehr (die Schwerkraft rund um die Zone zieht zurück), nur Rettungskapsel oder Kollaps |
+  | Kern (Verschlingen) | 6 px; Geschoss +1, Kapsel +2, Rakete +3 |
+  | Kollaps | Druckwelle Radius 200, Stoß 450 + 25 je Verschlungenem, max. 700, Schaden 12 (wie Granate), Drall wie Granate. Verschlungenes (max. 40) wird strahlenförmig ausgespuckt (Start außerhalb des Schildradius, Geschosse 220–380 px/s mit Besitzer, Raketen ohne Treibstoff, Kapseln) |
+  | Absetzen | 24 px hinter dem Heck, überall erlaubt (auch nahe der Sonne), nicht mit erhobenem Schild |
+  | Kapsel | Gewicht 3 (~1 von 60), 2 Stück, Vorrat 4; auch in der Super-Waffe enthalten |
+  | Laser | Strahl trifft jedes Schiff, den Schützen erst, wenn er sich 20 px über den Schiffsrand entfernt hat. Strahlen nahe am Kern können endlos kreisen (bis zur Maximallänge) |
+  | Punkte | in der Fangzone und durch die Druckwelle `touch()` durch den Leger (5-s-Regel) |
+  Computer-Gegner: sammeln die Kapsel nicht gezielt und setzen sie nicht ein. Rettungskapsel ist ein Ausweg (die Kapsel
+  spürt nur Schwerkraft, keine Fangzone). Gast: kein vorhergesagter Schussklang beim Absetzen (Klang kommt vom Host).
+- Aus dem alten Chat (30.11.) noch offen: stärkere Biegung des Laserstrahls?; Ton beim Wachsen; Drall beim
+  Kollaps (Vorschlag: 1–2 s Trudeln, Gegenlenken bremst; Gast-Vorhersage müsste s.w vom Host mitrechnen).
+  Verworfen: Tod im Kern, Gefangene an zufälliger Stelle ausspucken (nimmt dem Wurmloch
+  die Besonderheit), Trägheitssteuerung wie XPilot (ändert das Spielgefühl komplett).
 - Kategorie „Sonderwaffen“ (Laser, Rakete, Singularität; Minen Grenzfall, eher Projektil): zunächst nicht nötig,
   Durchschalten ist kein Problem. Später evtl. bessere Anzeige der gewählten und der nächsten Waffe und eine stimmigere
   Reihenfolge.
@@ -210,6 +278,8 @@ Neue Reihenfolge (entschieden 28.11.): Die Physik bleibt vorerst beim Host, sieh
   Klang für Raketen am Schild), Gamepads, Leistung bei vielen Objekten, Spielgefühl der Computer-Stufen gegen Menschen.
 
 ## Erledigt
+
+- [x] **Kategorien neu geordnet** – 01.12. Ballistik (rot, Sechseck: Nadeln, Granaten, Streubomben, Minen), Apex (schwarz, Sechseck: Raketen, Laser, Singularität), Versorgung (40 %), Assistenz (12 %). Super-Ballistik und Super-Apex getrennt. Singularität jetzt etwa jede 14. Kapsel. Bots setzen zufällig ab, Mindestabstand 90 px, keine Bahnplanung mehr. Version 2026-12-01.2.
 
 - [x] **Statistik nach dem Match** – 30.11. Tabelle im Endbildschirm (lokal und online): Abschüsse mit Hergang,
   verbrauchte Schiffe, Selbstzerstörungen, Trefferquote, Lieblingswaffe (am meisten Schaden), Kapseln, Rettungen, Laser
