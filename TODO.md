@@ -26,7 +26,15 @@ Geplant (je nach Stufe Rookie … Ass abgestuft):
 2. **Einsetzen:** absetzen, wenn der Gegner in ~2–4 s nahe an die Absetzstelle kommt oder gerade nah dran ist (Rookie selten
    und planlos, Ass gezielt); Kapselwert, damit Pilot und Ass sie anfliegen.
 3. **Gefangen:** Schild gegen Beschuss; Pilot/Ass drehen sich kurz vor dem Kollaps so, dass Schub sie weg von der Sonne
-   schleudert; bessere Stufen nutzen bei Bedarf die Rettungskapsel.
+   schleudert. Rettungskapsel ist kein gezielter Ausweg (siehe unten), also nicht gezielt einsetzen.
+
+**Entschieden 1.12. (Gernot hat es ausprobiert):** Rettungskapsel in der Singularität bleibt, wie sie ist. Kapsel und
+Wrack bleiben gefangen (die Kapsel wird ~14 px neben dem Kern auf die Sonnenbahn gesetzt und von der Schwerkraft
+gehalten) und werden beim Kollaps mit Wucht herausgeschossen; das Rettungsschiff erwischt die schnelle Kapsel kaum.
+Spektakulär, passt. Keine Sperre, kein gezielter Ausstoß.
+Zum Beobachten: Wer Dauerfeuer auf einen Gefangenen gibt, macht die Druckwelle stärker (+25 je Verschlungenem) und
+bekommt Verschlungenes zurück (rundum verteilt, also wenig in seine Richtung). Falls Draufhalten zu billig wirkt: das
+Verschlungene in die Richtung zurückschleudern, aus der es kam.
 4. **Ausnutzen:** auf einen Gefangenen draufhalten (stehendes Ziel).
 Außerdem offen: Optik aufwerten, Drall beim Wegschleudern (online prüfen), Wurmloch bei zwei Singularitäten (ob und
 wie: offen). Übernahme in master: Gernot entscheidet (vor oder nach den Computer-Gegnern).
