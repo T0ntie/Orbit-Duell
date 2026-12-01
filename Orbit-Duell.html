@@ -215,7 +215,7 @@ h1 span{color:var(--sun)}
 
   <footer class="legal">
     <!-- Version: bei jeder Änderung an dieser Datei hochzählen (Datum.laufende Nummer des Tages) -->
-    <p class="ver">Version 2026-12-01.9 (Singularität)</p>
+    <p class="ver">Version 2026-12-01.11 (Singularität)</p>
     <p><b>Offenlegung gemäß § 25 Mediengesetz:</b> Medieninhaber: Gernot Koller, 2340 Mödling, Österreich. Privates, nicht kommerzielles Hobbyprojekt ohne Werbung. © 2026 Gernot Koller.</p>
     <p><b>Datenschutz:</b> Keine Benutzerkonten, keine Cookies, keine Werbung, keine Statistik. Einstellungen und Tastenbelegung bleiben lokal in deinem Browser. Beim Online-Spiel verbindet sich dein Browser mit einem Server beim Anbieter Fly.io (Rechenzentrum Frankfurt). Dabei sind technisch bedingt deine IP-Adresse und der Raum-Code sichtbar. Der Server merkt sich nur den Raum-Code, solange der Raum offen ist, und reicht Eingaben und Spielstand bloß zwischen den Spielern weiter, ohne sie zu speichern. Die Schriftart wird von Google Fonts geladen, dabei erhält Google deine IP-Adresse.</p>
   </footer>
@@ -968,7 +968,7 @@ function crashAssist(s){
    Ziel verloren nach der Sperre = verpufft (Schuss weg). Hitzephase vorbei = Laser explodiert am eigenen Schiff.
    Der Blitz wird sofort berechnet; Schild spiegelt ihn mit reflect-facher Wucht. Erfasst werden nur gegnerische Schiffe,
    nur die Sonne blockt. Alles läuft beim Host, der Zustand steht in s.lz (für Gast und Computer-Gegner später). */
-const LZ={tol:10*Math.PI/180,acqT:.6,grace:.15,graceLock:.3,chargeT:2.5,heatT:1.5,dmgLock:5,dmgFull:25,dmgHot:40,dmgHeat:120,pushRef:60,cool:1.5,turn:.5,
+const LZ={tol:14*Math.PI/180,acqT:.6,grace:.15,graceLock:.3,chargeT:2.5,heatT:1.5,dmgLock:5,dmgFull:25,dmgHot:40,dmgHeat:120,pushRef:60,cool:1.5,turn:.5,
   c:600,step:6,maxLen:2000,push:120,spin:1.2,overDmg:40,overPush:150,overCool:3,reflect:.5};
 let lzFlashes=[];
 const lzPower=lz=>lz.ph===2?LZ.dmgLock+(LZ.dmgFull-LZ.dmgLock)*Math.min(1,lz.t/LZ.chargeT)**2:lz.ph===3?LZ.dmgHot+(LZ.dmgHeat-LZ.dmgHot)*Math.min(1,lz.t/LZ.heatT)**2:0;
@@ -1773,7 +1773,9 @@ function drawLasers(T){
   // Zielstrahl, Sperre und Ladung (aus dem Zustand am Schiff, läuft so auch beim Gast)
   for(const s of ships){const lz=s.lz;if(!s.alive||s.pod||!lz||lz.ph<1)continue;const t=foe(s);if(!t)continue;
     // Gast: der eigene Strahl wird aus der vorhergesagten Nase neu gezielt (sonst hinkt er der Drehung hinterher)
-    let aim=lz.aim;if(net.role==='guest'&&s.i===net.slot&&opts.pred!==false){const A=lzAim(s,t);aim=A.hit?A.a:s.a}
+    // Gast: die Richtung wird aus der vorhergesagten Nase neu gezielt. Trifft das gerade nicht (Ziel-Anzeige hinkt dem Puffer
+    // hinterher), bleibt der Strahl bei der letzten treffenden Richtung, statt auf die eigene Nase zu springen.
+    let aim=lz.aim;if(net.role==='guest'&&s.i===net.slot&&opts.pred!==false){const A=lzAim(s,t);if(A.hit)lz.gAim=A.a;aim=lz.gAim!=null?lz.gAim:lz.aim}
     const r=lzTrace(s.x+Math.cos(aim)*14,s.y+Math.sin(aim)*14,aim,(x,y)=>Math.hypot(t.x-x,t.y-y)<lzRad(t)?t:null);
     const pw=lzPower(lz)/LZ.dmgHeat,h=lz.ph===3?lz.t/LZ.heatT:0,last=lz.ph===3&&lz.t>LZ.heatT-.3,fl=lz.ph===3?(.55+.45*Math.sin(T*(25+h*50))):(.85+.15*Math.sin(T*9));
     // Farbe des Schützen; beim Erfassen blasser, in der Hitzephase zunehmend rot (Warnsignal)

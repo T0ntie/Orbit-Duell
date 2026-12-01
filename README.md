@@ -156,7 +156,7 @@ der Akku leer oder gesperrt ist), Ziel-Assistent = Zielmarkierung. Das frühere 
 
 ### Laser (seit 29.11.)
 - Aus Kapseln (3 Schuss pro Kapsel, Vorrat höchstens 6), auch in der Super-Apex. Dunkelrote Sechseck-Kapsel (Apex)
-- Feuer **halten** = erfassen (0,6 s, Toleranz ±10°, mit Ziel-Assistent ±20°, der Laser führt selbst nach) und laden,
+- Feuer **halten** = erfassen (0,6 s, Toleranz ±14°, mit Ziel-Assistent ±28°, der Laser führt selbst nach) und laden,
   **loslassen** = Blitz. Der Blitz ist ein Strahl, der sofort einschlägt; die Sonne biegt ihn (übertrieben) und blockt ihn
 - Schaden: Ladephase 5 + 20 · k² (bis 25 nach 2,5 s), Hitzephase 40 + 80 · h² (bis 120 nach 1,5 s). Danach explodiert
   der Laser am eigenen Schiff (40 Schaden, Stoß). Der Einschlag stößt das Ziel weg, voll ab 60 Schaden

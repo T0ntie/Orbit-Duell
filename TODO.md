@@ -86,7 +86,7 @@ aber desto größer das Risiko, das Ziel zu verlieren.
 **Parameter (Startwerte zum Tunen)**
 | Parameter | Wert |
 |---|---|
-| Nachführ-Toleranz | ±10° (mit Ziel-Assistent ±20°) |
+| Nachführ-Toleranz | ±14° (mit Ziel-Assistent ±28°; vorher ±10° / ±20°) |
 | Erfassungszeit bis „gesperrt“ | 0,6 s ununterbrochen |
 | verziehener Aussetzer | bis 0,15 s außerhalb der Toleranz |
 | Schaden bei Sperre (sofort loslassen) | 5 (vor allem Unterbrecher: jeder Treffer wirft den Gegner zurück) |
